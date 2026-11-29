@@ -19,6 +19,7 @@ status: 待实现
 
 - **操作**：无（后端起效即生效）。
 - **效果**：`$DSH_HOME/sessions/` 下的 `--<工作区编码>--/session-<id>/session.v4.jsonl.zstd` 不再有新增写入；新会话只写 `$DSH_HOME/sessions.db` 一个文件。
+- **现状**：生产 2026-11-29 12:17 已切；三个实例各用各的库（`:3080` → `~/.dsh/sessions.db`、`:3081` → `~/.dsh-dev/sessions.db`、`:3082` → `~/.dsh-desktop/sessions.db`）。
 - **边界**：旧目录**不删不改名**，作为回滚副本留着；其中的 `session.lock` 与 `*.bak` 旁路副本一并留着（旁路副本是旧 preset 写入的另一条历史，不是冗余）。
 
 ### 会话列表与搜索
@@ -61,8 +62,9 @@ status: 待实现
 
 ## 配套工具
 
-- **会话监察**（`~/.dsh/bin/dsh-guard.py`）：从「扫会话目录找工具调用」改为「查库的 `events` 表」，规则与通知不变。
-- **桌面观察面板**（`~/.dsh/bin/dsh-observe.py`）：活跃会话从「按目录 mtime」改为「查库按 revision 变化」，显示语义等价。
+- **会话监察**（`~/.dsh/bin/dsh-guard.py`）：从「扫会话目录找工具调用」改为「查库的 `events` 表」，规则与通知不变。切库后已去掉 JSONL 分支——库里没有的会话它也不扫。
+- **桌面观察面板**（`~/.dsh/bin/dsh-observe.py`）：活跃会话从「按目录 mtime」改为「查库最新事件时间」，显示语义等价。同样只认库。
+- **只读查询器**（`~/.dsh/bin/dsh-sessions-db.mjs`）：`list <db> <since-ms>` / `events <db> <session-id> <after-seq> <since-ms>`，一行一条 JSON。库被写进程排他锁住，普通 `sqlite3` 打不开，只能经 turso 驱动 readonly 打开。
 - **一次性工具**（`migrate-workspaces.py`、`scripts/migrate-sessions-to-v4.ts`）不再适用，保留不动。
 
 ## 相关文档

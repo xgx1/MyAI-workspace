@@ -1,7 +1,7 @@
 # ADR-0016 · 会话存储换成 Turso 单库
 
 - 日期：2026-11-28
-- 状态：已决（待落地；生产切换需在当次对话放行）
+- 状态：已落地（dev 2026-11-29 00:46 切、生产 2026-11-29 12:17 切；旧 `sessions/` 目录原地留作回滚副本）
 - 相关：[ADR-0009](</home/sx/projects/MyAI/docs/adr/0009-direct-model-access-and-billion-context-compression.md>)、`deepseek-harness-dev/AGENTS.md`「DSH 改动落点」
 
 ## 要回答的问题
