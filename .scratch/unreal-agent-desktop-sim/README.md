@@ -14,8 +14,8 @@
 
 | 环节 | 证据 |
 |---|---|
-| 编辑器起在 agent 桌面、真 GPU（RADV NAVI31，Vulkan 1.4.363） | `niri msg --json windows` 出现 `app_id=UnrealEditor`，窗口 900x1338 tile |
-| 控制台输入 | 点 (500,983)→`text 'stat fps'`→`keys enter`，日志 `Cmd: stat fps` |
+| 编辑器起在 agent 桌面、真 GPU（RADV NAVI31，Vulkan 1.4.363） | `niri msg --json windows` 出现 `app_id=UnrealEditor`，窗口 900x1274 tile（2026-11-29 复测；早期记录写作 1338） |
+| 控制台输入 | 点 (589,989) 两次→`text 'stat fps'`→`keys enter`，日志 `Cmd: stat fps` |
 | PIE | 点 Play(587,59)，日志 `PIE总开始时间：0.15秒`，工具栏变暂停/停止 |
 | PIE 里键鼠 | 点视口中心触发鼠标捕获（标题变「鼠标光标的Shift+F1」），`keys w` 后画面移动 |
 | 打包版 PCGame | 窗口 id 4，`scoped-shot` 出 Starter 画面，`keys w` 后相机推进 |
@@ -63,7 +63,8 @@
      msg action move-window-to-workspace --window-id <desk.json 的 parent_window> --focus false home
    ```
 
-   测完挪回 `ue`。不能挪（不想让人看见）时只能接受 ~1 FPS，别指望改 winit：
+   测完挪回 `ue`。注意「挪到别的输出/工作区」会改 tile 宽度、把千分数坐标带偏（第 4 条）。
+   **不想让人看见又不掉帧的正解是 `opacity 0.0` 窗口规则，见第 10 条**——它不是「挪出屏幕」，是「留在活动工作区但画 0 alpha」。
    `request_redraw` 改成无条件、以及给 winit 加 16 ms 自驱动定时器**两条都试过**，
    隐藏场景仍只有 0.03–0.18 FPS——niri 自己不 render 就不发帧回调，客户端照样在等。
 8. **「UE 同项目单实例」是误判**：双开实测正常，两个编辑器窗口都在。报
@@ -83,3 +84,52 @@
 - VR/OpenXR（需要物理 GPU 会话，agent 桌面不做）。
 - 菜单操作、蓝图编辑器、资产导入等更复杂的 UI 路径，只测了控制台 + PIE + 视口。
 - 打包版启动脚本的相对路径坑（第 5 条）只是绕过、没修产物。
+
+10. **既不可见又不掉帧：给嵌套窗口加 `opacity 0.0` 窗口规则**（2026-11-29 定论）。窗口必须留在
+    父合成器的**活动**工作区才有满帧（第 7 条），而「挪到屏幕外」在 niri 里做不到（第 11 条），
+    所以唯一正解是让 niri 画 0 alpha。生产配置 `/home/sx/.config/niri/config.kdl` 里那条
+    「嵌套 niri 丢到 ue」的规则加上 `opacity 0.0`（**必须单独一行**，拼在 `open-focused false` 后面
+    会报 `identifiers cannot be used as arguments`）：
+
+    ```kdl
+    window-rule {
+        match app-id=r#"^niri$"#
+        open-on-workspace "ue"
+        open-focused false
+        opacity 0.0
+    }
+    ```
+
+    实测（窗口停在活动工作区）：vkcube 600 帧 3.83–4.20 s = **142.9–148.1 fps**；生产整屏右边缘
+    76x1338 条带 `mean=0 sd=0`（纯黑，肉眼与像素都看不出）；把窗口挪到非活动工作区 ue 时同一进程
+    掉到 9.6 / 2.0 fps。A/B 反证用第 14 条的 `toggle-window-rule-opacity`：toggle 一次变可见，条带
+    `mean=0.38 sd=0.29`；再 toggle 回来又是 `mean=0 sd=0`。**scoped-shot 不受 opacity 影响**——
+    隐藏状态下单窗截图照常拿到正常画面，这条链路可以「人看不见、机器看得见」地跑。
+
+11. **niri 的浮动窗口永远有 75px 留在屏内**：`src/layout/floating.rs:138-178 recompute_logical_pos`
+    按 Mutter 口径钳制，`min_on_screen_hor = clamp(w/4, 10, 75)`、`max_off_screen_hor = w - min_on_screen_hor`。
+    900 宽的窗口 x 最大只能到 2485（=3385-900），右侧恒有 75px 在屏内——之前「park 到 x=2600」其实被
+    钳回 2485，屏右边缘一直露着一条 UE 画面。**别指望挪出屏幕，用第 10 条的 opacity。**
+
+12. **编辑器窗口 id 会变，早期抓到的可能是 splash 窗**：启动期的 splash 也是 `app_id=UnrealEditor`、同一个 pid，
+    先出现后销毁。脚本原先只采样一次就记住 id，等真正 `scoped-target` 时那个 id 已经没了 →
+    `error: scoped target: no window with id N`，而编辑器其实活得好好的（2026-11-29 实测：抓到 35，真窗口 34）。
+    `ue-smoke.sh` 现在用 `resolve_win()` 每次使用前重新解析，并要求同一个 id 连采两次不变。
+
+13. **控制台输入框首点只让 Slate 激活窗口，不吃字符**：单击一次再打字，字落在视口/丢空，日志里没有
+    `Cmd: ...`；隔 1 秒点第二次就正常（2026-11-29 实测）。`ue-smoke.sh` 的 `focus_console()` 点两次，
+    `run_cmd()` 还带 3 轮重发。另：`niri msg action focus-window` 只是保险，投递本身按 scoped pin 走（第 9 条）。
+
+14. **嵌套窗口相关的 niri 命令备忘**：
+
+    ```bash
+    # 改完 config.kdl 让生产合成器重新读配置（reload-config 会报 unrecognized subcommand）
+    NIRI_SOCKET=$PROD_NIRI_SOCKET niri msg action load-config-file
+    # 改之前先校验 KDL
+    niri validate -c /home/sx/.config/niri/config.kdl
+    # 单窗临时开关 opacity 规则（只有这个名字，带 --id；-by-id 后缀不存在）
+    NIRI_SOCKET=$PROD_NIRI_SOCKET niri msg action toggle-window-rule-opacity --id <窗口 id>
+    ```
+
+    语义：初始 state 记的是「rule 生效（画 0 alpha）」，toggle 一次变 `ignore_opacity_window_rule=true`
+    （画 1 alpha）→ 可见。`PROD_NIRI_SOCKET` 由 `~/.dsh/agent-desktops/<key>/env.sh` 导出。
