@@ -28,3 +28,9 @@ docs/notes/freellmapi-key-onboarding.md
 # 临时：浏览器访问链路的试验场（2026-11-17 建，用完连目录带这一行一起删）。
 # 里面是 captcha-solver 的独立克隆（自己的 .git + origin），不登记为 submodule。
 /browser-control/
+
+# DSH 多检出工作树（git worktree add 的产物，本机布局，不入库）
+/dsh-a3/
+/dsh-a3b/
+/dsh-a3c/
+/dsh-a3d/
