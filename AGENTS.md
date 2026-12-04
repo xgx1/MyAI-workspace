@@ -4,7 +4,7 @@
 
 ## 仓库布局
 
-- **`deepseek-harness/`** —— **生产检出**（分支 `master`）。**生产实例（3080）就跑在它上**（`~/.local/bin/dsh` → 该检出的 `apps/cli/lib/bin.js`，由 `dsh-web.service` 托管）——改它就是改生产，**默认只读**（见下节「DSH 改动落点」）。
+- **`deepseek-harness/`** —— **生产检出**（分支 `master`）。**生产实例（3080）就跑在它上**（`~/.local/bin/dsh` → 该检出的 `apps/cli/lib/bin.js`，由 `dsh-web.service` 托管）——改它就是改生产，**允许编辑与 `nub install`**，但改动要重建 + 重启才生效（见下节「DSH 改动落点」）。
 - **`deepseek-harness-dev/`** —— **DSH 功能开发的唯一落点**：`deepseek-harness/` 的 git worktree（分支 `dev`，与生产检出共用同一 `.git`，目录同层级）。开发实例跑在它上面：
   - `dsh-web-dev.service` → **http://127.0.0.1:3081**，`DSH_HOME=~/.dsh-dev`（sessions/storages 与生产隔离）；启动脚本 `~/.dsh-dev/dsh-web-dev-launch.sh`，unit 权威副本 `~/.dsh/deploy/systemd-user/dsh-web-dev.service`。
   - composition 副本在 `~/.dsh-dev/profiles/web/`：**要调开发实例的组成就改这份**，别改生产的 `~/.dsh/profiles/web/`。
@@ -22,15 +22,14 @@
 - **`dsh-Go/`** —— submodule（`xgx1/dsh-Go`，上游 `ccch1mneyyy/dsh-Go` 未配 remote）：Android 客户端 App（Flutter 原生界面 + 纯 Dart 客户端 + PRoot 里打补丁的 DSH 引擎），2026-11-17 按用户要求并入本工作区。钉在 `local-main` 分支（快照提交 `267ddf6d`；fork 的 `main` 比它旧，别在那儿找）。**在那个目录里做事先读它自己的 `AGENTS.md`**：不接受外部 PR、不 commit/push 除非当次要求、手机操控/PRoot/更新安装类改动必须真机验证。与 `deepseek-harness` 没有共享历史、互不依赖。
 - 位置纪律与动手前确认流程见用户级 `~/.dsh/AGENTS.md`「修改位置」节；本工作区先例复盘：`docs/plans/manager-task-orchestration.md`「经验教训」节。
 
-## DSH 改动落点（默认只改 worktree）
+## DSH 改动落点
 
-**除非你在当次需求里主动说明，DSH 的任何代码 / 配置改动只做在 `deepseek-harness-dev/` 里；`deepseek-harness/` 是生产检出，除只读操作外不许动。**（2026-09-26 用户指示）
+**`deepseek-harness/`（生产检出）上允许编辑任何文件、允许 `nub install`。**（2026-12-04 用户指示，撤销 2026-09-26 的「只读」限制）功能开发仍优先落在 `deepseek-harness-dev/`（dev worktree，:3081），那里改了不影响正在跑的生产实例。
 
-- 「主动说明」= **当次对话**里点名要改生产检出（例如「这次直接改 `deepseek-harness` 并重启 3080」）。此前对话说过、别处文档写过、任务看起来「顺便也要」——都不算。
-- 生产检出上**禁止**：编辑任何文件、`git add/commit/checkout/branch/worktree`、`nub install`、任何写产物的构建（`nub run build`、`build:lib:*`、`build:web`……）、改 `~/.dsh/profiles/` 下的生产 composition。
-- 生产检出上**允许**（只读）：读代码与文档、`git log|status|diff|show`、`systemctl --user status dsh-web.service`、查端口与日志。
+- 生产检出上**允许**：编辑任何文件、`nub install`、读代码与文档、`git log|status|diff|show`、`systemctl --user status dsh-web.service`、查端口与日志。
+- 生产检出上**禁止**：`git add/commit/checkout/branch/worktree` 等写仓库历史的操作；写产物的构建（`nub run build`、`build:lib:*`、`build:web`……）需当次点名——重建只换掉磁盘产物、跑着的进程不受影响，但会让 3080 下次启动换代码。
+- 「主动说明」= **当次对话**里点名；此前对话说过、别处文档写过、任务看起来「顺便也要」都不算。真正影响运行实例的动作（重启 `dsh-web.service`、改 `~/.dsh` 的生产 composition 或 unit、动 `dsh-extensions` 里被生产 `link:` 的目录）**先问用户**。
 - 验证开发改动一律走 dev 实例 3081；**不要**拿 3080 当试验台，也不要用重启 `dsh-web.service` 的方式看效果（会中断当前对话）。
-- 真正会影响生产的动作（重启 `dsh-web.service`、改 `~/.dsh` 的生产 composition 或 unit、动 `dsh-extensions` 里被生产 `link:` 的目录）**先问用户**。
 
 ## DSH home 仓库（`~/.dsh` = `xgx1/dsh-home`）
 
