@@ -132,3 +132,21 @@ _Avoid_: 已安装技能、已部署技能
 **上游 (Upstream)**:
 技能分组仓与第三方插件的原始来源仓库。只作**祖先与对照**，不作覆盖源——本地改编版是主内容，`git pull upstream` 按设计会冲突（见 ADR-0006）。
 _Avoid_: 源仓库、原始仓库
+
+### 会话存储
+
+**会话后端 (Session Backend)**：
+提供 `ctx.sessionPersistence` 的那个 provider——决定会话事件落成什么物理形态（JSONL 代文件，或 Turso 单库的 `sessions`/`events` 两表）。产品侧一律经 seam 读写，不认物理形态。
+_Avoid_: 数据库、存储引擎、持久层
+
+**代文件 (Generation File)**：
+JSONL 后端里按格式版本命名的规范化日志文件（`session.v4.jsonl.zstd`）；当前代唯一可写，历史代只读且不可变。
+_Avoid_: 会话文件、日志文件、快照
+
+**迁移窗口 (Migration Window)**：
+从停掉写入方到新后端可读的全部时间。Turso 的单写者所有权只在进程内，所以窗口内必须没有第二个进程写同一个库。
+_Avoid_: 割接时间、停机窗口、切换期间
+
+**旁路副本 (Sidecar Copy)**：
+`sessions/` 下形如 `session.v4.jsonl.zstd.<preset>.bak` 的人工备份——内容是旧 preset 写入的**不同**历史，不是当前代的冗余拷贝；后端不认、也不迁移它们。
+_Avoid_: 备份文件、冗余副本、旧日志
