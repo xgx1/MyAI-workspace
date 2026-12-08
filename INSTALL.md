@@ -264,7 +264,6 @@ chmod +x "$HARNESS/apps/cli/lib/bin.js"
 ```bash
 for p in "$EXT"/plugins/*/; do (cd "$p" && pnpm install && pnpm run build); done
 
-(cd "$EXT/vendor/billion-context" && pnpm install && pnpm run build)   # 产物在 dist/
 (cd "$EXT/vendor/dsh-blender-plugin" && pnpm install && pnpm run build) # 产物在 lib/
 ```
 
@@ -274,7 +273,7 @@ for p in "$EXT"/plugins/*/; do (cd "$p" && pnpm install && pnpm run build); done
 **验收**（全部存在才算过）：
 
 ```bash
-for f in "$EXT"/plugins/*/lib/index.js "$EXT/vendor/billion-context/dist/index.js" "$EXT/vendor/dsh-blender-plugin/lib/constants.js"; do
+for f in "$EXT"/plugins/*/lib/index.js "$EXT/vendor/dsh-blender-plugin/lib/constants.js"; do
   [ -e "$f" ] && echo "ok  $f" || echo "MISS $f"
 done
 ```
