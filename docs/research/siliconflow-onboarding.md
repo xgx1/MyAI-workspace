@@ -5,7 +5,7 @@
 > - 免费 chat 模型 11 个，prompt/completion 双 ¥0，`onlyByChargeBalance=false`（**无需充值**即可调用）
 > - 免费模型限流：**L0 = 1000 RPM / TPM 40K–80K**，且不随用户等级提升
 > - 官方明确：使用免费模型**必须实名认证**
-> - 本机曾用 `headroom-siliconflow`（:8788）代理，2026-09-13 已删除；现 :8788 为商汤。本次**直连** `https://api.siliconflow.cn/v1`，不再走代理
+> - 本次**直连** `https://api.siliconflow.cn/v1`，不走本地代理
 
 ## 1. 你需要做的事（约 5 分钟）
 
