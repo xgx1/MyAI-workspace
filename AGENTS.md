@@ -28,8 +28,9 @@
 
 - 生产检出上**允许**：编辑任何文件、`nub install`、读代码与文档、`git log|status|diff|show`、`systemctl --user status dsh-web.service`、查端口与日志。
 - 生产检出上**禁止**：`git add/commit/checkout/branch/worktree` 等写仓库历史的操作；写产物的构建（`nub run build`、`build:lib:*`、`build:web`……）需当次点名——重建只换掉磁盘产物、跑着的进程不受影响，但会让 3080 下次启动换代码。
-- 「主动说明」= **当次对话**里点名；此前对话说过、别处文档写过、任务看起来「顺便也要」都不算。真正影响运行实例的动作（重启 `dsh-web.service`、改 `~/.dsh` 的生产 composition 或 unit、动 `dsh-extensions` 里被生产 `link:` 的目录）**先问用户**。
-- 验证开发改动一律走 dev 实例 3081；**不要**拿 3080 当试验台，也不要用重启 `dsh-web.service` 的方式看效果（会中断当前对话）。
+- 「主动说明」= **当次对话**里点名；此前对话说过、别处文档写过、任务看起来「顺便也要」都不算。真正影响运行实例的改动（改 `~/.dsh` 的生产 composition 或 unit、动 `dsh-extensions` 里被生产 `link:` 的目录）**先问用户**。
+- **重启不用问**（2026-12-11 用户指示：以后自动重启即可）：改完配置/插件就 `~/.dsh/bin/dsh-all-restart.sh [unit]` 重启（它自己再入独立 systemd unit，不会被会话回收；日志在 `~/.dsh/logs/dsh-all-restart.log`），重启后自己开会话验证，别再停车等授权；仍要先问的只有 `niri.service` 与 `dsh-db-maintain.sh` 真跑。
+- 验证开发改动优先走 dev 实例 3081（不影响生产）；要让 3080 生效就按上一条直接重启并自测。
 
 ## DSH home 仓库（`~/.dsh` = `xgx1/dsh-home`）
 
