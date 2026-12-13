@@ -41,3 +41,7 @@ docs/notes/freellmapi-key-onboarding.md
 # 引擎测试靶场（Unity/Unreal 模板副本 + 构建产物，不入库）。
 /test-project/
 
+# .scratch 下的大件分析产物与外部源码克隆（可再生，2026-12-12 起不入库）
+/.scratch/session-audit-20261204/
+/.scratch/perf-dev/
+__pycache__/

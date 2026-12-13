@@ -1,0 +1,2036 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>DSH 项目编排图 · 5 种类型交互原型预览</title>
+<style>
+/* DSH Project Graph 5-Paradigm Interactive Prototype Showcase */
+/* Tokens synced 1:1 with dsh-dracula-theme/rust/src/palette.rs (DARK_SCHEME & LIGHT_SCHEME) */
+:root, [data-theme='dark'] {
+  --bg-lowest: #100d13;
+  --bg: #151218;
+  --bg-low: #1d1a21;
+  --bg-card: #211e25;
+  --bg-high: #2c292f;
+  --bg-highest: #37333a;
+  --bg-bright: #3b383f;
+  --fg: #e8e0e9;
+  --fg-2: #ccc3d3;
+  --fg-3: #b1a8b7;
+  --outline: #968e9c;
+  --border: #4a4451;
+  --border-subtle: rgba(150, 142, 156, 0.22);
+  --primary: #d7baff;
+  --on-primary: #411478;
+  --primary-container: #593090;
+  --on-primary-container: #eddcff;
+  --tertiary: #ffafd7;
+  --tertiary-container: #860f60;
+  --on-tertiary-container: #ffd8e9;
+  --info: #75d4e8;
+  --info-container: #004e5a;
+  --on-info-container: #a3eeff;
+  --success: #31e368;
+  --success-container: #00531e;
+  --on-success-container: #69ff88;
+  --warning: #ffb86c;
+  --warning-container: #683c00;
+  --on-warning-container: #ffdcbc;
+  --caution: #c5cd65;
+  --error: #ffb3ae;
+  --error-strong: #ff6b6b;
+  --error-container: #930016;
+  --on-error-container: #ffdad7;
+  --scrim: rgba(16, 13, 19, 0.72);
+  --dot-grid: rgba(215, 186, 255, 0.11);
+  --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-float: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(215, 186, 255, 0.16);
+  --glass-bar: rgba(29, 26, 33, 0.88);
+}
+[data-theme='light'] {
+  --bg-lowest: #f0e8f4;
+  --bg: #fef7ff;
+  --bg-low: #f9f1fa;
+  --bg-card: #ffffff;
+  --bg-high: #ede6ef;
+  --bg-highest: #e4dce8;
+  --bg-bright: #ffffff;
+  --fg: #1d1a21;
+  --fg-2: #4a4451;
+  --fg-3: #67616e;
+  --outline: #7c7482;
+  --border: #ccc3d3;
+  --border-subtle: rgba(74, 68, 81, 0.14);
+  --primary: #714aaa;
+  --on-primary: #ffffff;
+  --primary-container: #eddcff;
+  --on-primary-container: #290055;
+  --tertiary: #a42e79;
+  --tertiary-container: #ffd8e9;
+  --on-tertiary-container: #3c0029;
+  --info: #006877;
+  --info-container: #a3eeff;
+  --on-info-container: #001f25;
+  --success: #006e2b;
+  --success-container: #c5f7d2;
+  --on-success-container: #002108;
+  --warning: #9a5700;
+  --warning-container: #ffdcbc;
+  --on-warning-container: #2c1600;
+  --caution: #5c6300;
+  --error: #b71f29;
+  --error-strong: #c62828;
+  --error-container: #ffdad7;
+  --on-error-container: #410005;
+  --scrim: rgba(29, 26, 33, 0.42);
+  --dot-grid: rgba(113, 74, 170, 0.14);
+  --shadow-card: 0 3px 12px rgba(29, 26, 33, 0.08), 0 1px 2px rgba(29, 26, 33, 0.06);
+  --shadow-float: 0 10px 30px rgba(29, 26, 33, 0.18), 0 0 0 1px rgba(113, 74, 170, 0.18);
+  --glass-bar: rgba(255, 255, 255, 0.92);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: 'Noto Sans CJK SC', 'PingFang SC', 'IBM Plex Sans', 'Microsoft YaHei', system-ui, -apple-system, sans-serif; font-size: 13px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Animations */
+@keyframes flowDash { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+@keyframes flowDashRev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 28; } }
+@keyframes pulseDot { 0%, 100% { transform: scale(0.9); opacity: 0.95; box-shadow: 0 0 0 0 currentColor; } 50% { transform: scale(1.12); opacity: 1; box-shadow: 0 0 0 5px transparent; } }
+@keyframes pulseRing { 0% { transform: scale(0.92); opacity: 0.78; } 70% { transform: scale(1.36); opacity: 0.08; } 100% { transform: scale(1.42); opacity: 0; } }
+@keyframes barShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+body.no-motion *, body.no-motion *::before, body.no-motion *::after { animation: none !important; transition: none !important; }
+
+/* Top DSH Shell Bar */
+.shell-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; background: var(--bg-low); border-bottom: 1px solid var(--border); min-height: 48px; z-index: 20; }
+.shell-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; }
+.brand-badge { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13.5px; letter-spacing: -0.01em; color: var(--fg); padding-right: 10px; border-right: 1px solid var(--border); white-space: nowrap; }
+.brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+.mock-tabs { display: inline-flex; align-items: center; gap: 3px; padding: 4px 5px; border-radius: 999px; background: var(--bg-lowest); border: 1px solid var(--border-subtle); }
+.mock-tab { padding: 4px 12px; border-radius: 999px; font-size: 12px; line-height: 16px; color: var(--fg-3); border: none; background: transparent; }
+.mock-tab.is-active { background: var(--primary-container); color: var(--on-primary-container); font-weight: 600; }
+.dataset-select { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--fg); font-size: 12.5px; font-weight: 500; }
+.shell-right { display: flex; align-items: center; gap: 8px; flex: none; }
+.btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--fg); font-size: 12px; font-weight: 500; white-space: nowrap; transition: background-color 120ms ease, border-color 120ms ease; }
+.btn:hover { background: var(--bg-high); border-color: var(--outline); }
+.btn.is-active, .btn-primary { background: var(--primary-container); color: var(--on-primary-container); border-color: color-mix(in srgb, var(--primary) 55%, transparent); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-success { background: color-mix(in srgb, var(--success) 16%, var(--bg-card)); color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); }
+.btn-danger { background: color-mix(in srgb, var(--error) 14%, var(--bg-card)); color: var(--error); border-color: color-mix(in srgb, var(--error) 45%, transparent); }
+.btn-sm { height: 25px; padding: 0 8px; font-size: 11.5px; border-radius: 6px; }
+
+/* Variant Sub-header */
+.variant-banner { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--border-subtle); flex-wrap: wrap; }
+.variant-meta { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.variant-tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--primary-container); color: var(--on-primary-container); letter-spacing: 0.01em; }
+.variant-title { font-size: 14px; font-weight: 700; color: var(--fg); margin: 0; }
+.variant-desc { font-size: 12px; color: var(--fg-3); margin: 0; }
+.kpi-strip { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.kpi-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--fg-2); padding: 2px 8px; border-radius: 999px; background: var(--bg-low); border: 1px solid var(--border-subtle); }
+.kpi-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+
+/* Main Stage Viewport */
+.main-stage { flex: 1; min-height: 0; position: relative; overflow: auto; padding-bottom: 76px; }
+
+/* Status & Pill Utilities */
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 17px; white-space: nowrap; }
+.pill-neutral { background: var(--bg-high); color: var(--fg-2); border: 1px solid var(--border-subtle); }
+.pill-dev { background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent); }
+.pill-testing { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 44%, transparent); }
+.pill-accepting { background: color-mix(in srgb, var(--info) 18%, transparent); color: var(--info); border: 1px solid color-mix(in srgb, var(--info) 44%, transparent); }
+.pill-accepted, .pill-done { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 42%, transparent); }
+.pill-ready, .pill-ready-human { background: color-mix(in srgb, var(--info) 18%, transparent); color: var(--info); border: 1px solid color-mix(in srgb, var(--info) 48%, transparent); }
+.pill-rejected, .pill-blocked, .pill-failed { background: color-mix(in srgb, var(--error) 16%, transparent); color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 46%, transparent); }
+.pill-paused, .pill-waiting { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 44%, transparent); }
+.pill-hard { background: color-mix(in srgb, var(--tertiary) 16%, transparent); color: var(--tertiary); border: 1px solid color-mix(in srgb, var(--tertiary) 45%, transparent); }
+.pill-soft { background: color-mix(in srgb, var(--info) 12%, transparent); color: var(--info); border: 1px dashed color-mix(in srgb, var(--info) 46%, transparent); }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+/* ==========================================================================
+   VARIANT 1: Node Flow Canvas (n8n / ComfyUI / ReactFlow style)
+   ========================================================================== */
+.v1-shell { position: relative; width: 100%; height: 100%; min-height: 580px; background-color: var(--bg-lowest); background-image: radial-gradient(circle, var(--dot-grid) 1.25px, transparent 1.25px); background-size: 22px 22px; overflow: auto; }
+.v1-toolbar { position: sticky; top: 12px; left: 16px; z-index: 12; display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0 16px; padding: 5px 8px; border-radius: 10px; background: var(--glass-bar); backdrop-filter: blur(10px); border: 1px solid var(--border); box-shadow: var(--shadow-card); }
+.v1-stage-outer { position: relative; padding: 14px 28px 40px; transform-origin: 0 0; }
+.v1-canvas { position: relative; }
+.v1-edges-svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 1; }
+.v1-edge { fill: none; stroke: var(--outline); stroke-width: 2; stroke-linecap: round; transition: opacity 160ms ease, stroke-width 160ms ease; }
+.v1-edge.is-done { stroke: color-mix(in srgb, var(--success) 75%, var(--border)); stroke-width: 2.2; }
+.v1-edge.is-active { stroke: var(--primary); stroke-width: 2.6; stroke-dasharray: 8 6; animation: flowDash 1s linear infinite; }
+.v1-edge.is-testing { stroke: var(--warning); stroke-width: 2.6; stroke-dasharray: 8 6; animation: flowDash 0.9s linear infinite; }
+.v1-edge.is-accepting { stroke: var(--info); stroke-width: 2.6; stroke-dasharray: 8 6; animation: flowDash 0.95s linear infinite; }
+.v1-edge.is-gate { stroke: color-mix(in srgb, var(--info) 65%, var(--border)); stroke-dasharray: 5 4; stroke-width: 2; }
+.v1-edge.is-blocked { stroke: var(--error); stroke-dasharray: 5 4; stroke-width: 2; opacity: 0.8; }
+.v1-edge.is-rework { stroke: var(--error-strong); stroke-width: 2.4; stroke-dasharray: 7 5; animation: flowDash 1.1s linear infinite; }
+.v1-edge.is-dimmed { opacity: 0.14 !important; }
+.v1-edge.is-focused { stroke-width: 3.2 !important; filter: drop-shadow(0 0 6px currentColor); opacity: 1 !important; }
+.v1-rework-tag { font-size: 10.5px; font-weight: 700; fill: var(--on-error-container); }
+.v1-rework-pill { fill: var(--error-container); stroke: var(--error-strong); stroke-width: 1.2; }
+.v1-node { position: absolute; z-index: 3; border-radius: 14px; background: var(--bg-card); border: 1.5px solid var(--border); box-shadow: var(--shadow-card); transition: transform 150ms ease, border-color 150ms ease, opacity 160ms ease, box-shadow 150ms ease; cursor: pointer; }
+.v1-node:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 8px 26px rgba(0,0,0,0.38), 0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent); z-index: 6; }
+.v1-node.is-selected { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent), var(--shadow-card); z-index: 7; }
+.v1-node.is-dimmed { opacity: 0.28; }
+.v1-node-goal { width: 278px; overflow: hidden; }
+.v1-goal-stripe { height: 4px; width: 100%; background: var(--border); }
+.v1-node-goal[data-st='running'] .v1-goal-stripe { background: var(--primary); }
+.v1-node-goal[data-st='testing'] .v1-goal-stripe { background: var(--warning); }
+.v1-node-goal[data-st='accepted'] .v1-goal-stripe { background: var(--success); }
+.v1-node-goal[data-st='ready'] .v1-goal-stripe { background: var(--info); }
+.v1-node-goal[data-st='rejected'] .v1-goal-stripe, .v1-node-goal[data-st='blocked'] .v1-goal-stripe { background: var(--error-strong); }
+.v1-node-goal[data-st='paused'] .v1-goal-stripe { background: var(--warning); }
+.v1-card-body { padding: 11px 13px 10px; display: flex; flex-direction: column; gap: 8px; }
+.v1-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.v1-title { font-size: 13px; font-weight: 650; line-height: 1.38; color: var(--fg); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.v1-pipe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 5px; border-radius: 8px; background: var(--bg-low); border: 1px solid var(--border-subtle); }
+.v1-pipe-step { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 3px 4px; border-radius: 6px; font-size: 10.5px; font-weight: 600; color: var(--fg-3); }
+.v1-pipe-step.is-done { color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
+.v1-pipe-step.is-active { color: var(--primary); background: color-mix(in srgb, var(--primary) 18%, transparent); }
+.v1-pipe-step.is-testing { color: var(--warning); background: color-mix(in srgb, var(--warning) 18%, transparent); }
+.v1-pipe-step.is-rejected { color: var(--error); background: color-mix(in srgb, var(--error) 16%, transparent); }
+.v1-task-mini { display: flex; flex-direction: column; gap: 3px; }
+.v1-task-row { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--fg-2); padding: 3px 6px; border-radius: 6px; background: var(--bg-low); }
+.v1-task-row-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v1-task-more { border: none; background: transparent; color: var(--primary); font-size: 11px; font-weight: 600; padding: 2px 4px; text-align: left; }
+.v1-task-more:hover { text-decoration: underline; }
+.v1-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 2px; }
+.v1-prog-track { flex: 1; height: 5px; border-radius: 999px; background: var(--bg-highest); overflow: hidden; }
+.v1-prog-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+.v1-port { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: var(--bg-card); border: 2px solid var(--outline); transform: translateY(-50%); z-index: 4; }
+.v1-port-in { left: -6px; }
+.v1-port-out { right: -6px; }
+.v1-node-gate { width: 236px; border-radius: 14px; overflow: hidden; }
+.v1-node-gate.is-hard { border-width: 2px; border-color: color-mix(in srgb, var(--tertiary) 65%, var(--border)); background: linear-gradient(180deg, color-mix(in srgb, var(--tertiary) 10%, var(--bg-card)), var(--bg-card) 48%); }
+.v1-node-gate.is-soft { border-style: dashed; border-color: color-mix(in srgb, var(--info) 58%, var(--border)); }
+.v1-node-gate[data-gs='rejected'] { border-color: var(--error-strong); background: linear-gradient(180deg, color-mix(in srgb, var(--error) 13%, var(--bg-card)), var(--bg-card) 52%); }
+.v1-node-gate[data-gs='ready-human'] { border-color: var(--info); box-shadow: 0 0 0 1px color-mix(in srgb, var(--info) 35%, transparent), var(--shadow-card); }
+.v1-node-gate[data-gs='accepted'] { border-color: var(--success); }
+.v1-gate-verdicts { display: flex; flex-wrap: wrap; gap: 4px; }
+.v1-verdict-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--bg-low); color: var(--fg-2); border: 1px solid var(--border-subtle); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v1-gate-callout { padding: 5px 8px; border-radius: 8px; font-size: 11px; line-height: 1.38; }
+.v1-gate-callout.is-rejected { background: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 35%, transparent); }
+.v1-gate-callout.is-ready { background: color-mix(in srgb, var(--info) 14%, transparent); color: var(--info); border: 1px solid color-mix(in srgb, var(--info) 35%, transparent); }
+.v1-gate-callout.is-accepting { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent); }
+
+/* ==========================================================================
+   VARIANT 2: Stage Swimlane Pipeline (GitLab CI / GitHub Actions style)
+   ========================================================================== */
+.v2-wrap { position: relative; padding: 34px 20px 36px; min-height: 100%; overflow-x: auto; }
+.v2-lanes { position: relative; display: flex; align-items: stretch; gap: 18px; min-width: max-content; z-index: 2; }
+.v2-svg-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: visible; }
+.v2-lane { width: 320px; flex: none; display: flex; flex-direction: column; border-radius: 14px; background: var(--bg-low); border: 1px solid var(--border); overflow: hidden; }
+.v2-lane-head { padding: 11px 14px; background: var(--bg-card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v2-lane-title { font-weight: 700; font-size: 13px; color: var(--fg); display: flex; align-items: center; gap: 7px; }
+.v2-lane-num { width: 22px; height: 22px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-container); color: var(--on-primary-container); font-size: 11.5px; font-weight: 700; }
+.v2-lane-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.v2-goal-card { border-radius: 12px; background: var(--bg-card); border: 1.5px solid var(--border); padding: 12px; display: flex; flex-direction: column; gap: 9px; cursor: pointer; transition: border-color 140ms ease, transform 140ms ease, opacity 140ms ease; box-shadow: var(--shadow-card); }
+.v2-goal-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+.v2-goal-card.is-selected { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 42%, transparent); }
+.v2-goal-card.is-dimmed { opacity: 0.3; }
+.v2-task-list { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--border-subtle); padding-top: 8px; }
+.v2-task-item { display: flex; align-items: center; gap: 7px; padding: 4px 7px; border-radius: 7px; background: var(--bg-low); font-size: 11.5px; color: var(--fg-2); }
+.v2-task-item.is-active { background: color-mix(in srgb, var(--warning) 14%, var(--bg-low)); border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent); color: var(--fg); }
+.v2-task-item.is-paused { background: color-mix(in srgb, var(--error) 12%, var(--bg-low)); border: 1px solid color-mix(in srgb, var(--error) 38%, transparent); }
+.v2-gate-col { width: 220px; flex: none; display: flex; flex-direction: column; border-radius: 14px; border: 1.5px dashed color-mix(in srgb, var(--info) 55%, var(--border)); background: color-mix(in srgb, var(--info) 5%, var(--bg-low)); overflow: hidden; }
+.v2-gate-col.is-hard { border-style: solid; border-width: 2px; border-color: color-mix(in srgb, var(--tertiary) 68%, var(--border)); background: color-mix(in srgb, var(--tertiary) 8%, var(--bg-low)); }
+.v2-gate-col.is-hard.is-rejected { border-color: var(--error-strong); background: color-mix(in srgb, var(--error) 10%, var(--bg-low)); }
+.v2-gate-col-head { padding: 10px 12px; background: var(--bg-card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; }
+.v2-gate-col-body { padding: 11px; display: flex; flex-direction: column; gap: 10px; justify-content: center; flex: 1; }
+.v2-gate-card { border-radius: 11px; background: var(--bg-card); border: 1.5px solid var(--border); padding: 11px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; box-shadow: var(--shadow-card); transition: border-color 140ms ease, transform 140ms ease; }
+.v2-gate-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+.v2-gate-card[data-gs='rejected'] { border-color: var(--error-strong); }
+.v2-gate-card[data-gs='ready-human'] { border-color: var(--info); }
+.v2-gate-card[data-gs='accepted'] { border-color: var(--success); }
+
+/* ==========================================================================
+   VARIANT 3: Metro / Circuit Topology Map (Tokyo Transit / Blue Ocean)
+   ========================================================================== */
+.v3-wrap { display: flex; flex-direction: column; height: 100%; min-height: 580px; padding: 14px 18px 28px; gap: 14px; }
+.v3-map-card { flex: 0 0 auto; border-radius: 16px; background: var(--bg-lowest); border: 1px solid var(--border); overflow-x: auto; padding: 16px 20px; position: relative; }
+.v3-line-legend { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); font-size: 11.5px; color: var(--fg-2); }
+.v3-swatch { width: 18px; height: 4px; border-radius: 999px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+.v3-svg { display: block; margin: 0 auto; overflow: visible; }
+.v3-station { cursor: pointer; }
+.v3-station:hover .v3-plaque-bg { stroke: var(--primary); stroke-width: 1.6; }
+.v3-station.is-selected .v3-plaque-bg { stroke: var(--primary); stroke-width: 2; }
+.v3-station.is-dimmed { opacity: 0.25; }
+.v3-board { flex: 1; min-height: 200px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+.v3-board-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--bg-low); border-bottom: 1px solid var(--border); }
+.v3-board-body { padding: 10px 14px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 9px; }
+.v3-dep-row { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 10px; background: var(--bg-low); border: 1px solid var(--border-subtle); }
+.v3-dep-row.is-highlight { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--bg-low)); }
+
+/* ==========================================================================
+   VARIANT 4: Dependency Gantt & 3-Segment Pipeline Waterfall (Linear style)
+   ========================================================================== */
+.v4-wrap { padding: 14px 18px 36px; min-height: 100%; }
+.v4-frame { border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow-card); }
+.v4-scroll { overflow-x: auto; }
+.v4-grid { position: relative; min-width: 1060px; }
+.v4-head { display: grid; grid-template-columns: 400px 1fr; background: var(--bg-low); border-bottom: 1px solid var(--border); font-size: 11.5px; font-weight: 700; color: var(--fg-2); position: sticky; top: 0; z-index: 6; }
+.v4-head-left { padding: 10px 14px; border-right: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.v4-head-cols { display: grid; }
+.v4-head-col { padding: 10px 10px; border-right: 1px solid var(--border-subtle); text-align: center; }
+.v4-rows { position: relative; }
+.v4-dep-svg { position: absolute; top: 0; left: 400px; right: 0; bottom: 0; pointer-events: none; z-index: 3; overflow: visible; }
+.v4-row { display: grid; grid-template-columns: 400px 1fr; border-bottom: 1px solid var(--border-subtle); min-height: 46px; transition: background-color 110ms ease; cursor: pointer; }
+.v4-row:hover { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+.v4-row.is-goal { background: color-mix(in srgb, var(--bg-low) 55%, var(--bg-card)); font-weight: 600; }
+.v4-row.is-gate { background: color-mix(in srgb, var(--tertiary) 5%, var(--bg-card)); }
+.v4-row.is-selected { background: color-mix(in srgb, var(--primary) 13%, var(--bg-card)); }
+.v4-cell-left { padding: 8px 14px; border-right: 1px solid var(--border); display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v4-cell-left.is-child { padding-left: 34px; font-size: 12px; color: var(--fg-2); }
+.v4-expand-btn { width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--border-subtle); background: var(--bg-low); color: var(--fg-2); display: inline-flex; align-items: center; justify-content: center; flex: none; font-size: 11px; }
+.v4-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v4-track { position: relative; display: flex; align-items: center; }
+.v4-col-guides { position: absolute; inset: 0; display: grid; pointer-events: none; }
+.v4-col-guide { border-right: 1px dashed var(--border-subtle); }
+.v4-bar { position: absolute; height: 26px; border-radius: 7px; display: flex; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.18); z-index: 4; background: var(--bg-high); }
+.v4-bar.is-task { height: 20px; border-radius: 5px; opacity: 0.92; }
+.v4-seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; white-space: nowrap; overflow: hidden; padding: 0 6px; }
+.v4-seg-dev { background: color-mix(in srgb, var(--primary) 78%, var(--bg-card)); color: var(--on-primary); }
+.v4-seg-test { background: color-mix(in srgb, var(--warning) 82%, var(--bg-card)); color: #2b1700; }
+.v4-seg-done { background: color-mix(in srgb, var(--success) 78%, var(--bg-card)); color: #00270c; }
+.v4-seg-rework { background: var(--error-container); color: var(--on-error-container); box-shadow: inset 3px 0 0 var(--error-strong); }
+.v4-seg-idle { background: var(--bg-highest); color: var(--fg-3); }
+.v4-gate-diamond { position: absolute; z-index: 5; display: inline-flex; align-items: center; gap: 6px; transform: translateX(-14px); }
+.v4-diamond-shape { width: 18px; height: 18px; transform: rotate(45deg); border-radius: 3px; border: 2px solid var(--info); background: var(--bg-card); flex: none; }
+.v4-diamond-shape.is-hard { border-color: var(--tertiary); background: var(--tertiary-container); }
+.v4-diamond-shape.is-rejected { border-color: var(--error-strong); background: var(--error-container); }
+.v4-diamond-shape.is-accepted { border-color: var(--success); background: var(--success-container); }
+.v4-gate-vline { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px dashed color-mix(in srgb, var(--info) 40%, transparent); pointer-events: none; z-index: 2; }
+.v4-gate-vline.is-hard { border-left-style: solid; border-left-width: 2px; border-left-color: color-mix(in srgb, var(--tertiary) 45%, transparent); }
+.v4-gate-vline.is-rejected { border-left-color: color-mix(in srgb, var(--error-strong) 55%, transparent); }
+
+/* ==========================================================================
+   VARIANT 5: Cockpit Layered Matrix & Focus Lens (Zero-Modal Command Center)
+   ========================================================================== */
+.v5-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 14px; padding: 14px 18px 28px; min-height: 100%; align-items: start; }
+@media (max-width: 1100px) { .v5-wrap { grid-template-columns: 1fr; } }
+.v5-left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.v5-gate-rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.v5-gate-tile { border-radius: 12px; padding: 11px 13px; background: var(--bg-card); border: 1.5px solid var(--border); display: flex; flex-direction: column; gap: 7px; cursor: pointer; transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease; }
+.v5-gate-tile:hover { border-color: var(--primary); transform: translateY(-1px); }
+.v5-gate-tile.is-selected { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 42%, transparent); }
+.v5-gate-tile[data-gs='rejected'] { border-left: 4px solid var(--error-strong); }
+.v5-gate-tile[data-gs='ready-human'] { border-left: 4px solid var(--info); }
+.v5-gate-tile[data-gs='accepting'] { border-left: 4px solid var(--primary); }
+.v5-gate-tile[data-gs='accepted'] { border-left: 4px solid var(--success); }
+.v5-matrix-box { position: relative; border-radius: 16px; background: var(--bg-low); border: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 22px; }
+.v5-lens-svg { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: visible; }
+.v5-layer { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 10px; }
+.v5-layer-head { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fg-3); }
+.v5-layer-line { flex: 1; height: 1px; background: var(--border-subtle); }
+.v5-layer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.v5-bento { border-radius: 13px; background: var(--bg-card); border: 1.5px solid var(--border); padding: 13px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: opacity 150ms ease, border-color 150ms ease, transform 150ms ease; box-shadow: var(--shadow-card); }
+.v5-bento:hover { border-color: var(--primary); transform: translateY(-1px); }
+.v5-bento.is-selected { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 42%, transparent); }
+.v5-bento.is-dimmed { opacity: 0.3; }
+.v5-heat-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+.v5-heat-cell { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 7px; font-size: 11px; border: 1px solid var(--border-subtle); background: var(--bg-low); color: var(--fg-2); max-width: 100%; }
+.v5-heat-cell.st-done { border-color: color-mix(in srgb, var(--success) 38%, transparent); background: color-mix(in srgb, var(--success) 10%, var(--bg-low)); }
+.v5-heat-cell.st-testing { border-color: color-mix(in srgb, var(--warning) 55%, transparent); background: color-mix(in srgb, var(--warning) 16%, var(--bg-low)); color: var(--fg); font-weight: 600; }
+.v5-heat-cell.st-running { border-color: color-mix(in srgb, var(--primary) 55%, transparent); background: color-mix(in srgb, var(--primary) 16%, var(--bg-low)); color: var(--fg); font-weight: 600; }
+.v5-heat-cell.st-paused { border-color: color-mix(in srgb, var(--error) 52%, transparent); background: color-mix(in srgb, var(--error) 14%, var(--bg-low)); color: var(--error); font-weight: 600; }
+.v5-inspector { position: sticky; top: 14px; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow-card); overflow: hidden; display: flex; flex-direction: column; max-height: calc(100vh - 180px); }
+
+/* ==========================================================================
+   COMPARE OVERVIEW TAB (Side-by-Side Matrix)
+   ========================================================================== */
+.cmp-wrap { padding: 18px 22px 44px; max-width: 1380px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.cmp-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1180px) { .cmp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cmp-card { border-radius: 14px; background: var(--bg-card); border: 1.5px solid var(--border); overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: border-color 140ms ease, transform 140ms ease; }
+.cmp-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+.cmp-thumb { height: 112px; background: var(--bg-lowest); border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; padding: 10px; }
+.cmp-card-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.cmp-table-wrap { border-radius: 14px; border: 1px solid var(--border); background: var(--bg-card); overflow-x: auto; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.cmp-table th, .cmp-table td { padding: 10px 13px; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; }
+.cmp-table th { background: var(--bg-low); font-weight: 700; color: var(--fg-2); white-space: nowrap; }
+.cmp-table tr:last-child td { border-bottom: none; }
+.cmp-score { display: inline-flex; gap: 2px; color: var(--primary); font-size: 12px; }
+
+/* ==========================================================================
+   SHARED INSPECTOR DRAWER & FLOATING SWITCHER BAR
+   ========================================================================== */
+.drawer-scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; display: none; justify-content: flex-end; }
+.drawer-scrim.is-open { display: flex; }
+.drawer-panel { width: 430px; max-width: 92vw; height: 100%; background: var(--bg-card); border-left: 1px solid var(--border); box-shadow: -12px 0 36px rgba(0,0,0,0.45); display: flex; flex-direction: column; overflow: hidden; }
+.insp-head { padding: 14px 16px; background: var(--bg-low); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.insp-body { padding: 14px 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.insp-sec { display: flex; flex-direction: column; gap: 7px; padding: 11px 12px; border-radius: 10px; background: var(--bg-low); border: 1px solid var(--border-subtle); }
+.insp-sec-title { font-size: 11.5px; font-weight: 700; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.03em; margin: 0; }
+.insp-note { font-size: 12px; line-height: 1.55; color: var(--fg-2); white-space: pre-wrap; }
+.insp-foot { padding: 11px 16px; border-top: 1px solid var(--border); background: var(--bg-low); display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Floating Bottom Variant Switcher (prototype/UI.md pattern) */
+.proto-dock { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 35; display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border-radius: 999px; background: var(--glass-bar); backdrop-filter: blur(14px); box-shadow: var(--shadow-float); max-width: calc(100vw - 24px); overflow-x: auto; }
+.dock-nav { width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--fg); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.dock-nav:hover { border-color: var(--primary); color: var(--primary); }
+.dock-pill { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--fg-2); font-size: 12px; font-weight: 600; white-space: nowrap; transition: background-color 120ms ease, color 120ms ease; }
+.dock-pill:hover { background: var(--bg-high); color: var(--fg); }
+.dock-pill.is-active { background: var(--primary-container); color: var(--on-primary-container); border-color: color-mix(in srgb, var(--primary) 55%, transparent); }
+.dock-num { width: 17px; height: 17px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; background: color-mix(in srgb, currentColor 16%, transparent); }
+.dock-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; flex: none; }
+.toast { position: fixed; top: 58px; right: 18px; z-index: 60; padding: 9px 14px; border-radius: 10px; background: var(--primary-container); color: var(--on-primary-container); border: 1px solid var(--primary); box-shadow: var(--shadow-float); font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transform: translateY(-6px); transition: opacity 160ms ease, transform 160ms ease; }
+.toast.is-show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+  <header class="shell-bar">
+    <div class="shell-left">
+      <div class="brand-badge"><span class="brand-dot"></span><span>DSH 任务管理</span></div>
+      <div class="mock-tabs" role="tablist" aria-label="视图切换">
+        <button type="button" class="mock-tab" disabled title="此处仅演示项目编排图 5 种类型">任务清单</button>
+        <button type="button" class="mock-tab is-active">项目编排图</button>
+      </div>
+      <select id="ds-select" class="dataset-select" aria-label="选择项目数据集"></select>
+    </div>
+    <div class="shell-right">
+      <button type="button" id="btn-compare" class="btn">横向对比 5 方案</button>
+      <button type="button" id="btn-motion" class="btn">动效：开</button>
+      <button type="button" id="btn-theme" class="btn">Dracula 暗色</button>
+    </div>
+  </header>
+  <div id="variant-banner" class="variant-banner"></div>
+  <main id="main-stage" class="main-stage"></main>
+  <div id="drawer-scrim" class="drawer-scrim"><div id="drawer-panel" class="drawer-panel"></div></div>
+  <div id="proto-toast" class="toast" role="status"></div>
+  <nav class="proto-dock" aria-label="编排图类型切换">
+    <button type="button" id="dock-prev" class="dock-nav" title="上一方案 (←)">‹</button>
+    <button type="button" class="dock-pill" data-dock-v="1"><span class="dock-num">1</span>节点工作流</button>
+    <button type="button" class="dock-pill" data-dock-v="2"><span class="dock-num">2</span>阶段泳道</button>
+    <button type="button" class="dock-pill" data-dock-v="3"><span class="dock-num">3</span>地铁轨道</button>
+    <button type="button" class="dock-pill" data-dock-v="4"><span class="dock-num">4</span>依赖甘特</button>
+    <button type="button" class="dock-pill" data-dock-v="5"><span class="dock-num">5</span>指挥舱透镜</button>
+    <span class="dock-sep"></span>
+    <button type="button" class="dock-pill" data-dock-v="compare">对比</button>
+    <button type="button" id="dock-next" class="dock-nav" title="下一方案 (→)">›</button>
+  </nav>
+<script>
+window.__REAL_DB__ = {"graphs": {"/mnt/Video/second-sight": {"project": "/mnt/Video/second-sight", "goals": [{"id": "g-flow", "title": "流程与工程基座：模板取用技能 + 本地 Git/LFS + 可开可跑工程", "batch": "第1批", "dependsOn": [], "finalized": true, "paused": false, "order": 1, "createdAt": 1796536532172, "updatedAt": 1796536532172}, {"id": "g-slice", "title": "首个可玩切片：第一人称双手 + 流式场景 + 双端移动", "batch": "第2批", "dependsOn": ["g-flow"], "finalized": true, "paused": false, "order": 3, "createdAt": 1796536532172, "updatedAt": 1796536532172}, {"id": "g-voice", "title": "素材储备与语音能力：战争素材入库 + 火山语音清单与实跑", "batch": "第1批", "dependsOn": [], "finalized": true, "paused": false, "order": 4, "createdAt": 1796536532172, "updatedAt": 1796536532172}], "gates": [{"id": "gate-base", "title": "中途软验收：工程能在 UE6 打开、模板技能可复用、本地裸库已推送", "goalIds": ["g-flow"], "blocking": false, "decisions": {}, "order": 1, "acceptanceSessionId": "session-158c4c2f-c3b2-4f1f-a066-70745c40b580", "acceptanceModel": "nvidia-nim/moonshotai/kimi-k3.1-pro", "acceptanceState": "rejected", "acceptanceRound": 1, "acceptanceNudgeCount": 0, "acceptanceAutoRetries": 0, "acceptanceLastNote": "自动重试 1/3：reject。素材证据链缺失和清单过期说明在主目录及 t-hygiene 均可复现，按验收纪律立即打回 g-flow / t-hygiene；未重复沿用上一轮 pass。", "manualGuide": {"startup": "本次只需运行 UE6 编辑器，已提前打开 SecondSight，无 Web 页面、无需启动第二项服务。按 Mod+U 切到生产桌面的 ue 工作区即可开始验收；需要核对文档或 Git 时，再打开文件管理器或终端。各分支尚未合并，本验收不需要也不应执行 merge。", "runningServices": "生产桌面已运行 UE6 编辑器：标题“SecondSight - 虚幻编辑器”，PID 160275、窗口 16、工作区 ue，由 gate-base-editor-20261207.service 托管；已加载 /mnt/Video/second-sight/SecondSight.uproject 和 L_FrontEnd，未抢用户焦点。本轮 agent…", "restartGuide": "若编辑器被关闭，先确认旧窗口已退出；若当前托管实例未退出，可执行 systemctl --user stop gate-base-editor-20261207.service。然后在终端执行：\n\n```bash\nsystemd-run --user --unit=second-sight-manual --collect \\\n  --working-dir…", "userSteps": "1. 按 Mod+U 到 ue，确认窗口标题为“SecondSight - 虚幻编辑器”，内容浏览器能看到 VRTemplate、Maps、Characters 等内容。\n2. 点击工具栏绿色“播放”。出现主菜单后按 Enter 或 Space（也可点 START GAME），应进入 L_OpenWorld 的可操作灰模场景；本轮已用同一真实输入路径验证地图…", "changedFiles": "本轮验收未修改项目源码。被验基座包括：SecondSight.uproject、Config/**、Content/**、Source/**、Scripts/**、Art/**、Docs/**、.dsh/skills/new-project-from-template/SKILL.md、README.md、.gitignore、.gitattributes。…", "notDone": "**各分支尚未合并，t-hygiene 未推送。** 按要求未跑单元测试；未重新全量编译；未再从模板复制新建第二份工程（验证了现有模板技能入口、模板关联与真实模板资产加载）；未做 VR 头显、完整玩法、性能、美术质量或编辑器全功能验收。游戏存在纹理流送池超预算红色警告，留待后续画质/性能任务。两个其他会话的未跟踪测试脚本仍需其所属任务自行收尾。", "updatedAt": 1796640515534}, "skipAcceptance": false, "createdAt": 1796536532172, "updatedAt": 1796698896101}, {"id": "gate-playable", "title": "中途软验收：PC 能 WASD 走动、Splash 与主菜单出图", "goalIds": ["g-slice"], "blocking": false, "decisions": {}, "order": 2, "acceptanceSessionId": "session-208e0c5a-11e4-467d-9e14-c6e641208be3", "acceptanceModel": "nvidia-nim/moonshotai/kimi-k3.1-pro", "acceptanceState": "ready-for-human", "acceptanceRound": 0, "acceptanceNudgeCount": 0, "acceptanceAutoRetries": 0, "acceptanceLastNote": "软验收通过：本轮真实运行已验证 Splash、主菜单、回车开局、WASD 四向位移、流式完成，以及强制 VR 分支的白模/素材双手。生产桌面已预启动 PC 游戏。未运行单元测试，未做任何 merge。", "manualGuide": {"startup": "无需再次启动：游戏已在生产桌面运行。按 Mod+U 切到 ue 工作区即可看到 SecondSight；若画面停在主菜单，按 Enter 或点击 START GAME。", "runningServices": "SecondSight（UE6 Development），生产桌面 ue 工作区，窗口 ID 25，PID 365512，2560×1440；当前已进入 L_OpenWorld。无需网络或额外后端服务。", "restartGuide": "若窗口意外关闭，在桌面终端执行：cd /mnt/Video/second-sight && XR_RUNTIME_JSON=/nonexistent/openxr.json UE-LocalDataCachePath=/mnt/Storage/ddc/second-sight /home/sx/projects/unrealengine/ue6/Engine…", "userSteps": "1. 按 Mod+U 进入 ue 工作区；当前已在场景内，可直接操作。若看到主菜单，按 Enter 或点击 START GAME。\n2. 分别按住 W、A、S、D 约 1 秒，确认视角位置向前、左、后、右移动；移动鼠标确认可转动视角。PC 模式不显示双手，也没有跳跃键。\n3. 如需复核首屏，按 restartGuide 重启：先看到战争场景 Splash，随…", "changedFiles": "验收会话未改源码、资产或配置，未 merge；仅将 main 920e76d 的现有源码增量重建到已被 Git 忽略的 Binaries/Linux 模块。被验双手改动主要涉及 Source/SecondSight/Private/SecondSightPawn.cpp、Source/SecondSight/Public/SecondSightPawn.h、…", "notDone": "按要求未跑单元测试。未验证真实 HMD 追踪、VR 手柄传送或 gate-final 硬门控；双手证据来自 -SecondSightForceVRPath 的真实渲染分支，不是头显实机。画面仍有 TEXTURE STREAMING POOL OVER 预算红字，本次仅按软门控记录、不阻断。工作区另有非本验收创建的未跟踪文件 Scripts/test_asse…", "updatedAt": 1796639779052}, "skipAcceptance": false, "createdAt": 1796536532172, "updatedAt": 1796639779053}, {"id": "gate-final", "title": "最终硬门控：双端跑通（VR 传送+双手）、本地库无遗漏、证据齐全", "goalIds": ["g-flow", "g-slice"], "blocking": true, "decisions": {}, "order": 3, "acceptanceSessionId": "session-7df58241-fd4f-433f-a908-2c63c765365b", "acceptanceModel": "nvidia-nim/moonshotai/kimi-k3.1-pro", "acceptanceState": "rejected", "acceptanceRound": 1, "acceptanceNudgeCount": 0, "acceptanceAutoRetries": 0, "acceptanceLastNote": "PC 与 VR 用户路径冒烟通过，但本地素材清单及说明存在确定性遗漏，证据链未达到最终硬门控。", "skipAcceptance": false, "createdAt": 1796536532172, "updatedAt": 1796698896101}], "updatedAt": 1796698896101}, "/home/sx/projects/ps-showcase-new": {"project": "/home/sx/projects/ps-showcase-new", "goals": [{"id": "g-body-source-audit", "title": "旧项目人体/器官功能来源定位与清单", "description": "来源 = /mnt/Video/PsShowcase/web/AnatomyBlazor；85 条功能点带 file:line；资产盘点 20 复用 / 18 转换 / 47 新建。", "batch": "第1批", "dependsOn": [], "finalized": true, "paused": false, "order": 1, "createdAt": 1796548161061, "updatedAt": 1796588837653}, {"id": "g-body-ue-repro", "title": "UE 工程内人体/器官功能复现", "description": "8 个会话串行落地：转换管线 → 查看器骨架 → UMG 外壳 → 搜索归一化 → 材质散开 → 拾取详情 → 视觉补齐 → 货架修正。85 条中 74 ✅ / 10 ◐，均带截图与自动化断言。", "batch": "第2批", "dependsOn": ["g-body-source-audit"], "finalized": true, "paused": false, "order": 2, "createdAt": 1796548161061, "updatedAt": 1796588837653}, {"id": "g-body-parity-accept", "title": "原实现与 UE 实现对照验收", "description": "对照表 84/85 = 98.8%；D1（游戏内 FOV 口径）修后 9/9 门禁通过，22 条自动化测试全绿。", "batch": "第3批", "dependsOn": ["g-body-ue-repro"], "finalized": true, "paused": false, "order": 3, "createdAt": 1796548161061, "updatedAt": 1796588837653}], "gates": [{"id": "gate-audit-soft", "title": "第1批软验收：清单完整性与证据可抽查", "goalIds": ["g-body-source-audit"], "blocking": false, "decisions": {"g-body-source-audit": {"verdict": "accepted", "at": 1796552480379}}, "order": 1, "acceptanceState": "idle", "acceptanceRound": 0, "acceptanceNudgeCount": 0, "acceptanceAutoRetries": 0, "skipAcceptance": false, "createdAt": 1796548161061, "updatedAt": 1796552480379}, {"id": "gate-repro-soft", "title": "第2批软验收：复现项逐项可运行或可截图", "goalIds": ["g-body-ue-repro"], "blocking": false, "decisions": {"g-body-ue-repro": {"verdict": "rejected", "note": "在 agent 桌面真实运行 ./unreal/Scripts/run_client.sh（L_Start → 开始游戏 → 进入图谱 → L_AnatomyViewer）逐模块交互冒烟时发现两处影响用户核心体验的阻断缺陷：\n1. 【3D 拾取命中后不弹出结构详情面板（主交互断链）】复现：进入 L_AnatomyViewer 后左键点击 3D 人体胸腔区域（1920x1080 下 (960, 330)）。实测后端日志已打印 `选中 FJ1448（connective，三角 32899，距离 381.3cm，屏幕兜底 0）`，`AAnatomyViewer::ApplySelection()` 也调用了 `Viewer->SetInspectorOpen(true)`，但 `UPsAnatomyHudWidget::RefreshFromViewer()` 未将 `State.bInspectorOpen` 同步到 `bDetailOpen`，`APsAnatomyPlayerController` 也未调用 `HudWidget->OpenDetailPanel()`。`bDetailOpen` 仅在搜索结果点击或 `-PsAnatomyShotDetail` 截图钩子中置 true，导致真实玩家点击 3D 模型任何结构都不会弹出「结构详情」面板，也无法通过点选进入单结构隔离取景。\n2. 【左侧 19 个分层/细分系统开关全部渲染为纯白胶囊，无法区分开/半开/关状态】复现：进入 L_AnatomyViewer，查看左侧「人体分层」4 个分层开关与 15 个细分系统开关，并点击「肌肉」开关（可见件数从 1827 变为 2229）。实测无论开关为 ON / Partial / OFF，所有开关的轨道与圆钮均渲染成纯白色块（仅聚焦时有一圈细金框），15 个细分系统无法辨认开关状态。定位：`PsAnatomyHud.cpp` `SAnatomySwitch::OnPaint` 调用 `FSlateDrawElement::MakeBox` 时未传颜色 Tint 参数。\n（另：货架 100% 展开、四视角切换、分层切换计数变化、启动页「进入图谱」入口冒烟均正常。）", "at": 1796640905691}}, "order": 2, "acceptanceSessionId": "session-402c3a6f-2f52-4751-83c8-48c30f0fd432", "acceptanceModel": "agy-acp/gemini-4-neon", "acceptanceState": "rejected", "acceptanceRound": 1, "acceptanceNudgeCount": 0, "acceptanceAutoRetries": 0, "acceptanceLastNote": "g-body-ue-repro: 在 agent 桌面真实运行 ./unreal/Scripts/run_client.sh（L_Start → 开始游戏 → 进入图谱 → L_AnatomyViewer）逐模块交互冒烟时发现两处影响用户核心体验的阻断缺陷：\n1. 【3D 拾取命中后不弹出结构详情面板（主交互断链）】复现：进入 L_AnatomyViewer 后左键点击 3D 人体胸腔区域（1920x1080 下 (960, 330)）。实测后端日志已打印 `选中 FJ1448（connective，三角 32899，距离 381.3cm，屏幕兜底 0）`，`AAnatomyViewer::ApplySelection()` 也调用了 `Viewer->SetInspectorOpen(true)`，但 `UPsAnatomyHudWidget::RefreshFromViewer()` 未将 `State.bInspectorOpen` 同步到 `bDetailOpen`，`APsAnatomyPlayerController` 也未调用 `HudWidget->OpenDetailPanel()`。`bDetailOpen` 仅在搜索结果点击或 `-PsAnatomyShotDetail` 截图钩子中置 true，导致真实玩家点击 3D 模型任何结构都不会弹出「结构详情」面板，也无法通过点选进入单结构隔离取景。\n2. 【左侧 19 个分层/细分系统开关全部渲染为纯白胶囊，无法区分开/半开/关状态】复现：进入 L_AnatomyViewer，查看左侧「人体分层」4 个分层开关与 15 个细分系统开关，并点击「肌肉」开关（可见件数从 1827 变为 2229）。实测无论开关为 ON / Partial / OFF，所有开关的轨道与圆钮均渲染成纯白色块（仅聚焦时有一圈细金框），15 个细分系统无法辨认开关状态。定位：`PsAnatomyHud.cpp` `SAnatomySwitch::OnPaint` 调用 `FSlateDrawElement::MakeBox` 时未传颜色 Tint 参数。\n（另：货架 100% 展开、四视角切换、分层切换计数变化、启动页「进入图谱」入口冒烟均正常。）", "skipAcceptance": false, "createdAt": 1796548161061, "updatedAt": 1796640905691}, {"id": "gate-parity-hard", "title": "最终硬门控：对照表与验收证据齐备、差异已收敛", "goalIds": ["g-body-source-audit", "g-body-ue-repro", "g-body-parity-accept"], "blocking": true, "decisions": {"g-body-source-audit": {"verdict": "accepted", "at": 1796552491793}, "g-body-ue-repro": {"verdict": "rejected", "note": "真实用户交互冒烟发现 3 项问题需修复：1) 【核心交互断链】在 L_AnatomyViewer 中直接左键点击 3D 人体骨骼/器官（如胸腔 960,280 或颅骨 960,120），日志确认已命中选中（选中 FJ3178 / FJ3200，屏幕兜底 0），但右侧「结构详情」面板始终不弹出。根因：UPsAnatomyHudWidget（PsAnatomyHud.cpp）既未订阅 AAnatomyViewer::OnPartPicked，RefreshFromViewer 也未将 State.bInspectorOpen 同步到 bDetailOpen；全工程仅 PsAnatomyGameMode.cpp:362 的离线截图参数 -PsAnatomyDetail 会调用 HudWidget->OpenDetailPanel()。2) 【UI 开关不可读】左侧「人体分层」4 个一级分层开关与 15 个细分系统开关全部渲染为纯白（#FFFFFF）实心胶囊，无法区分开启/关闭/部分态。根因：PsAnatomyHud.cpp:604-616 SAnatomySwitch::OnPaint 调用 FSlateDrawElement::MakeBox(..., Pill/Knob) 时未传 Brush->GetTint(InWidgetStyle)，默认 Tint=White 导致底轨和圆点全画成纯白。3) 【视口常驻引擎橙色警告】进入 L_AnatomyViewer 后左上角常驻橙色文字 \"Multiple directional lights are competing to be the single one used for forward shading... Please adjust their ForwardShadingPriority\"，需为 AAnatomyViewer 创建的多盏平行光明确设置 ForwardShadingPriority（或将辅光改为非竞争优先级）消除该屏幕告警。", "at": 1796641022599}}, "order": 3, "acceptanceSessionId": "session-ecc8ef22-ffd4-4f31-b2b2-082f19e38c00", "acceptanceModel": "agy-acp/gemini-4-neon", "acceptanceState": "rejected", "acceptanceRound": 1, "acceptanceNudgeCount": 0, "acceptanceAutoRetries": 0, "acceptanceLastNote": "g-body-ue-repro: 真实用户交互冒烟发现 3 项问题需修复：1) 【核心交互断链】在 L_AnatomyViewer 中直接左键点击 3D 人体骨骼/器官（如胸腔 960,280 或颅骨 960,120），日志确认已命中选中（选中 FJ3178 / FJ3200，屏幕兜底 0），但右侧「结构详情」面板始终不弹出。根因：UPsAnatomyHudWidget（PsAnatomyHud.cpp）既未订阅 AAnatomyViewer::OnPartPicked，RefreshFromViewer 也未将 State.bInspectorOpen 同步到 bDetailOpen；全工程仅 PsAnatomyGameMode.cpp:362 的离线截图参数 -PsAnatomyDetail 会调用 HudWidget->OpenDetailPanel()。2) 【UI 开关不可读】左侧「人体分层」4 个一级分层开关与 15 个细分系统开关全部渲染为纯白（#FFFFFF）实心胶囊，无法区分开启/关闭/部分态。根因：PsAnatomyHud.cpp:604-616 SAnatomySwitch::OnPaint 调用 FSlateDrawElement::MakeBox(..., Pill/Knob) 时未传 Brush->GetTint(InWidgetStyle)，默认 Tint=White 导致底轨和圆点全画成纯白。3) 【视口常驻引擎橙色警告】进入 L_AnatomyViewer 后左上角常驻橙色文字 \"Multiple directional lights are competing to be the single one used for forward shading... Please adjust their ForwardShadingPriority\"，需为 AAnatomyViewer 创建的多盏平行光明确设置 ForwardShadingPriority（或将辅光改为非竞争优先级）消除该屏幕告警。", "skipAcceptance": false, "createdAt": 1796548161061, "updatedAt": 1796641022599}], "updatedAt": 1796641022599}}, "tasks": [{"id": "fc2aee56-a8e1-4bac-afb3-b35ecd8d5c7f", "project": "/mnt/Video/second-sight", "title": "工程基座：模板初始化 + 本地 Git/LFS + 模板取用技能", "status": "paused", "goalId": "g-flow", "phase": "testing", "testRound": 2, "devModel": "agy-acp/gemini-4-neon", "testModel": "agy-acp/claude-opus-5-5", "pauseReason": "测试会话结束回复但未提交正式裁决（pass/reject），已暂停等待人工处理", "reworkReason": null}, {"id": "e799bde0-516f-4d52-8a2e-e27c9d1b1d8e", "project": "/mnt/Video/second-sight", "title": "战争素材搜集与火山语音能力清单", "status": "done", "goalId": "g-voice", "phase": null, "testRound": 0, "devModel": null, "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "864b3868-4a6d-4074-a9a5-283130012268", "project": "/mnt/Video/second-sight", "title": "火山 TTS 实跑：音色对比与延迟测量", "status": "done", "goalId": "g-voice", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t-hands", "project": "/mnt/Video/second-sight", "title": "素材手接入：VR 免费素材手臂与白模手切换", "status": "done", "goalId": "g-slice", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t-hygiene", "project": "/mnt/Video/second-sight", "title": "仓库收尾：统一 Docs/docs、Art 与 docs 纳入 LFS 并出清单", "status": "done", "goalId": "g-flow", "phase": "done", "testRound": 1, "devModel": "sensenova/deepseek-flash", "testModel": "nvidia-nim/moonshotai/kimi-k3.1-pro", "pauseReason": null, "reworkReason": null}, {"id": "t-merge-tts", "project": "/mnt/Video/second-sight", "title": "合入 TTS 分支：task/864b3868 → main", "status": "done", "goalId": "g-voice", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "65397e19-b613-44ca-8efc-a3e5a12d57b5", "project": "/home/sx/projects/ps-showcase-new", "title": "定位旧项目人体/器官相关实现与仓库入口", "status": "done", "goalId": "g-body-source-audit", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "body-asset-gap", "project": "/home/sx/projects/ps-showcase-new", "title": "盘点可复用资产数据并列出缺口清单", "status": "done", "goalId": "g-body-source-audit", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "body-feature-inventory", "project": "/home/sx/projects/ps-showcase-new", "title": "逐条清点人体/器官功能点并标注证据行号", "status": "done", "goalId": "g-body-source-audit", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "91081ac4-fd91-4f2e-9cd4-de80d2e6bbab", "project": "/mnt/Video/second-sight", "title": "合入素材手分支：task/thands → main 并推裸库", "status": "done", "goalId": "g-slice", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t2-1-convert", "project": "/home/sx/projects/ps-showcase-new", "title": "解剖数据转换管线与 DataTable 落地", "status": "done", "goalId": "g-body-ue-repro", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t2-2-viewer", "project": "/home/sx/projects/ps-showcase-new", "title": "查看器骨架：十五系统网格、分层三态与四视角", "status": "done", "goalId": "g-body-ue-repro", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t2-3-material", "project": "/home/sx/projects/ps-showcase-new", "title": "材质与状态着色、选中混色与两段式散开", "status": "done", "goalId": "g-body-ue-repro", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t2-4-pick", "project": "/home/sx/projects/ps-showcase-new", "title": "拾取命中、单结构隔离取景与详情面板", "status": "done", "goalId": "g-body-ue-repro", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t2-5-search", "project": "/home/sx/projects/ps-showcase-new", "title": "搜索匹配与中文文案归一化引擎", "status": "done", "goalId": "g-body-ue-repro", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t2-6-ui", "project": "/home/sx/projects/ps-showcase-new", "title": "解剖视图 UMG 外壳、入口与响应式", "status": "done", "goalId": "g-body-ue-repro", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t3-1-parity", "project": "/home/sx/projects/ps-showcase-new", "title": "原实现与 UE 实现对照表及差异清单", "status": "done", "goalId": "g-body-parity-accept", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t3-2-accept", "project": "/home/sx/projects/ps-showcase-new", "title": "全量回归与验收证据包", "status": "done", "goalId": "g-body-parity-accept", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t2-7-visual", "project": "/home/sx/projects/ps-showcase-new", "title": "光照色调与遗留视觉项补齐", "status": "done", "goalId": "g-body-ue-repro", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t2-8-shelf", "project": "/home/sx/projects/ps-showcase-new", "title": "修正百分百货架态不可见与相机策略", "status": "running", "goalId": "g-body-ue-repro", "phase": "testing", "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": "nvidia-nim/moonshotai/kimi-k3.1-pro", "pauseReason": null, "reworkReason": null}, {"id": "t3-3-gaps", "project": "/home/sx/projects/ps-showcase-new", "title": "补齐触摸拾取、渲染缩放与无障碍语义三项缺口", "status": "done", "goalId": "g-body-parity-accept", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t3-4-fov", "project": "/home/sx/projects/ps-showcase-new", "title": "修复游戏内视口 FOV 口径与取景不一致", "status": "done", "goalId": "g-body-parity-accept", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}, {"id": "t3-5-reaccept", "project": "/home/sx/projects/ps-showcase-new", "title": "复审并在验收包追写最终结论", "status": "done", "goalId": "g-body-parity-accept", "phase": null, "testRound": 0, "devModel": "sensenova/deepseek-flash", "testModel": null, "pauseReason": null, "reworkReason": null}]};
+/* Dataset normalization, complex stress-test fixture, and shared DAG computation */
+const COMPLEX_DATASET = {
+  id: 'complex-demo',
+  label: '多分支压测示例（6目标 · 4门控 · 14任务）',
+  shortName: 'nexus-vr-platform',
+  graph: {
+    project: '/projects/nexus-vr-platform',
+    goals: [
+      { id: 'g-auth', title: '统一认证、权限与工作区隔离基座', batch: '第1批', dependsOn: [], finalized: true, paused: false, order: 1, description: 'OAuth2 + 多工作区租户隔离与审计日志。' },
+      { id: 'g-render', title: 'OpenXR 立体渲染管线与低延迟帧同步', batch: '第1批', dependsOn: [], finalized: true, paused: false, order: 2, description: 'Monado / WiVRn 纯 OpenXR 通路与帧预算监控。' },
+      { id: 'g-assets', title: '3D 资产热加载管线与材质自动减面', batch: '第1批', dependsOn: [], finalized: true, paused: false, order: 3, description: 'glTF/uasset 批处理导入与 LOD 校验。' },
+      { id: 'g-coop', title: '多人联机同步、语音双开频道与状态回滚', batch: '第2批', dependsOn: ['g-auth', 'g-render'], finalized: true, paused: false, order: 4, description: '服务端权威复制 + 房间语音频道自动重连。' },
+      { id: 'g-hud', title: '世界空间 UMG 交互面板与凝视射线拾取', batch: '第2批', dependsOn: ['g-render', 'g-assets'], finalized: true, paused: false, order: 5, description: 'VR 世界空间弹窗、手柄/眼动混合点击与无障碍字号自适应。' },
+      { id: 'g-release', title: '双端打包、真机性能基线与全量回归发布', batch: '第3批', dependsOn: ['g-coop', 'g-hud'], finalized: false, paused: false, order: 6, description: 'PICO 4 Pro APK + Linux Desktop 打包与帧时间门禁。' },
+    ],
+    gates: [
+      { id: 'gate-m1-soft', title: '阶段1软验收：基座单测与渲染冒烟通过', goalIds: ['g-auth', 'g-render'], blocking: false, acceptanceState: 'passed', acceptanceRound: 1, acceptanceModel: 'nvidia-nim/moonshotai/kimi-k3.1-pro', decisions: { 'g-auth': { verdict: 'accepted' }, 'g-render': { verdict: 'accepted' } }, acceptanceLastNote: '全部 42 条单测全绿，OpenXR 帧时间稳定 8.4ms，软验收已放行。' },
+      { id: 'gate-assets-human', title: '美术管线软验收：减面后法线与贴图人工目检', goalIds: ['g-assets'], blocking: false, acceptanceState: 'ready-for-human', acceptanceRound: 1, acceptanceModel: 'agy-acp/claude-opus-5-5', decisions: {}, acceptanceLastNote: 'AI 已完成 128 个模型自动校验并生成人工对比页，等待你确认材质表现后放行。', manualGuide: { startup: '已自动启动本地材质对比器 http://127.0.0.1:4173/lod-diff，可直接切视角抽查。', userSteps: '1. 检查 LOD0→LOD2 轮廓保真度\n2. 确认法线贴图无接缝\n3. 点击一键通过' } },
+      { id: 'gate-m2-hard', title: '阶段2硬门控：联机同步与 VR 面板集成验收', goalIds: ['g-coop', 'g-hud'], blocking: true, acceptanceState: 'rejected', acceptanceRound: 2, acceptanceModel: 'agy-acp/claude-opus-5-5', decisions: { 'g-hud': { verdict: 'rejected', note: '手柄射线快速抖动时偶发吞点击事件，需补悬停冷却定时器桥接。' } }, acceptanceLastNote: '自动验收第 2 轮打回 g-hud：1) 射线点击在 90Hz 下有 12% 吞事件率；2) 语音断线重连已通过（g-coop 正常）。硬门控已拦截阶段3打包任务。' },
+      { id: 'gate-final-hard', title: '最终发版硬门控：真机 90fps + 零崩溃门禁', goalIds: ['g-release'], blocking: true, acceptanceState: 'running', acceptanceRound: 1, acceptanceProgressPct: 68, acceptanceModel: 'agy-acp/gemini-4-neon', decisions: {}, acceptanceLastNote: 'AI 验收会话正在执行第 4/6 步：PICO 4 Pro 连续 15 分钟压测帧时间采样…' },
+    ],
+  },
+  tasks: [
+    { id: 'c1', title: 'OAuth2 令牌与会话隔离中间件', status: 'done', goalId: 'g-auth', phase: 'done', testRound: 1, devModel: 'sensenova/deepseek-flash', testModel: 'kimi-k3.1-pro' },
+    { id: 'c2', title: '租户级审计日志与密钥轮换', status: 'done', goalId: 'g-auth', phase: 'done', testRound: 1, devModel: 'sensenova/deepseek-flash' },
+    { id: 'c3', title: 'Monado OpenXR 立体提交与帧定时', status: 'done', goalId: 'g-render', phase: 'done', testRound: 1, devModel: 'agy-acp/gemini-4-neon', testModel: 'kimi-k3.1-pro' },
+    { id: 'c4', title: 'RADV Bindless 管线崩溃规避补丁', status: 'done', goalId: 'g-render', phase: 'done', testRound: 2, devModel: 'agy-acp/claude-opus-5-5', testModel: 'kimi-k3.1-pro' },
+    { id: 'c5', title: 'glTF 批处理导入与面数自动压缩', status: 'done', goalId: 'g-assets', phase: 'done', testRound: 1, devModel: 'sensenova/deepseek-flash' },
+    { id: 'c6', title: '材质图集校验与对比截图生成', status: 'done', goalId: 'g-assets', phase: 'done', testRound: 1, devModel: 'sensenova/deepseek-flash' },
+    { id: 'c7', title: '服务器权威状态复制与插值平滑', status: 'done', goalId: 'g-coop', phase: 'done', testRound: 1, devModel: 'sensenova/deepseek-flash' },
+    { id: 'c8', title: '双开语音房间断线自愈与混音', status: 'running', goalId: 'g-coop', phase: 'dev', testRound: 0, devModel: 'agy-acp/gemini-4-neon' },
+    { id: 'c9', title: '世界空间 UMG 外壳与外框对齐', status: 'done', goalId: 'g-hud', phase: 'done', testRound: 1, devModel: 'sensenova/deepseek-flash' },
+    { id: 'c10', title: '射线点击悬停冷却修复与 90Hz 回归', status: 'running', goalId: 'g-hud', phase: 'testing', testRound: 2, devModel: 'agy-acp/gemini-4-neon', testModel: 'agy-acp/claude-opus-5-5' },
+    { id: 'c11', title: '多语言字号自适应溢出防线', status: 'paused', goalId: 'g-hud', phase: 'testing', testRound: 1, devModel: 'sensenova/deepseek-flash', pauseReason: '需人工确认最小字号下限 12px 还是 14px' },
+    { id: 'c12', title: 'Android APK 签名打包与资产瘦身', status: 'queued', goalId: 'g-release', phase: null, testRound: 0, devModel: 'sensenova/deepseek-flash' },
+    { id: 'c13', title: 'PICO 4 Pro 真机 90fps 帧时间基线', status: 'queued', goalId: 'g-release', phase: null, testRound: 0, devModel: 'agy-acp/gemini-4-neon' },
+    { id: 'c14', title: '发布清单、变更日志与归档回推', status: 'queued', goalId: 'g-release', phase: null, testRound: 0, devModel: 'sensenova/deepseek-flash' },
+  ],
+};
+
+function buildDatasets(rawDb) {
+  const list = [];
+  const order = ['/home/sx/projects/ps-showcase-new', '/mnt/Video/second-sight'];
+  for (const key of order) {
+    if (!rawDb.graphs[key]) continue;
+    const tasks = rawDb.tasks.filter(t => t.project === key);
+    const shortName = key.split('/').filter(Boolean).pop() || key;
+    list.push({
+      id: shortName,
+      label: shortName + '（真实项目 · ' + rawDb.graphs[key].goals.length + '目标 · ' + tasks.length + '任务）',
+      shortName,
+      graph: JSON.parse(JSON.stringify(rawDb.graphs[key])),
+      tasks: JSON.parse(JSON.stringify(tasks)),
+    });
+  }
+  list.push(JSON.parse(JSON.stringify(COMPLEX_DATASET)));
+  return list;
+}
+
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function shortModel(m) {
+  if (!m) return '';
+  const seg = String(m).split('/').pop() || String(m);
+  return seg.replace(/^claude-/, 'claude-').replace(/^deepseek-/, 'ds-').replace(/^gemini-/, 'gemini-');
+}
+
+function shortTitle(t, maxLen) {
+  const s = String(t || '');
+  return s.length > maxLen ? s.slice(0, maxLen - 1) + '…' : s;
+}
+
+const GOAL_STATUS_META = {
+  running: { label: '开发中', pill: 'pill-dev', color: 'var(--primary)', live: true },
+  testing: { label: '测试中', pill: 'pill-testing', color: 'var(--warning)', live: true },
+  paused: { label: '已暂停', pill: 'pill-paused', color: 'var(--warning)', live: false },
+  blocked: { label: '上游阻塞', pill: 'pill-blocked', color: 'var(--error)', live: false },
+  rejected: { label: '返工修改', pill: 'pill-rejected', color: 'var(--error)', live: true },
+  'awaiting-acceptance': { label: '待验收', pill: 'pill-ready', color: 'var(--info)', live: false },
+  accepted: { label: '已验收', pill: 'pill-accepted', color: 'var(--success)', live: false },
+  ready: { label: '就绪', pill: 'pill-ready', color: 'var(--info)', live: false },
+  draft: { label: '待定型', pill: 'pill-neutral', color: 'var(--fg-3)', live: false },
+};
+
+const GATE_STATE_META = {
+  accepting: { label: 'AI 验收中', pill: 'pill-accepting', color: 'var(--info)', live: true },
+  'ready-human': { label: '待人工验收', pill: 'pill-ready-human', color: 'var(--info)', live: true },
+  rejected: { label: '已打回返工', pill: 'pill-rejected', color: 'var(--error)', live: false },
+  accepted: { label: '已全部通过', pill: 'pill-accepted', color: 'var(--success)', live: false },
+  ready: { label: '可验收', pill: 'pill-ready', color: 'var(--info)', live: false },
+  pending: { label: '等待目标完成', pill: 'pill-neutral', color: 'var(--fg-3)', live: false },
+};
+
+function iconSvg(name, size) {
+  const sz = size || 14;
+  const common = 'width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"';
+  const paths = {
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    alert: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+    play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+    flask: '<path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/>',
+    user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    rotate: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+    layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+    chevRight: '<polyline points="9 18 15 12 9 6"/>',
+    chevLeft: '<polyline points="15 18 9 12 15 6"/>',
+    chevDown: '<polyline points="6 9 12 15 18 9"/>',
+    x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    spark: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>',
+    sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>',
+    moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  };
+  return '<svg ' + common + '>' + (paths[name] || '') + '</svg>';
+}
+
+function computeModel(dataset) {
+  const graph = dataset.graph;
+  const tasks = dataset.tasks;
+  const goalsRaw = [...graph.goals].sort((a, b) => (a.order || 0) - (b.order || 0));
+  const gatesRaw = [...graph.gates].sort((a, b) => (a.order || 0) - (b.order || 0));
+  const goalById = new Map(goalsRaw.map(g => [g.id, g]));
+
+  // Topological layers (Kahn longest path)
+  const layerOf = new Map();
+  function calcLayer(id, seen) {
+    if (layerOf.has(id)) return layerOf.get(id);
+    const g = goalById.get(id);
+    if (!g) return 0;
+    if (seen.has(id)) return 0;
+    seen.add(id);
+    let maxDep = -1;
+    for (const d of (g.dependsOn || [])) {
+      if (goalById.has(d)) maxDep = Math.max(maxDep, calcLayer(d, seen));
+    }
+    const lv = maxDep + 1;
+    layerOf.set(id, lv);
+    return lv;
+  }
+  goalsRaw.forEach(g => calcLayer(g.id, new Set()));
+
+  // Pre-compute gate verdicts per goal
+  const rejectedGoals = new Set();
+  const acceptedGoals = new Set();
+  const rejectedByGate = new Map();
+  gatesRaw.forEach(gt => {
+    const dec = gt.decisions || {};
+    const rejList = [];
+    for (const gid of (gt.goalIds || [])) {
+      const v = dec[gid]?.verdict;
+      if (v === 'rejected') { rejectedGoals.add(gid); rejList.push(gid); }
+      if (v === 'accepted') acceptedGoals.add(gid);
+    }
+    if (gt.acceptanceState === 'rejected' && rejList.length === 0) {
+      // Fallback: gate rejected as a whole -> attribute to incomplete or first target goal
+      const targets = (gt.goalIds || []).filter(gid => {
+        const ts = tasks.filter(t => t.goalId === gid);
+        return ts.some(t => t.status !== 'done');
+      });
+      const chosen = targets.length ? targets : (gt.goalIds || []).slice(0, 1);
+      chosen.forEach(gid => { rejectedGoals.add(gid); rejList.push(gid); });
+    }
+    rejectedByGate.set(gt.id, rejList);
+  });
+
+  // Hard-gate blocking upstream check
+  const blockedByHardGate = new Set();
+  gatesRaw.forEach(gt => {
+    if (!gt.blocking) return;
+    const allAcc = (gt.goalIds || []).length > 0 && (gt.goalIds || []).every(gid => gt.decisions?.[gid]?.verdict === 'accepted');
+    if (!allAcc && (gt.acceptanceState === 'rejected' || gt.acceptanceState === 'running')) {
+      goalsRaw.forEach(g => {
+        if ((g.dependsOn || []).some(d => (gt.goalIds || []).includes(d))) {
+          blockedByHardGate.add(g.id);
+        }
+      });
+    }
+  });
+
+  const goals = goalsRaw.map(g => {
+    const ts = tasks.filter(t => t.goalId === g.id);
+    const done = ts.filter(t => t.status === 'done').length;
+    const running = ts.filter(t => t.status === 'running');
+    const paused = ts.filter(t => t.status === 'paused');
+    const testingTask = running.find(t => t.phase === 'testing') || paused.find(t => t.phase === 'testing');
+    const total = ts.length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    const maxRound = ts.reduce((m, t) => Math.max(m, t.testRound || 0), 0);
+    const primaryTask = running[0] || paused[0] || ts[ts.length - 1];
+    const devModel = primaryTask?.devModel || ts.find(t => t.devModel)?.devModel || '';
+    const testModel = testingTask?.testModel || ts.find(t => t.testModel)?.testModel || '';
+
+    let status = 'ready';
+    let activePhase = 'idle';
+    if (paused.length > 0 || g.paused) { status = 'paused'; activePhase = testingTask ? 'testing' : 'dev'; }
+    else if (running.some(t => t.phase === 'testing')) { status = 'testing'; activePhase = 'testing'; }
+    else if (running.length > 0) { status = 'running'; activePhase = 'dev'; }
+    else if (rejectedGoals.has(g.id)) { status = 'rejected'; activePhase = 'testing'; }
+    else if (blockedByHardGate.has(g.id) && done === 0) { status = 'blocked'; activePhase = 'idle'; }
+    else if (total > 0 && done === total) {
+      status = acceptedGoals.has(g.id) ? 'accepted' : 'awaiting-acceptance';
+      activePhase = 'done';
+    } else if (!g.finalized) { status = 'draft'; activePhase = 'idle'; }
+
+    const linkedGates = gatesRaw.filter(gt => (gt.goalIds || []).includes(g.id));
+    const devState = done === total && total > 0 ? 'done' : (status === 'running' || status === 'testing' || status === 'paused' || done > 0 ? (status === 'running' ? 'active' : 'done') : 'idle');
+    const testState = status === 'testing' || (status === 'paused' && testingTask) ? 'testing' : (rejectedGoals.has(g.id) ? 'rejected' : (done === total && total > 0 ? 'done' : 'idle'));
+    const accState = status === 'accepted' ? 'done' : (rejectedGoals.has(g.id) ? 'rejected' : (linkedGates.some(gt => gt.acceptanceState === 'running') ? 'active' : (status === 'awaiting-acceptance' ? 'testing' : 'idle')));
+
+    return {
+      kind: 'goal',
+      id: g.id,
+      goal: g,
+      tasks: ts,
+      doneCount: done,
+      totalCount: total,
+      progressPct: pct,
+      status,
+      activePhase,
+      testRound: maxRound,
+      devModel,
+      testModel,
+      devState, testState, accState,
+      layer: layerOf.get(g.id) || 0,
+      pauseReason: paused[0]?.pauseReason || '',
+      rejected: rejectedGoals.has(g.id),
+    };
+  });
+
+  const goalComputedById = new Map(goals.map(g => [g.id, g]));
+  const maxGoalLayer = goals.reduce((m, g) => Math.max(m, g.layer), 0);
+
+  const gates = gatesRaw.map(gt => {
+    const gids = gt.goalIds || [];
+    const dec = gt.decisions || {};
+    const accIds = gids.filter(id => dec[id]?.verdict === 'accepted');
+    const rejIds = rejectedByGate.get(gt.id) || [];
+    const doneIds = gids.filter(id => {
+      const gc = goalComputedById.get(id);
+      return gc && gc.totalCount > 0 && gc.doneCount === gc.totalCount;
+    });
+    let visualState = 'pending';
+    if (gt.acceptanceState === 'running') visualState = 'accepting';
+    else if (gt.acceptanceState === 'ready-for-human') visualState = 'ready-human';
+    else if (gt.acceptanceState === 'rejected' || rejIds.length > 0) visualState = 'rejected';
+    else if (gids.length > 0 && accIds.length === gids.length) visualState = 'accepted';
+    else if (gt.acceptanceState === 'passed') visualState = 'accepted';
+    else if (doneIds.length > 0) visualState = 'ready';
+
+    const targetLayers = gids.map(id => goalComputedById.get(id)?.layer ?? 0);
+    const maxTargetLayer = targetLayers.length ? Math.max(...targetLayers) : maxGoalLayer;
+    const isFinal = gt.blocking && maxTargetLayer >= maxGoalLayer;
+    return {
+      kind: 'gate',
+      id: gt.id,
+      gate: gt,
+      visualState,
+      accIds,
+      rejIds,
+      doneIds,
+      totalGoals: gids.length,
+      afterLayer: maxTargetLayer,
+      isFinal,
+      progressPct: gt.acceptanceProgressPct != null ? gt.acceptanceProgressPct : (visualState === 'accepted' ? 100 : (visualState === 'ready-human' ? 92 : (gids.length ? Math.round((doneIds.length / gids.length) * 100) : 0))),
+    };
+  });
+
+  // Build logical edges
+  const edges = [];
+  goals.forEach(gc => {
+    (gc.goal.dependsOn || []).forEach(depId => {
+      if (!goalComputedById.has(depId)) return;
+      const up = goalComputedById.get(depId);
+      let kind = 'normal';
+      if (gc.status === 'blocked') kind = 'blocked';
+      else if (gc.status === 'testing') kind = 'testing';
+      else if (gc.status === 'running') kind = 'active';
+      else if (up.status === 'accepted' || up.doneCount === up.totalCount) kind = 'done';
+      edges.push({ id: 'dep:' + depId + '->' + gc.id, fromId: depId, toId: gc.id, kind });
+    });
+  });
+  gates.forEach(gt => {
+    (gt.gate.goalIds || []).forEach(gid => {
+      if (!goalComputedById.has(gid)) return;
+      let kind = 'gate';
+      if (gt.visualState === 'accepting') kind = 'accepting';
+      else if (gt.visualState === 'accepted') kind = 'done';
+      else if (gt.rejIds.includes(gid)) kind = 'blocked';
+      edges.push({ id: 'g2gt:' + gid + '->' + gt.id, fromId: gid, toId: gt.id, kind });
+    });
+    if (gt.visualState === 'rejected') {
+      gt.rejIds.forEach(gid => {
+        if (!goalComputedById.has(gid)) return;
+        edges.push({ id: 'rework:' + gt.id + '->' + gid, fromId: gt.id, toId: gid, kind: 'rework', round: gt.gate.acceptanceRound || 1 });
+      });
+    }
+  });
+
+  // Summary metrics
+  const totalTasks = tasks.length;
+  const doneTasks = tasks.filter(t => t.status === 'done').length;
+  const activeTasks = tasks.filter(t => t.status === 'running').length;
+  const attentionGates = gates.filter(g => g.visualState === 'rejected' || g.visualState === 'ready-human' || g.visualState === 'accepting').length;
+
+  // Connected neighborhood helper for hover focus
+  function getConnectedSet(focusId) {
+    const set = new Set([focusId]);
+    edges.forEach(e => {
+      if (e.fromId === focusId) set.add(e.toId);
+      if (e.toId === focusId) set.add(e.fromId);
+    });
+    return set;
+  }
+
+  return {
+    dataset,
+    goals,
+    gates,
+    edges,
+    goalById: goalComputedById,
+    gateById: new Map(gates.map(g => [g.id, g])),
+    maxLayer: maxGoalLayer,
+    summary: { totalTasks, doneTasks, activeTasks, attentionGates, totalGoals: goals.length, totalGates: gates.length },
+    getConnectedSet,
+  };
+}
+/* Renderers for Variant 1 (Node Flow Canvas), Variant 2 (Stage Swimlanes), Variant 3 (Metro Circuit) */
+
+function renderStatusPill(status) {
+  const m = GOAL_STATUS_META[status] || GOAL_STATUS_META.ready;
+  return '<span class="pill ' + m.pill + '">' + (m.live ? '<span class="live-dot"></span>' : '') + escHtml(m.label) + '</span>';
+}
+
+function renderGatePill(visualState) {
+  const m = GATE_STATE_META[visualState] || GATE_STATE_META.pending;
+  return '<span class="pill ' + m.pill + '">' + (m.live ? '<span class="live-dot"></span>' : '') + escHtml(m.label) + '</span>';
+}
+
+function taskStatusGlyph(t) {
+  if (t.status === 'done') return '<span style="color:var(--success)">' + iconSvg('check', 12) + '</span>';
+  if (t.status === 'paused') return '<span style="color:var(--error)">' + iconSvg('pause', 12) + '</span>';
+  if (t.status === 'running' && t.phase === 'testing') return '<span style="color:var(--warning)">' + iconSvg('flask', 12) + '</span>';
+  if (t.status === 'running') return '<span class="live-dot" style="color:var(--primary);margin:0 3px"></span>';
+  return '<span style="color:var(--fg-3);font-size:11px;padding:0 2px">○</span>';
+}
+
+/* ==========================================================================
+   VARIANT 1: NODE FLOW CANVAS (n8n / ComfyUI / ReactFlow style)
+   ========================================================================== */
+function renderV1(model, state, container) {
+  // Assign logical columns: goal layer L -> slot 2*L, soft/mid gate -> 2*afterLayer + 1, final gate -> rightmost
+  const colMap = new Map();
+  const putCol = (slot, item) => {
+    if (!colMap.has(slot)) colMap.set(slot, []);
+    colMap.get(slot).push(item);
+  };
+  model.goals.forEach(g => putCol(g.layer * 2, g));
+  const finalSlot = (model.maxLayer + 1) * 2;
+  model.gates.forEach(gt => {
+    const slot = gt.isFinal ? finalSlot : gt.afterLayer * 2 + 1;
+    putCol(slot, gt);
+  });
+  const sortedSlots = [...colMap.keys()].sort((a, b) => a - b);
+  const colPositions = [];
+  let curX = 28;
+  const COL_GAP = 86;
+  const TOP_CORRIDOR = 66;
+  const ROW_GAP = 26;
+  const placed = new Map();
+  let maxBottom = 460;
+
+  sortedSlots.forEach((slot, idx) => {
+    const items = colMap.get(slot);
+    const isGateCol = items.every(x => x.kind === 'gate');
+    const colW = isGateCol ? 236 : 278;
+    colPositions.push({ x: curX, w: colW, isGateCol, slot, idx, items });
+    let curY = TOP_CORRIDOR;
+    items.forEach(item => {
+      const expanded = !!state.v1Expanded[item.id];
+      const approxH = item.kind === 'gate' ? 182 : (expanded ? 195 + Math.min(item.tasks.length, 9) * 26 : 196);
+      placed.set(item.id, { item, x: curX, y: curY, w: colW, approxH });
+      curY += approxH + ROW_GAP;
+    });
+    maxBottom = Math.max(maxBottom, curY + 24);
+    curX += colW + COL_GAP;
+  });
+  const canvasW = Math.max(960, curX - COL_GAP + 44);
+  const zoom = state.v1Zoom || 1;
+
+  let nodesHtml = '';
+  placed.forEach(p => {
+    const item = p.item;
+    const isSel = state.selectedId === item.id;
+    if (item.kind === 'goal') {
+      const expanded = !!state.v1Expanded[item.id];
+      const sortedTasks = [...item.tasks].sort((a, b) => {
+        const rank = t => t.status === 'running' ? 0 : (t.status === 'paused' ? 1 : (t.status === 'queued' ? 2 : 3));
+        return rank(a) - rank(b);
+      });
+      const shown = expanded ? sortedTasks : sortedTasks.slice(0, 2);
+      const hiddenCount = Math.max(0, sortedTasks.length - shown.length);
+      const progColor = item.status === 'accepted' ? 'var(--success)' : (item.status === 'testing' || item.status === 'paused' ? 'var(--warning)' : (item.status === 'rejected' || item.status === 'blocked' ? 'var(--error-strong)' : 'var(--primary)'));
+      const testLbl = item.testRound > 0 ? ('测试 #' + item.testRound) : '测试';
+      nodesHtml += '<div class="v1-node v1-node-goal' + (isSel ? ' is-selected' : '') + '" data-node-id="' + escHtml(item.id) + '" data-st="' + escHtml(item.status) + '" style="left:' + p.x + 'px;top:' + p.y + 'px">'
+        + '<span class="v1-port v1-port-in"></span><span class="v1-port v1-port-out"></span>'
+        + '<div class="v1-goal-stripe"></div>'
+        + '<div class="v1-card-body">'
+        + '<div class="v1-head"><div style="display:flex;align-items:center;gap:5px">'
+        + (item.goal.batch ? '<span class="pill pill-neutral">' + escHtml(item.goal.batch) + '</span>' : '')
+        + renderStatusPill(item.status) + '</div>'
+        + '<span class="mono num" style="font-size:11.5px;font-weight:700;color:var(--fg-2)">' + item.doneCount + '/' + item.totalCount + '</span></div>'
+        + '<div class="v1-title" title="' + escHtml(item.goal.title) + '">' + escHtml(item.goal.title) + '</div>'
+        + '<div class="v1-pipe">'
+        + '<div class="v1-pipe-step is-' + item.devState + '">开发</div>'
+        + '<div class="v1-pipe-step is-' + item.testState + '">' + escHtml(testLbl) + '</div>'
+        + '<div class="v1-pipe-step is-' + item.accState + '">验收</div>'
+        + '</div>'
+        + '<div class="v1-task-mini">'
+        + shown.map(t => '<div class="v1-task-row">' + taskStatusGlyph(t) + '<span class="v1-task-row-title" title="' + escHtml(t.title) + '">' + escHtml(t.title) + '</span>' + (t.devModel ? '<span class="mono" style="font-size:10px;color:var(--fg-3)">' + escHtml(shortModel(t.devModel)) + '</span>' : '') + '</div>').join('')
+        + (hiddenCount > 0 || expanded ? '<button type="button" class="v1-task-more" data-v1-toggle="' + escHtml(item.id) + '">' + (expanded ? '收起任务列表 ▴' : '+ 展开其余 ' + hiddenCount + ' 项任务 ▾') + '</button>' : '')
+        + '</div>'
+        + '<div class="v1-foot"><div class="v1-prog-track"><div class="v1-prog-fill" style="width:' + item.progressPct + '%;background:' + progColor + '"></div></div>'
+        + '<span class="mono num" style="font-size:11px;color:var(--fg-3)">' + item.progressPct + '%</span></div>'
+        + '</div></div>';
+    } else {
+      const gt = item;
+      const hardCls = gt.gate.blocking ? 'is-hard' : 'is-soft';
+      const callout = gt.visualState === 'rejected'
+        ? '<div class="v1-gate-callout is-rejected">' + escHtml(shortTitle(gt.gate.acceptanceLastNote || '已打回返工，请查看驳回明细', 56)) + '</div>'
+        : (gt.visualState === 'ready-human'
+          ? '<div class="v1-gate-callout is-ready">人工验收文档已就绪 · 点击通过或打回</div>'
+          : (gt.visualState === 'accepting'
+            ? '<div class="v1-gate-callout is-accepting">AI 验收执行中 · ' + gt.progressPct + '%</div>'
+            : ''));
+      const verdicts = (gt.gate.goalIds || []).map(gid => {
+        const v = gt.gate.decisions?.[gid]?.verdict;
+        const isRej = gt.rejIds.includes(gid);
+        const sym = v === 'accepted' ? '<span style="color:var(--success)">✓</span>' : (isRej ? '<span style="color:var(--error-strong)">✗</span>' : '<span style="color:var(--fg-3)">○</span>');
+        return '<span class="v1-verdict-chip">' + sym + ' ' + escHtml(gid) + '</span>';
+      }).join('');
+      nodesHtml += '<div class="v1-node v1-node-gate ' + hardCls + (isSel ? ' is-selected' : '') + '" data-node-id="' + escHtml(gt.id) + '" data-gs="' + escHtml(gt.visualState) + '" style="left:' + p.x + 'px;top:' + p.y + 'px">'
+        + '<span class="v1-port v1-port-in"></span><span class="v1-port v1-port-out"></span>'
+        + '<div class="v1-card-body">'
+        + '<div class="v1-head"><span class="pill ' + (gt.gate.blocking ? 'pill-hard' : 'pill-soft') + '">' + iconSvg(gt.gate.blocking ? 'lock' : 'shield', 11) + (gt.gate.blocking ? '硬门控' : '软验收') + '</span>'
+        + renderGatePill(gt.visualState) + '</div>'
+        + '<div class="v1-title" title="' + escHtml(gt.gate.title) + '">' + escHtml(gt.gate.title) + '</div>'
+        + '<div class="v1-gate-verdicts">' + verdicts + '</div>'
+        + callout
+        + (gt.gate.acceptanceModel ? '<div class="mono" style="font-size:10.5px;color:var(--fg-3);display:flex;justify-content:space-between"><span>' + escHtml(shortModel(gt.gate.acceptanceModel)) + '</span><span>R' + (gt.gate.acceptanceRound || 1) + '</span></div>' : '')
+        + '</div></div>';
+    }
+  });
+
+  container.innerHTML = '<div class="v1-shell">'
+    + '<div class="v1-toolbar">'
+    + '<span style="font-size:11.5px;color:var(--fg-3);padding:0 4px">画布缩放</span>'
+    + '<button type="button" class="btn btn-sm" data-v1-zoom="down">−</button>'
+    + '<span class="mono num" style="font-size:11.5px;min-width:40px;text-align:center">' + Math.round(zoom * 100) + '%</span>'
+    + '<button type="button" class="btn btn-sm" data-v1-zoom="up">+</button>'
+    + '<button type="button" class="btn btn-sm" data-v1-zoom="reset">100%</button>'
+    + '<span style="width:1px;height:16px;background:var(--border);margin:0 4px"></span>'
+    + '<span style="font-size:11.5px;color:var(--fg-3)">悬停节点高亮上下游链路 · 点击节点打开详情抽屉</span>'
+    + '</div>'
+    + '<div class="v1-stage-outer" style="transform:scale(' + zoom + ')">'
+    + '<div class="v1-canvas" style="width:' + canvasW + 'px;height:' + maxBottom + 'px">'
+    + '<svg class="v1-edges-svg" width="' + canvasW + '" height="' + maxBottom + '"></svg>'
+    + nodesHtml
+    + '</div></div></div>';
+
+  // Reflow vertical positions using real card heights + draw exact port-to-port SVG paths
+  (() => {
+    const canvas = container.querySelector('.v1-canvas');
+    const svg = container.querySelector('.v1-edges-svg');
+    if (!canvas || !svg) return;
+    let finalMaxH = 440;
+    colPositions.forEach(col => {
+      let y = TOP_CORRIDOR;
+      col.items.forEach(item => {
+        const el = canvas.querySelector('[data-node-id="' + CSS.escape(item.id) + '"]');
+        if (!el) return;
+        el.style.top = y + 'px';
+        y += el.offsetHeight + ROW_GAP;
+      });
+      finalMaxH = Math.max(finalMaxH, y + 28);
+    });
+    // Center single-item gate columns vertically against their targets
+    colPositions.forEach(col => {
+      if (col.isGateCol && col.items.length === 1) {
+        const gt = col.items[0];
+        const el = canvas.querySelector('[data-node-id="' + CSS.escape(gt.id) + '"]');
+        if (!el) return;
+        const ys = (gt.gate.goalIds || []).map(gid => {
+          const gEl = canvas.querySelector('[data-node-id="' + CSS.escape(gid) + '"]');
+          return gEl ? gEl.offsetTop + gEl.offsetHeight / 2 : null;
+        }).filter(v => v !== null);
+        if (ys.length) {
+          const avgY = ys.reduce((a, b) => a + b, 0) / ys.length;
+          const top = Math.max(TOP_CORRIDOR, Math.round(avgY - el.offsetHeight / 2));
+          el.style.top = top + 'px';
+          finalMaxH = Math.max(finalMaxH, top + el.offsetHeight + 30);
+        }
+      }
+    });
+    canvas.style.height = finalMaxH + 'px';
+    svg.setAttribute('height', String(finalMaxH));
+
+    const rectOf = id => {
+      const el = canvas.querySelector('[data-node-id="' + CSS.escape(id) + '"]');
+      if (!el) return null;
+      return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+    };
+
+    let defs = '<defs>'
+      + '<marker id="v1-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--outline)"/></marker>'
+      + '<marker id="v1-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--success)"/></marker>'
+      + '<marker id="v1-arr-act" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--primary)"/></marker>'
+      + '<marker id="v1-arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--warning)"/></marker>'
+      + '<marker id="v1-arr-info" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--info)"/></marker>'
+      + '<marker id="v1-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--error-strong)"/></marker>'
+      + '</defs>';
+
+    let paths = '';
+    let reworkIdx = 0;
+    model.edges.forEach(e => {
+      const a = rectOf(e.fromId);
+      const b = rectOf(e.toId);
+      if (!a || !b) return;
+      if (e.kind === 'rework') {
+        const laneY = 18 + (reworkIdx % 3) * 18;
+        reworkIdx += 1;
+        const sx = a.x + a.w * 0.45;
+        const sy = a.y;
+        const ex = b.x + b.w * 0.55;
+        const ey = b.y;
+        const midX = (sx + ex) / 2;
+        const d = 'M ' + sx + ' ' + sy + ' C ' + sx + ' ' + laneY + ', ' + ex + ' ' + laneY + ', ' + ex + ' ' + ey;
+        paths += '<g data-edge-from="' + escHtml(e.fromId) + '" data-edge-to="' + escHtml(e.toId) + '">'
+          + '<path class="v1-edge is-rework" d="' + d + '" marker-end="url(#v1-arr-err)"/>'
+          + '<rect class="v1-rework-pill" x="' + (midX - 42) + '" y="' + (laneY - 10) + '" width="84" height="18" rx="9"/>'
+          + '<text class="v1-rework-tag" x="' + midX + '" y="' + (laneY + 3) + '" text-anchor="middle">↩ 返工 #' + (e.round || 1) + '</text>'
+          + '</g>';
+        return;
+      }
+      const sx = a.x + a.w;
+      const sy = a.y + a.h / 2;
+      const ex = b.x;
+      const ey = b.y + b.h / 2;
+      const dx = Math.max(44, Math.abs(ex - sx) * 0.44);
+      const d = 'M ' + sx + ' ' + sy + ' C ' + (sx + dx) + ' ' + sy + ', ' + (ex - dx) + ' ' + ey + ', ' + ex + ' ' + ey;
+      const marker = e.kind === 'done' ? 'v1-arr-ok' : (e.kind === 'active' ? 'v1-arr-act' : (e.kind === 'testing' ? 'v1-arr-warn' : (e.kind === 'accepting' || e.kind === 'gate' ? 'v1-arr-info' : (e.kind === 'blocked' ? 'v1-arr-err' : 'v1-arr'))));
+      paths += '<path class="v1-edge is-' + e.kind + '" data-edge-from="' + escHtml(e.fromId) + '" data-edge-to="' + escHtml(e.toId) + '" d="' + d + '" marker-end="url(#' + marker + ')"/>';
+    });
+    svg.innerHTML = defs + paths;
+  })();
+
+  // Hover dependency focus & click handlers
+  container.querySelectorAll('.v1-node').forEach(el => {
+    const nid = el.getAttribute('data-node-id');
+    el.addEventListener('mouseenter', () => {
+      const conn = model.getConnectedSet(nid);
+      container.querySelectorAll('.v1-node').forEach(n => n.classList.toggle('is-dimmed', !conn.has(n.getAttribute('data-node-id'))));
+      container.querySelectorAll('[data-edge-from]').forEach(p => {
+        const hit = p.getAttribute('data-edge-from') === nid || p.getAttribute('data-edge-to') === nid;
+        const pathEl = p.tagName === 'path' ? p : p.querySelector('path');
+        if (pathEl) { pathEl.classList.toggle('is-focused', hit); pathEl.classList.toggle('is-dimmed', !hit); }
+      });
+    });
+    el.addEventListener('mouseleave', () => {
+      container.querySelectorAll('.v1-node').forEach(n => n.classList.remove('is-dimmed'));
+      container.querySelectorAll('.v1-edge').forEach(p => { p.classList.remove('is-focused', 'is-dimmed'); });
+    });
+    el.addEventListener('click', ev => {
+      if (ev.target.closest('[data-v1-toggle]')) return;
+      window.__openInspector(nid);
+    });
+  });
+  container.querySelectorAll('[data-v1-toggle]').forEach(btn => {
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const gid = btn.getAttribute('data-v1-toggle');
+      state.v1Expanded[gid] = !state.v1Expanded[gid];
+      window.__rerender();
+    });
+  });
+  container.querySelectorAll('[data-v1-zoom]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const act = btn.getAttribute('data-v1-zoom');
+      if (act === 'up') state.v1Zoom = Math.min(1.25, +( (state.v1Zoom || 1) + 0.1 ).toFixed(2));
+      else if (act === 'down') state.v1Zoom = Math.max(0.7, +( (state.v1Zoom || 1) - 0.1 ).toFixed(2));
+      else state.v1Zoom = 1;
+      window.__rerender();
+    });
+  });
+}
+
+/* ==========================================================================
+   VARIANT 2: STAGE SWIMLANE PIPELINE (GitLab CI / GitHub Actions style)
+   ========================================================================== */
+function renderV2(model, state, container) {
+  const cols = [];
+  for (let lv = 0; lv <= model.maxLayer; lv++) {
+    const stageGoals = model.goals.filter(g => g.layer === lv);
+    if (stageGoals.length) cols.push({ type: 'stage', layer: lv, goals: stageGoals });
+    const midGates = model.gates.filter(gt => !gt.isFinal && gt.afterLayer === lv);
+    if (midGates.length) cols.push({ type: 'gate', gates: midGates, isHard: midGates.some(g => g.gate.blocking) });
+  }
+  const finalGates = model.gates.filter(gt => gt.isFinal);
+  if (finalGates.length) cols.push({ type: 'gate', gates: finalGates, isHard: true, isFinal: true });
+
+  let html = '<div class="v2-wrap"><svg class="v2-svg-overlay"></svg><div class="v2-lanes">';
+  cols.forEach((col, cIdx) => {
+    if (col.type === 'stage') {
+      const tot = col.goals.reduce((s, g) => s + g.totalCount, 0);
+      const dn = col.goals.reduce((s, g) => s + g.doneCount, 0);
+      const pct = tot ? Math.round((dn / tot) * 100) : 0;
+      const batchLabel = col.goals[0]?.goal.batch || ('阶段 ' + (col.layer + 1));
+      html += '<section class="v2-lane">'
+        + '<div class="v2-lane-head"><div class="v2-lane-title"><span class="v2-lane-num num">' + (col.layer + 1) + '</span><span>' + escHtml(batchLabel) + ' · 执行阶段</span></div>'
+        + '<span class="pill pill-neutral mono num">' + dn + '/' + tot + ' · ' + pct + '%</span></div>'
+        + '<div class="v2-lane-body">';
+      col.goals.forEach(g => {
+        const isSel = state.selectedId === g.id;
+        const expanded = !!state.v2Expanded[g.id];
+        const shownTasks = expanded ? g.tasks : g.tasks.slice(0, 4);
+        const rem = Math.max(0, g.tasks.length - shownTasks.length);
+        html += '<div class="v2-goal-card' + (isSel ? ' is-selected' : '') + '" data-v2-node="' + escHtml(g.id) + '">'
+          + '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' + renderStatusPill(g.status)
+          + '<span class="mono num" style="font-size:11.5px;color:var(--fg-3)">' + g.doneCount + '/' + g.totalCount + ' (' + g.progressPct + '%)</span></div>'
+          + '<div style="font-size:13px;font-weight:650;line-height:1.4;color:var(--fg)">' + escHtml(g.goal.title) + '</div>'
+          + (g.goal.description ? '<div style="font-size:11.5px;color:var(--fg-3);line-height:1.45">' + escHtml(shortTitle(g.goal.description, 88)) + '</div>' : '')
+          + '<div class="v1-prog-track"><div class="v1-prog-fill" style="width:' + g.progressPct + '%;background:' + (GOAL_STATUS_META[g.status]?.color || 'var(--primary)') + '"></div></div>'
+          + '<div class="v2-task-list">'
+          + shownTasks.map(t => {
+              const cls = t.status === 'running' ? ' is-active' : (t.status === 'paused' ? ' is-paused' : '');
+              const phBadge = t.phase === 'testing' ? '<span class="pill pill-testing" style="padding:0 5px;font-size:10px">测试' + (t.testRound ? ' #' + t.testRound : '') + '</span>' : (t.status === 'running' ? '<span class="pill pill-dev" style="padding:0 5px;font-size:10px">开发</span>' : '');
+              return '<div class="v2-task-item' + cls + '">' + taskStatusGlyph(t) + '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escHtml(t.title) + '">' + escHtml(t.title) + '</span>' + phBadge + '</div>';
+            }).join('')
+          + (rem > 0 || expanded ? '<button type="button" class="v1-task-more" data-v2-toggle="' + escHtml(g.id) + '">' + (expanded ? '收起子任务 ▴' : '+ 查看其余 ' + rem + ' 项子任务 ▾') + '</button>' : '')
+          + '</div></div>';
+      });
+      html += '</div></section>';
+    } else {
+      const anyRej = col.gates.some(g => g.visualState === 'rejected');
+      html += '<section class="v2-gate-col' + (col.isHard ? ' is-hard' : '') + (anyRej ? ' is-rejected' : '') + '">'
+        + '<div class="v2-gate-col-head"><span style="display:inline-flex;align-items:center;gap:5px">' + iconSvg(col.isHard ? 'lock' : 'shield', 13) + (col.isFinal ? '终验硬门控闸门' : (col.isHard ? '硬门控闸门' : '中途软验收带')) + '</span>'
+        + '<span class="pill ' + (col.isHard ? 'pill-hard' : 'pill-soft') + '">' + (col.isHard ? '阻断' : '旁路') + '</span></div>'
+        + '<div class="v2-gate-col-body">';
+      col.gates.forEach(gt => {
+        const isSel = state.selectedId === gt.id;
+        html += '<div class="v2-gate-card' + (isSel ? ' is-selected' : '') + '" data-v2-node="' + escHtml(gt.id) + '" data-gs="' + escHtml(gt.visualState) + '">'
+          + '<div style="display:flex;align-items:center;justify-content:space-between;gap:4px">' + renderGatePill(gt.visualState) + (gt.gate.acceptanceRound ? '<span class="mono" style="font-size:10.5px;color:var(--fg-3)">R' + gt.gate.acceptanceRound + '</span>' : '') + '</div>'
+          + '<div style="font-size:12.5px;font-weight:650;line-height:1.4;color:var(--fg)">' + escHtml(gt.gate.title) + '</div>'
+          + '<div class="v1-gate-verdicts">' + (gt.gate.goalIds || []).map(gid => {
+              const v = gt.gate.decisions?.[gid]?.verdict;
+              const isR = gt.rejIds.includes(gid);
+              return '<span class="v1-verdict-chip">' + (v === 'accepted' ? '<span style="color:var(--success)">✓</span>' : (isR ? '<span style="color:var(--error-strong)">✗</span>' : '○')) + ' ' + escHtml(gid) + '</span>';
+            }).join('') + '</div>'
+          + (gt.gate.acceptanceLastNote ? '<div style="font-size:11px;line-height:1.42;color:' + (gt.visualState === 'rejected' ? 'var(--error)' : 'var(--fg-3)') + '">' + escHtml(shortTitle(gt.gate.acceptanceLastNote, 74)) + '</div>' : '')
+          + '</div>';
+      });
+      html += '</div></section>';
+    }
+  });
+  html += '</div></div>';
+  container.innerHTML = html;
+
+  // Draw inter-column connector bridges
+  (() => {
+    const wrap = container.querySelector('.v2-wrap');
+    const svg = container.querySelector('.v2-svg-overlay');
+    if (!wrap || !svg) return;
+    const wRect = wrap.getBoundingClientRect();
+    svg.setAttribute('width', String(wrap.scrollWidth));
+    svg.setAttribute('height', String(wrap.scrollHeight));
+    const box = id => {
+      const el = wrap.querySelector('[data-v2-node="' + CSS.escape(id) + '"]');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.left - wRect.left + wrap.scrollLeft, y: r.top - wRect.top + wrap.scrollTop, w: r.width, h: r.height };
+    };
+    let out = '';
+    model.edges.forEach(e => {
+      const a = box(e.fromId);
+      const b = box(e.toId);
+      if (!a || !b) return;
+      if (e.kind === 'rework') {
+        const sx = a.x + a.w * 0.5, sy = a.y;
+        const ex = b.x + b.w * 0.5, ey = b.y;
+        const topY = Math.min(sy, ey) - 14;
+        out += '<path class="v1-edge is-rework" data-v2-ef="' + escHtml(e.fromId) + '" data-v2-et="' + escHtml(e.toId) + '" d="M ' + sx + ' ' + sy + ' Q ' + ((sx + ex) / 2) + ' ' + (topY - 14) + ', ' + ex + ' ' + ey + '" style="opacity:0.75"/>';
+        return;
+      }
+      const sx = a.x + a.w, sy = a.y + Math.min(48, a.h / 2);
+      const ex = b.x, ey = b.y + Math.min(48, b.h / 2);
+      const dx = Math.max(26, Math.abs(ex - sx) * 0.45);
+      out += '<path class="v1-edge is-' + e.kind + '" data-v2-ef="' + escHtml(e.fromId) + '" data-v2-et="' + escHtml(e.toId) + '" d="M ' + sx + ' ' + sy + ' C ' + (sx + dx) + ' ' + sy + ', ' + (ex - dx) + ' ' + ey + ', ' + ex + ' ' + ey + '" style="opacity:0.55"/>';
+    });
+    svg.innerHTML = out;
+  })();
+
+  container.querySelectorAll('[data-v2-node]').forEach(el => {
+    const nid = el.getAttribute('data-v2-node');
+    el.addEventListener('mouseenter', () => {
+      const conn = model.getConnectedSet(nid);
+      container.querySelectorAll('[data-v2-node]').forEach(n => n.classList.toggle('is-dimmed', !conn.has(n.getAttribute('data-v2-node'))));
+      container.querySelectorAll('[data-v2-ef]').forEach(p => {
+        const hit = p.getAttribute('data-v2-ef') === nid || p.getAttribute('data-v2-et') === nid;
+        p.style.opacity = hit ? '1' : '0.1';
+        p.classList.toggle('is-focused', hit);
+      });
+    });
+    el.addEventListener('mouseleave', () => {
+      container.querySelectorAll('[data-v2-node]').forEach(n => n.classList.remove('is-dimmed'));
+      container.querySelectorAll('[data-v2-ef]').forEach(p => { p.style.opacity = '0.55'; p.classList.remove('is-focused'); });
+    });
+    el.addEventListener('click', ev => {
+      if (ev.target.closest('[data-v2-toggle]')) return;
+      window.__openInspector(nid);
+    });
+  });
+  container.querySelectorAll('[data-v2-toggle]').forEach(btn => {
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const gid = btn.getAttribute('data-v2-toggle');
+      state.v2Expanded[gid] = !state.v2Expanded[gid];
+      window.__rerender();
+    });
+  });
+}
+
+/* ==========================================================================
+   VARIANT 3: METRO / CIRCUIT TOPOLOGY MAP (Transit Map + Station Board)
+   ========================================================================== */
+function renderV3(model, state, container) {
+  const RAIL_COLORS = ['#bd93f9', '#75d4e8', '#ffafd7', '#50fa7b'];
+  // Assign horizontal metro tracks so dependent chains stay on the same track when possible
+  const trackOf = new Map();
+  const usedByLayer = new Map();
+  const claim = (lv, pref) => {
+    if (!usedByLayer.has(lv)) usedByLayer.set(lv, new Set());
+    const s = usedByLayer.get(lv);
+    let t = pref;
+    while (s.has(t)) t += 1;
+    s.add(t);
+    return t;
+  };
+  model.goals.forEach(g => {
+    const depTracks = (g.goal.dependsOn || []).map(d => trackOf.get(d)).filter(v => v !== undefined);
+    const pref = depTracks.length ? Math.min(...depTracks) : 0;
+    trackOf.set(g.id, claim(g.layer, pref));
+  });
+  const maxTrack = Math.max(0, ...[...trackOf.values()]);
+
+  // Build horizontal column slots: goal layer -> 2*L, mid gate -> 2*afterLayer + 1, final gate -> rightmost
+  const slotItems = new Map();
+  const addSlot = (slot, item) => { if (!slotItems.has(slot)) slotItems.set(slot, []); slotItems.get(slot).push(item); };
+  model.goals.forEach(g => addSlot(g.layer * 2, g));
+  const finalSlot = (model.maxLayer + 1) * 2;
+  model.gates.forEach(gt => addSlot(gt.isFinal ? finalSlot : gt.afterLayer * 2 + 1, gt));
+  const orderedSlots = [...slotItems.keys()].sort((a, b) => a - b);
+  const slotToCol = new Map(orderedSlots.map((s, i) => [s, i]));
+
+  const PAD_X = 115;
+  const COL_STEP = 212;
+  const TOP_Y = 74;
+  const TRACK_STEP = 128;
+  const pos = new Map();
+
+  model.goals.forEach(g => {
+    const col = slotToCol.get(g.layer * 2);
+    const tr = trackOf.get(g.id) || 0;
+    pos.set(g.id, { x: PAD_X + col * COL_STEP, y: TOP_Y + tr * TRACK_STEP, track: tr, item: g });
+  });
+  model.gates.forEach(gt => {
+    const slot = gt.isFinal ? finalSlot : gt.afterLayer * 2 + 1;
+    const col = slotToCol.get(slot);
+    const targetYs = (gt.gate.goalIds || []).map(id => pos.get(id)?.y).filter(v => v !== undefined);
+    let avgY = targetYs.length ? targetYs.reduce((a, b) => a + b, 0) / targetYs.length : TOP_Y;
+    // Avoid stacking two gates in the same slot on identical Y
+    const peers = slotItems.get(slot).filter(x => x.kind === 'gate');
+    if (peers.length > 1) {
+      const idx = peers.indexOf(gt);
+      avgY = TOP_Y + idx * TRACK_STEP;
+    }
+    pos.set(gt.id, { x: PAD_X + col * COL_STEP, y: avgY, track: 0, item: gt });
+  });
+
+  const svgW = Math.max(940, PAD_X * 2 + Math.max(1, orderedSlots.length - 1) * COL_STEP + 60);
+  const reworkEdges = model.edges.filter(e => e.kind === 'rework');
+  const baseH = TOP_Y + (maxTrack + 1) * TRACK_STEP + 18;
+  const svgH = baseH + (reworkEdges.length ? 54 : 14);
+
+  // Orthogonal 45-degree metro path helper
+  function metroPath(x1, y1, x2, y2) {
+    if (Math.abs(y1 - y2) < 2) return 'M ' + x1 + ' ' + y1 + ' L ' + x2 + ' ' + y2;
+    const dy = y2 - y1;
+    const absDy = Math.abs(dy);
+    const diag = Math.min(absDy, Math.max(24, Math.abs(x2 - x1) * 0.36));
+    const midX = (x1 + x2) / 2;
+    const b1 = midX - diag / 2;
+    const b2 = midX + diag / 2;
+    return 'M ' + x1 + ' ' + y1 + ' L ' + b1 + ' ' + y1 + ' L ' + b2 + ' ' + y2 + ' L ' + x2 + ' ' + y2;
+  }
+
+  let tracksSvg = '';
+  // Subtle background track guide rails
+  for (let tr = 0; tr <= maxTrack; tr++) {
+    const ty = TOP_Y + tr * TRACK_STEP;
+    tracksSvg += '<line x1="34" y1="' + ty + '" x2="' + (svgW - 34) + '" y2="' + ty + '" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="3 6"/>';
+    tracksSvg += '<text x="18" y="' + (ty + 4) + '" font-size="10.5" font-weight="700" fill="' + RAIL_COLORS[tr % RAIL_COLORS.length] + '" class="mono">L' + (tr + 1) + '</text>';
+  }
+
+  // Forward metro edges
+  model.edges.filter(e => e.kind !== 'rework').forEach(e => {
+    const a = pos.get(e.fromId);
+    const b = pos.get(e.toId);
+    if (!a || !b) return;
+    const col = e.kind === 'blocked' ? 'var(--error-strong)' : (e.kind === 'testing' ? 'var(--warning)' : RAIL_COLORS[a.track % RAIL_COLORS.length]);
+    const d = metroPath(a.x, a.y, b.x, b.y);
+    const dash = (e.kind === 'gate' || e.kind === 'blocked') ? ' stroke-dasharray="8 5"' : '';
+    tracksSvg += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"' + dash + ' data-v3-ef="' + escHtml(e.fromId) + '" data-v3-et="' + escHtml(e.toId) + '"/>';
+    if (e.kind === 'active' || e.kind === 'testing' || e.kind === 'accepting') {
+      tracksSvg += '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 16" style="animation:flowDash 1.1s linear infinite" opacity="0.85"/>';
+    }
+  });
+
+  // Rework turnback loops below the tracks
+  reworkEdges.forEach((e, idx) => {
+    const a = pos.get(e.fromId);
+    const b = pos.get(e.toId);
+    if (!a || !b) return;
+    const railY = baseH + 10 + (idx % 2) * 20;
+    const d = 'M ' + a.x + ' ' + (a.y + 18) + ' L ' + a.x + ' ' + (railY - 10) + ' Q ' + a.x + ' ' + railY + ' ' + (a.x - 12) + ' ' + railY + ' L ' + (b.x + 12) + ' ' + railY + ' Q ' + b.x + ' ' + railY + ' ' + b.x + ' ' + (railY - 10) + ' L ' + b.x + ' ' + (b.y + 20);
+    const midX = (a.x + b.x) / 2;
+    tracksSvg += '<path d="' + d + '" fill="none" stroke="var(--error-strong)" stroke-width="2.6" stroke-dasharray="7 4" style="animation:flowDash 1.1s linear infinite" data-v3-ef="' + escHtml(e.fromId) + '" data-v3-et="' + escHtml(e.toId) + '"/>';
+    tracksSvg += '<rect x="' + (midX - 44) + '" y="' + (railY - 9) + '" width="88" height="18" rx="9" fill="var(--error-container)" stroke="var(--error-strong)" stroke-width="1.2"/>';
+    tracksSvg += '<text x="' + midX + '" y="' + (railY + 3.5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="var(--on-error-container)">◀ 返工折返 #' + (e.round || 1) + '</text>';
+  });
+
+  // Station & Interchange Hub Nodes
+  let nodesSvg = '';
+  const rGoal = 17;
+  const circ = 2 * Math.PI * (rGoal + 4);
+  model.goals.forEach(g => {
+    const p = pos.get(g.id);
+    const stColor = GOAL_STATUS_META[g.status]?.color || 'var(--primary)';
+    const isLive = GOAL_STATUS_META[g.status]?.live;
+    const offset = circ * (1 - g.progressPct / 100);
+    const isSel = state.selectedId === g.id || state.v3FocusId === g.id;
+    nodesSvg += '<g class="v3-station' + (isSel ? ' is-selected' : '') + '" data-v3-node="' + escHtml(g.id) + '" transform="translate(' + p.x + ',' + p.y + ')">'
+      + (isLive ? '<circle r="' + (rGoal + 9) + '" fill="none" stroke="' + stColor + '" stroke-width="2" opacity="0.4" style="transform-box:fill-box;transform-origin:center;animation:pulseRing 2s ease-out infinite"/>' : '')
+      + '<circle r="' + (rGoal + 4) + '" fill="var(--bg-lowest)" stroke="var(--border)" stroke-width="3"/>'
+      + '<circle r="' + (rGoal + 4) + '" fill="none" stroke="' + stColor + '" stroke-width="3.2" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" transform="rotate(-90)" stroke-linecap="round"/>'
+      + '<circle r="' + (rGoal - 2) + '" fill="var(--bg-card)" stroke="' + stColor + '" stroke-width="2"/>'
+      + '<text text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="var(--fg)" class="mono">' + g.doneCount + '/' + g.totalCount + '</text>'
+      + '<rect class="v3-plaque-bg" x="-88" y="27" width="176" height="46" rx="9" fill="var(--bg-card)" stroke="var(--border)" stroke-width="1.2"/>'
+      + '<text x="0" y="43" text-anchor="middle" font-size="11.5" font-weight="650" fill="var(--fg)">' + escHtml(shortTitle(g.goal.title, 15)) + '</text>'
+      + '<text x="0" y="61" text-anchor="middle" font-size="10.2" fill="' + stColor + '" font-weight="600">' + escHtml((GOAL_STATUS_META[g.status]?.label || '') + (g.testRound ? ' · 测试#' + g.testRound : '') + (g.devModel ? ' · ' + shortModel(g.devModel) : '')) + '</text>'
+      + '</g>';
+  });
+
+  model.gates.forEach(gt => {
+    const p = pos.get(gt.id);
+    const gColor = GATE_STATE_META[gt.visualState]?.color || 'var(--info)';
+    const isSel = state.selectedId === gt.id || state.v3FocusId === gt.id;
+    const isHard = gt.gate.blocking;
+    nodesSvg += '<g class="v3-station' + (isSel ? ' is-selected' : '') + '" data-v3-node="' + escHtml(gt.id) + '" transform="translate(' + p.x + ',' + p.y + ')">'
+      + '<rect x="-18" y="-18" width="36" height="36" rx="7" transform="rotate(45)" fill="var(--bg-card)" stroke="' + gColor + '" stroke-width="' + (isHard ? '3' : '2') + '"' + (isHard ? '' : ' stroke-dasharray="4 2"') + '/>'
+      + '<text text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="800" fill="' + gColor + '">' + (gt.visualState === 'accepted' ? '✓' : (gt.visualState === 'rejected' ? '!' : (isHard ? '锁' : '验'))) + '</text>'
+      + '<rect class="v3-plaque-bg" x="-82" y="29" width="164" height="42" rx="8" fill="var(--bg-card)" stroke="' + gColor + '" stroke-width="1.2" stroke-opacity="0.6"/>'
+      + '<text x="0" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">' + escHtml((isHard ? '硬门控 · ' : '软验收 · ') + shortTitle(gt.gate.title.replace(/^[^：:]+[：:]/, ''), 11)) + '</text>'
+      + '<text x="0" y="61" text-anchor="middle" font-size="10.2" font-weight="650" fill="' + gColor + '">' + escHtml(GATE_STATE_META[gt.visualState]?.label || '') + '</text>'
+      + '</g>';
+  });
+
+  // Synchronized Station Live Board below the metro schematic
+  const focusId = state.v3FocusId;
+  const focusGoal = focusId ? model.goalById.get(focusId) : null;
+  const focusGate = focusId ? model.gateById.get(focusId) : null;
+  let boardTitle = '实时发车与关注项总览（点击上方任一站点可锁定该站详情）';
+  let boardItemsHtml = '';
+  if (focusGoal) {
+    boardTitle = '已锁定站点：' + focusGoal.goal.title;
+    boardItemsHtml = focusGoal.tasks.map(t => '<div class="v3-dep-row is-highlight">' + taskStatusGlyph(t) + '<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:12.5px">' + escHtml(t.title) + '</div><div class="mono" style="font-size:11px;color:var(--fg-3)">' + escHtml(t.id) + (t.devModel ? ' · ' + shortModel(t.devModel) : '') + (t.testModel ? ' → ' + shortModel(t.testModel) : '') + '</div></div><span class="pill ' + (t.status === 'done' ? 'pill-done' : (t.phase === 'testing' ? 'pill-testing' : (t.status === 'paused' ? 'pill-paused' : 'pill-dev'))) + '">' + escHtml(t.status === 'done' ? '已完成' : (t.status === 'paused' ? '已暂停' : (t.phase === 'testing' ? '测试中' : '执行中'))) + '</span></div>').join('');
+  } else if (focusGate) {
+    boardTitle = '已锁定换乘门控：' + focusGate.gate.title;
+    boardItemsHtml = '<div class="v3-dep-row is-highlight" style="grid-column:1/-1;align-items:flex-start"><div style="flex:1"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">' + renderGatePill(focusGate.visualState) + '<span class="pill ' + (focusGate.gate.blocking ? 'pill-hard' : 'pill-soft') + '">' + (focusGate.gate.blocking ? '硬门控' : '软验收') + '</span></div><div style="font-size:12.5px;line-height:1.55;color:var(--fg-2)">' + escHtml(focusGate.gate.acceptanceLastNote || '暂无验收备注') + '</div></div><button type="button" class="btn btn-primary btn-sm" data-v3-open-insp="' + escHtml(focusGate.id) + '">打开验收详情</button></div>';
+  } else {
+    const hotTasks = model.dataset.tasks.filter(t => t.status !== 'done');
+    const hotGates = model.gates.filter(gt => gt.visualState === 'rejected' || gt.visualState === 'ready-human' || gt.visualState === 'accepting');
+    boardItemsHtml = hotGates.map(gt => '<div class="v3-dep-row" data-v3-jump="' + escHtml(gt.id) + '" style="cursor:pointer">' + renderGatePill(gt.visualState) + '<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(gt.gate.title) + '</div><div style="font-size:11px;color:var(--fg-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(gt.gate.acceptanceLastNote || '') + '</div></div></div>').join('')
+      + hotTasks.map(t => '<div class="v3-dep-row" data-v3-jump="' + escHtml(t.goalId || '') + '" style="cursor:pointer">' + taskStatusGlyph(t) + '<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(t.title) + '</div><div class="mono" style="font-size:10.5px;color:var(--fg-3)">' + escHtml(t.goalId || '') + (t.devModel ? ' · ' + shortModel(t.devModel) : '') + '</div></div>' + (t.phase === 'testing' ? '<span class="pill pill-testing">测试</span>' : '') + '</div>').join('');
+    if (!boardItemsHtml) boardItemsHtml = '<div style="color:var(--fg-3);padding:12px">全部任务已完成，点击任意站点查看明细。</div>';
+  }
+
+  container.innerHTML = '<div class="v3-wrap">'
+    + '<div class="v3-map-card">'
+    + '<div class="v3-line-legend">'
+    + '<span><span class="v3-swatch" style="background:#bd93f9"></span>L1 主干轨道</span>'
+    + (maxTrack >= 1 ? '<span><span class="v3-swatch" style="background:#75d4e8"></span>L2 并行支线</span>' : '')
+    + (maxTrack >= 2 ? '<span><span class="v3-swatch" style="background:#ffafd7"></span>L3 并行支线</span>' : '')
+    + '<span><span class="v3-swatch" style="background:var(--error-strong)"></span>返工折返环线</span>'
+    + '<span style="margin-left:auto;color:var(--fg-3)">单击站点锁定时刻表 · 双击打开侧边抽屉</span>'
+    + '</div>'
+    + '<svg class="v3-svg" width="' + svgW + '" height="' + svgH + '" viewBox="0 0 ' + svgW + ' ' + svgH + '">' + tracksSvg + nodesSvg + '</svg>'
+    + '</div>'
+    + '<div class="v3-board">'
+    + '<div class="v3-board-head"><strong style="font-size:12.5px">' + escHtml(boardTitle) + '</strong>'
+    + '<div style="display:flex;gap:6px">' + (focusId ? '<button type="button" class="btn btn-sm" data-v3-clear>恢复总览</button><button type="button" class="btn btn-primary btn-sm" data-v3-open-insp="' + escHtml(focusId) + '">展开完整抽屉</button>' : '') + '</div></div>'
+    + '<div class="v3-board-body">' + boardItemsHtml + '</div>'
+    + '</div></div>';
+
+  container.querySelectorAll('[data-v3-node]').forEach(el => {
+    const nid = el.getAttribute('data-v3-node');
+    el.addEventListener('click', () => { state.v3FocusId = nid; window.__rerender(); });
+    el.addEventListener('dblclick', () => { window.__openInspector(nid); });
+  });
+  container.querySelectorAll('[data-v3-clear]').forEach(btn => btn.addEventListener('click', () => { state.v3FocusId = null; window.__rerender(); }));
+  container.querySelectorAll('[data-v3-open-insp]').forEach(btn => btn.addEventListener('click', () => window.__openInspector(btn.getAttribute('data-v3-open-insp'))));
+  container.querySelectorAll('[data-v3-jump]').forEach(el => el.addEventListener('click', () => { const id = el.getAttribute('data-v3-jump'); if (id) window.__openInspector(id); }));
+}
+/* Renderers for Variant 4 (Dependency Gantt), Variant 5 (Cockpit Matrix & Lens), Compare View, and Shared Inspector */
+
+/* ==========================================================================
+   VARIANT 4: DEPENDENCY TREE & 3-SEGMENT PIPELINE TIMELINE (Linear / Gantt)
+   ========================================================================== */
+function renderV4(model, state, container) {
+  // Columns: one per layer + final gate milestone column
+  const stageCount = model.maxLayer + 1;
+  const totalCols = stageCount + 1; // last column for final acceptance / delivery
+  const colHeaders = [];
+  for (let i = 0; i < stageCount; i++) {
+    const gs = model.goals.filter(g => g.layer === i);
+    const b = gs[0]?.goal.batch || ('阶段 ' + (i + 1));
+    colHeaders.push(b + ' · 开发/测试');
+  }
+  colHeaders.push('终验与发版门控');
+
+  // Build ordered flat rows (Goal -> expanded Tasks -> Gates anchored after layer)
+  const rows = [];
+  for (let lv = 0; lv < stageCount; lv++) {
+    const layerGoals = model.goals.filter(g => g.layer === lv);
+    layerGoals.forEach(g => {
+      const defaultExp = g.tasks.length <= 4 || g.tasks.some(t => t.status !== 'done');
+      const expanded = state.v4Expanded[g.id] !== undefined ? state.v4Expanded[g.id] : defaultExp;
+      rows.push({ kind: 'goal', goal: g, expanded });
+      if (expanded) {
+        g.tasks.forEach(t => rows.push({ kind: 'task', task: t, parentGoal: g }));
+      }
+    });
+    const midGates = model.gates.filter(gt => !gt.isFinal && gt.afterLayer === lv);
+    midGates.forEach(gt => rows.push({ kind: 'gate', gate: gt, colPos: lv + 1 }));
+  }
+  model.gates.filter(gt => gt.isFinal).forEach(gt => rows.push({ kind: 'gate', gate: gt, colPos: stageCount + 0.5 }));
+
+  const pctOfCol = colIdx => (colIdx / totalCols) * 100;
+  const colW = 100 / totalCols;
+
+  // Vertical milestone lines cast by gates
+  const gateVLinesHtml = model.gates.map(gt => {
+    const xPct = gt.isFinal ? ((stageCount + 0.35) / totalCols) * 100 : ((gt.afterLayer + 0.96) / totalCols) * 100;
+    const cls = (gt.gate.blocking ? ' is-hard' : '') + (gt.visualState === 'rejected' ? ' is-rejected' : '');
+    return '<div class="v4-gate-vline' + cls + '" style="left:' + xPct.toFixed(2) + '%"></div>';
+  }).join('');
+
+  let rowsHtml = '';
+  rows.forEach(r => {
+    if (r.kind === 'goal') {
+      const g = r.goal;
+      const isSel = state.selectedId === g.id;
+      const leftPct = pctOfCol(g.layer) + 1.2;
+      const widthPct = colW - 3.0;
+      // Split 3-segment bar proportions cleanly
+      const devW = g.status === 'draft' || g.status === 'blocked' ? 0 : Math.max(30, Math.min(54, g.progressPct * 0.54));
+      const testW = g.status === 'testing' || g.status === 'paused' ? 30 : (g.doneCount === g.totalCount && g.totalCount > 0 ? 24 : 0);
+      const accW = g.status === 'accepted' ? 22 : (g.rejected ? 24 : 0);
+      const remW = Math.max(0, 100 - devW - testW - accW);
+      let segs = '';
+      if (devW > 0) segs += '<div class="v4-seg v4-seg-dev" style="width:' + devW + '%">开发 ' + g.doneCount + '/' + g.totalCount + '</div>';
+      if (testW > 0) segs += '<div class="v4-seg v4-seg-test" style="width:' + testW + '%">测试' + (g.testRound ? ' #' + g.testRound : '') + '</div>';
+      if (g.status === 'accepted') segs += '<div class="v4-seg v4-seg-done" style="width:' + accW + '%">✓ 已验</div>';
+      else if (g.rejected) segs += '<div class="v4-seg v4-seg-rework" style="width:' + accW + '%">↩ 返工</div>';
+      if (remW > 0) segs += '<div class="v4-seg v4-seg-idle" style="width:' + remW + '%">' + (devW === 0 ? (g.status === 'blocked' ? '上游阻断' : '待启动') : '') + '</div>';
+
+      rowsHtml += '<div class="v4-row is-goal' + (isSel ? ' is-selected' : '') + '" data-v4-open="' + escHtml(g.id) + '">'
+        + '<div class="v4-cell-left">'
+        + '<button type="button" class="v4-expand-btn" data-v4-exp="' + escHtml(g.id) + '">' + (r.expanded ? '▾' : '▸') + '</button>'
+        + '<span class="pill pill-neutral" style="font-size:10px">' + escHtml(g.goal.batch || ('L' + (g.layer + 1))) + '</span>'
+        + '<span class="v4-name" title="' + escHtml(g.goal.title) + '">' + escHtml(g.goal.title) + '</span>'
+        + renderStatusPill(g.status)
+        + '</div>'
+        + '<div class="v4-track">'
+        + '<div class="v4-col-guides" style="grid-template-columns:repeat(' + totalCols + ',1fr)">' + colHeaders.map(() => '<div class="v4-col-guide"></div>').join('') + '</div>'
+        + gateVLinesHtml
+        + '<div class="v4-bar" data-v4-bar="' + escHtml(g.id) + '" style="left:' + leftPct.toFixed(2) + '%;width:' + widthPct.toFixed(2) + '%">' + segs + '</div>'
+        + '</div></div>';
+    } else if (r.kind === 'task') {
+      const t = r.task;
+      const pg = r.parentGoal;
+      const leftPct = pctOfCol(pg.layer) + 2.2;
+      const widthPct = (colW - 5.2) * (t.status === 'done' ? 0.94 : (t.status === 'running' ? 0.72 : (t.status === 'paused' ? 0.62 : 0.44)));
+      const segCls = t.status === 'done' ? 'v4-seg-done' : (t.status === 'paused' ? 'v4-seg-rework' : (t.phase === 'testing' ? 'v4-seg-test' : (t.status === 'running' ? 'v4-seg-dev' : 'v4-seg-idle')));
+      const barLbl = t.status === 'done' ? '✓ 已完成' : (t.status === 'paused' ? '❚❚ 已暂停' : (t.phase === 'testing' ? '测试 #' + (t.testRound || 1) : (t.status === 'running' ? '开发中' : '排队中')));
+      rowsHtml += '<div class="v4-row" data-v4-open="' + escHtml(pg.id) + '">'
+        + '<div class="v4-cell-left is-child">'
+        + taskStatusGlyph(t)
+        + '<span class="v4-name" title="' + escHtml(t.title) + '">' + escHtml(t.title) + '</span>'
+        + (t.devModel ? '<span class="mono" style="font-size:10.5px;color:var(--fg-3)">' + escHtml(shortModel(t.devModel)) + '</span>' : '')
+        + '</div>'
+        + '<div class="v4-track">'
+        + '<div class="v4-col-guides" style="grid-template-columns:repeat(' + totalCols + ',1fr)">' + colHeaders.map(() => '<div class="v4-col-guide"></div>').join('') + '</div>'
+        + gateVLinesHtml
+        + '<div class="v4-bar is-task" style="left:' + leftPct.toFixed(2) + '%;width:' + widthPct.toFixed(2) + '%"><div class="v4-seg ' + segCls + '" style="width:100%">' + escHtml(barLbl) + '</div></div>'
+        + '</div></div>';
+    } else {
+      const gt = r.gate;
+      const isSel = state.selectedId === gt.id;
+      const xPct = gt.isFinal ? ((stageCount + 0.35) / totalCols) * 100 : ((gt.afterLayer + 0.96) / totalCols) * 100;
+      const dCls = (gt.gate.blocking ? ' is-hard' : '') + (gt.visualState === 'rejected' ? ' is-rejected' : (gt.visualState === 'accepted' ? ' is-accepted' : ''));
+      rowsHtml += '<div class="v4-row is-gate' + (isSel ? ' is-selected' : '') + '" data-v4-open="' + escHtml(gt.id) + '">'
+        + '<div class="v4-cell-left">'
+        + '<span class="pill ' + (gt.gate.blocking ? 'pill-hard' : 'pill-soft') + '">' + iconSvg(gt.gate.blocking ? 'lock' : 'shield', 11) + (gt.gate.blocking ? '硬门控' : '软验收') + '</span>'
+        + '<span class="v4-name" style="font-weight:650" title="' + escHtml(gt.gate.title) + '">' + escHtml(gt.gate.title) + '</span>'
+        + renderGatePill(gt.visualState)
+        + '</div>'
+        + '<div class="v4-track">'
+        + '<div class="v4-col-guides" style="grid-template-columns:repeat(' + totalCols + ',1fr)">' + colHeaders.map(() => '<div class="v4-col-guide"></div>').join('') + '</div>'
+        + gateVLinesHtml
+        + '<div class="v4-gate-diamond" data-v4-bar="' + escHtml(gt.id) + '" style="left:' + xPct.toFixed(2) + '%"><span class="v4-diamond-shape' + dCls + '"></span>'
+        + '<span class="pill ' + (GATE_STATE_META[gt.visualState]?.pill || 'pill-neutral') + '" style="white-space:nowrap">' + escHtml(GATE_STATE_META[gt.visualState]?.label || '') + (gt.gate.acceptanceModel ? ' · ' + shortModel(gt.gate.acceptanceModel) : '') + '</span></div>'
+        + '</div></div>';
+    }
+  });
+
+  container.innerHTML = '<div class="v4-wrap"><div class="v4-frame"><div class="v4-scroll"><div class="v4-grid">'
+    + '<div class="v4-head">'
+    + '<div class="v4-head-left"><span>目标 / 子任务 / 门控层级树（完整标题不截断）</span><div style="display:flex;gap:4px"><button type="button" class="btn btn-sm" data-v4-all="open">全展开</button><button type="button" class="btn btn-sm" data-v4-all="close">全收起</button></div></div>'
+    + '<div class="v4-head-cols" style="grid-template-columns:repeat(' + totalCols + ',1fr)">' + colHeaders.map(h => '<div class="v4-head-col">' + escHtml(h) + '</div>').join('') + '</div>'
+    + '</div>'
+    + '<div class="v4-rows"><svg class="v4-dep-svg"></svg>' + rowsHtml + '</div>'
+    + '</div></div></div></div>';
+
+  // Draw crisp L-shaped orthogonal dependency arrows on the right timeline
+  (() => {
+    const rowsEl = container.querySelector('.v4-rows');
+    const svg = container.querySelector('.v4-dep-svg');
+    if (!rowsEl || !svg) return;
+    const baseRect = rowsEl.getBoundingClientRect();
+    const trackLeft = 400;
+    const trackW = Math.max(400, rowsEl.offsetWidth - trackLeft);
+    const trackH = rowsEl.offsetHeight;
+    svg.setAttribute('width', String(trackW));
+    svg.setAttribute('height', String(trackH));
+    const barBox = id => {
+      const el = rowsEl.querySelector('[data-v4-bar="' + CSS.escape(id) + '"]');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.left - baseRect.left - trackLeft, y: r.top - baseRect.top, w: r.width, h: r.height };
+    };
+    let defs = '<defs><marker id="v4-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--primary)"/></marker><marker id="v4-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--error-strong)"/></marker></defs>';
+    let paths = '';
+    model.edges.forEach(e => {
+      if (e.kind === 'gate') return; // vertical gate lines already carry milestone alignment cleanly
+      const a = barBox(e.fromId);
+      const b = barBox(e.toId);
+      if (!a || !b) return;
+      if (e.kind === 'rework') {
+        const sx = a.x + 8, sy = a.y + a.h / 2;
+        const ex = b.x + b.w - 4, ey = b.y + b.h / 2;
+        const elbowX = Math.max(sx, ex) + 22;
+        paths += '<path d="M ' + sx + ' ' + sy + ' L ' + elbowX + ' ' + sy + ' L ' + elbowX + ' ' + ey + ' L ' + ex + ' ' + ey + '" fill="none" stroke="var(--error-strong)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#v4-arr-err)"/>';
+        return;
+      }
+      const sx = a.x + a.w, sy = a.y + a.h / 2;
+      const ex = b.x, ey = b.y + b.h / 2;
+      const midX = sx + Math.max(10, (ex - sx) * 0.45);
+      paths += '<path d="M ' + sx + ' ' + sy + ' L ' + midX + ' ' + sy + ' L ' + midX + ' ' + ey + ' L ' + ex + ' ' + ey + '" fill="none" stroke="var(--primary)" stroke-width="1.8" opacity="0.8" marker-end="url(#v4-arr)"/>';
+    });
+    svg.innerHTML = defs + paths;
+  })();
+
+  container.querySelectorAll('[data-v4-exp]').forEach(btn => {
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const gid = btn.getAttribute('data-v4-exp');
+      const g = model.goalById.get(gid);
+      const defExp = g ? (g.tasks.length <= 4 || g.tasks.some(t => t.status !== 'done')) : true;
+      const cur = state.v4Expanded[gid] !== undefined ? state.v4Expanded[gid] : defExp;
+      state.v4Expanded[gid] = !cur;
+      window.__rerender();
+    });
+  });
+  container.querySelectorAll('[data-v4-all]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('data-v4-all') === 'open';
+      model.goals.forEach(g => { state.v4Expanded[g.id] = open; });
+      window.__rerender();
+    });
+  });
+  container.querySelectorAll('[data-v4-open]').forEach(row => {
+    row.addEventListener('click', () => window.__openInspector(row.getAttribute('data-v4-open')));
+  });
+}
+
+/* ==========================================================================
+   VARIANT 5: COCKPIT LAYERED MATRIX & FOCUS LENS (Zero-Modal Command Center)
+   ========================================================================== */
+function renderV5(model, state, container) {
+  // Default focus to highest-priority gate or active goal so the docked inspector is immediately rich
+  if (!state.v5FocusId || (!model.goalById.has(state.v5FocusId) && !model.gateById.has(state.v5FocusId))) {
+    const prioGate = model.gates.find(g => g.visualState === 'ready-human') || model.gates.find(g => g.visualState === 'rejected') || model.gates.find(g => g.visualState === 'accepting');
+    const prioGoal = model.goals.find(g => g.status === 'testing' || g.status === 'running' || g.status === 'paused');
+    state.v5FocusId = prioGate?.id || prioGoal?.id || model.goals[0]?.id || null;
+  }
+  const focusId = state.v5FocusId;
+  const connSet = focusId ? model.getConnectedSet(focusId) : null;
+
+  // Sort gates by urgency for the top Gate Rail
+  const urgencyRank = s => s === 'ready-human' ? 0 : (s === 'rejected' ? 1 : (s === 'accepting' ? 2 : (s === 'ready' ? 3 : 4)));
+  const sortedGates = [...model.gates].sort((a, b) => urgencyRank(a.visualState) - urgencyRank(b.visualState));
+
+  const gateRailHtml = sortedGates.map(gt => {
+    const isSel = focusId === gt.id;
+    return '<div class="v5-gate-tile' + (isSel ? ' is-selected' : '') + '" data-v5-node="' + escHtml(gt.id) + '" data-gs="' + escHtml(gt.visualState) + '">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">'
+      + '<span class="pill ' + (gt.gate.blocking ? 'pill-hard' : 'pill-soft') + '">' + iconSvg(gt.gate.blocking ? 'lock' : 'shield', 11) + (gt.gate.blocking ? '硬门控' : '软验收') + '</span>'
+      + renderGatePill(gt.visualState) + '</div>'
+      + '<div style="font-size:12.5px;font-weight:650;line-height:1.38;color:var(--fg)">' + escHtml(shortTitle(gt.gate.title, 34)) + '</div>'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--fg-3)">'
+      + '<span>覆盖 ' + gt.totalGoals + ' 个目标 · 已过 ' + gt.accIds.length + '</span>'
+      + (gt.gate.acceptanceModel ? '<span class="mono">' + escHtml(shortModel(gt.gate.acceptanceModel)) + '</span>' : '')
+      + '</div></div>';
+  }).join('');
+
+  let layersHtml = '';
+  for (let lv = 0; lv <= model.maxLayer; lv++) {
+    const gs = model.goals.filter(g => g.layer === lv);
+    if (!gs.length) continue;
+    const batchLbl = gs[0]?.goal.batch || ('Layer ' + lv);
+    layersHtml += '<div class="v5-layer">'
+      + '<div class="v5-layer-head"><span>L' + lv + ' · ' + escHtml(batchLbl) + '</span><span class="v5-layer-line"></span><span class="mono num">' + gs.length + ' 个目标</span></div>'
+      + '<div class="v5-layer-grid">';
+    gs.forEach(g => {
+      const isSel = focusId === g.id;
+      const isDim = connSet && !connSet.has(g.id);
+      const heatCells = g.tasks.map(t => {
+        const stCls = t.status === 'done' ? 'st-done' : (t.status === 'paused' ? 'st-paused' : (t.phase === 'testing' ? 'st-testing' : (t.status === 'running' ? 'st-running' : '')));
+        return '<span class="v5-heat-cell ' + stCls + '" title="' + escHtml(t.title + (t.devModel ? ' (' + shortModel(t.devModel) + ')' : '')) + '">' + taskStatusGlyph(t) + '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:148px">' + escHtml(shortTitle(t.title, 14)) + '</span></span>';
+      }).join('');
+      layersHtml += '<div class="v5-bento' + (isSel ? ' is-selected' : '') + (isDim ? ' is-dimmed' : '') + '" data-v5-node="' + escHtml(g.id) + '">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' + renderStatusPill(g.status)
+        + '<span class="mono num" style="font-size:11.5px;font-weight:700;color:var(--fg-2)">' + g.doneCount + '/' + g.totalCount + ' · ' + g.progressPct + '%</span></div>'
+        + '<div style="font-size:13px;font-weight:650;line-height:1.38;color:var(--fg)">' + escHtml(g.goal.title) + '</div>'
+        + '<div class="v5-heat-grid">' + heatCells + '</div>'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px solid var(--border-subtle);font-size:11px;color:var(--fg-3)">'
+        + '<span>开发 ' + (g.devState === 'done' ? '✓' : '●') + ' → 测试 ' + (g.testState === 'done' ? '✓' : (g.testState === 'testing' ? '●' : (g.testState === 'rejected' ? '✗' : '○'))) + ' → 验收 ' + (g.accState === 'done' ? '✓' : (g.accState === 'rejected' ? '✗' : '○')) + '</span>'
+        + (g.devModel ? '<span class="mono">' + escHtml(shortModel(g.devModel)) + '</span>' : '')
+        + '</div></div>';
+    });
+    layersHtml += '</div></div>';
+  }
+
+  const inspectorHtml = focusId ? buildInspectorHtml(model, focusId, true) : '<div style="padding:24px;color:var(--fg-3)">点击左侧任意门控或目标模块查看实时详情。</div>';
+
+  container.innerHTML = '<div class="v5-wrap">'
+    + '<div class="v5-left">'
+    + '<div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:12px;font-weight:700;color:var(--fg-2)">验收门控灯带（按待办紧急度置顶）</span><span style="font-size:11.5px;color:var(--fg-3)">点击任意门控或目标切换依赖透镜与右侧检视器</span></div><div class="v5-gate-rail">' + gateRailHtml + '</div></div>'
+    + '<div class="v5-matrix-box"><svg class="v5-lens-svg"></svg>' + layersHtml + '</div>'
+    + '</div>'
+    + '<aside class="v5-inspector">' + inspectorHtml + '</aside>'
+    + '</div>';
+
+  // Draw Focus Lens vertical arcs between connected Goal modules across layers
+  (() => {
+    const box = container.querySelector('.v5-matrix-box');
+    const svg = container.querySelector('.v5-lens-svg');
+    if (!box || !svg) return;
+    const bRect = box.getBoundingClientRect();
+    svg.setAttribute('width', String(box.offsetWidth));
+    svg.setAttribute('height', String(box.offsetHeight));
+    const cardBox = id => {
+      const el = box.querySelector('[data-v5-node="' + CSS.escape(id) + '"]');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.left - bRect.left, y: r.top - bRect.top, w: r.width, h: r.height };
+    };
+    let defs = '<defs><marker id="v5-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--primary)"/></marker><marker id="v5-arr-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--outline)"/></marker></defs>';
+    let paths = '';
+    model.edges.forEach(e => {
+      const a = cardBox(e.fromId);
+      const b = cardBox(e.toId);
+      if (!a || !b) return;
+      const sx = a.x + a.w / 2, sy = a.y + a.h;
+      const ex = b.x + b.w / 2, ey = b.y;
+      const midY = (sy + ey) / 2;
+      const focused = !focusId || e.fromId === focusId || e.toId === focusId;
+      const stroke = focused ? 'var(--primary)' : 'var(--outline)';
+      const sw = focused ? 2.6 : 1.4;
+      const op = focused ? 0.92 : 0.28;
+      const dash = focused ? ' stroke-dasharray="7 5" style="animation:flowDash 1s linear infinite"' : '';
+      paths += '<path d="M ' + sx + ' ' + sy + ' C ' + sx + ' ' + midY + ', ' + ex + ' ' + midY + ', ' + ex + ' ' + ey + '" fill="none" stroke="' + stroke + '" stroke-width="' + sw + '" opacity="' + op + '"' + dash + ' marker-end="url(#' + (focused ? 'v5-arr' : 'v5-arr-dim') + ')"/>';
+    });
+    svg.innerHTML = defs + paths;
+  })();
+
+  container.querySelectorAll('[data-v5-node]').forEach(el => {
+    el.addEventListener('click', () => {
+      state.v5FocusId = el.getAttribute('data-v5-node');
+      window.__rerender();
+    });
+  });
+  bindInspectorActions(container, model);
+}
+
+/* ==========================================================================
+   SHARED INSPECTOR CONTENT (Drawer for V1-V4, Docked Panel for V5)
+   ========================================================================== */
+function buildInspectorHtml(model, nodeId, docked) {
+  const g = model.goalById.get(nodeId);
+  const gt = model.gateById.get(nodeId);
+  if (!g && !gt) return '';
+  const closeBtn = docked ? '' : '<button type="button" class="btn btn-sm" data-insp-close>' + iconSvg('x', 13) + '关闭</button>';
+
+  if (g) {
+    const deps = (g.goal.dependsOn || []).map(d => '<span class="pill pill-neutral">' + escHtml(d) + '</span>').join('') || '<span style="color:var(--fg-3);font-size:12px">无前置依赖（起始目标）</span>';
+    const taskRows = g.tasks.map(t => '<div style="display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-subtle)">' + taskStatusGlyph(t)
+      + '<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:600;color:var(--fg)">' + escHtml(t.title) + '</div>'
+      + '<div class="mono" style="font-size:10.5px;color:var(--fg-3);margin-top:2px">' + escHtml(t.id) + (t.devModel ? ' · 开发: ' + shortModel(t.devModel) : '') + (t.testModel ? ' · 测试: ' + shortModel(t.testModel) : '') + (t.testRound ? ' · R' + t.testRound : '') + '</div>'
+      + (t.pauseReason ? '<div style="font-size:11.5px;color:var(--warning);margin-top:4px">暂停原因：' + escHtml(t.pauseReason) + '</div>' : '')
+      + '</div></div>').join('');
+    return '<div class="insp-head">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="display:flex;gap:6px;align-items:center">' + renderStatusPill(g.status) + (g.goal.batch ? '<span class="pill pill-neutral">' + escHtml(g.goal.batch) + '</span>' : '') + '</div>' + closeBtn + '</div>'
+      + '<div style="font-size:14px;font-weight:700;line-height:1.4">' + escHtml(g.goal.title) + '</div>'
+      + '<div class="mono" style="font-size:11px;color:var(--fg-3)">ID: ' + escHtml(g.id) + ' · 进度 ' + g.doneCount + '/' + g.totalCount + ' (' + g.progressPct + '%)</div>'
+      + '</div>'
+      + '<div class="insp-body">'
+      + (g.goal.description ? '<div class="insp-sec"><h4 class="insp-sec-title">目标说明</h4><div class="insp-note">' + escHtml(g.goal.description) + '</div></div>' : '')
+      + '<div class="insp-sec"><h4 class="insp-sec-title">三会话流水线</h4><div class="v1-pipe"><div class="v1-pipe-step is-' + g.devState + '">开发 ' + (g.devModel ? shortModel(g.devModel) : '') + '</div><div class="v1-pipe-step is-' + g.testState + '">测试 #' + g.testRound + '</div><div class="v1-pipe-step is-' + g.accState + '">验收</div></div></div>'
+      + '<div class="insp-sec"><h4 class="insp-sec-title">前置依赖</h4><div style="display:flex;flex-wrap:wrap;gap:5px">' + deps + '</div></div>'
+      + '<div class="insp-sec"><h4 class="insp-sec-title">关联执行任务（' + g.tasks.length + '）</h4><div style="display:flex;flex-direction:column;gap:6px">' + taskRows + '</div></div>'
+      + '</div>'
+      + '<div class="insp-foot">'
+      + '<button type="button" class="btn btn-primary btn-sm" data-sim-action="toggle-pause" data-sim-id="' + escHtml(g.id) + '">' + (g.status === 'paused' ? '模拟恢复运行' : '模拟暂停目标') + '</button>'
+      + '<button type="button" class="btn btn-sm" data-sim-action="reset">重置演示状态</button>'
+      + '</div>';
+  }
+
+  // Gate inspector
+  const targetRows = (gt.gate.goalIds || []).map(gid => {
+    const gc = model.goalById.get(gid);
+    const dec = gt.gate.decisions?.[gid];
+    const st = dec?.verdict === 'accepted' ? '<span class="pill pill-accepted">已通过</span>' : (gt.rejIds.includes(gid) ? '<span class="pill pill-rejected">已打回</span>' : '<span class="pill pill-neutral">待裁决</span>');
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-subtle)"><span style="font-size:12px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(gc ? gc.goal.title : gid) + '</span>' + st + '</div>';
+  }).join('');
+  const guide = gt.gate.manualGuide;
+  const guideHtml = guide ? '<div class="insp-sec"><h4 class="insp-sec-title">人工验收操作指南</h4><div class="insp-note">' + escHtml([guide.startup, guide.userSteps].filter(Boolean).join('\n\n')) + '</div></div>' : '';
+  return '<div class="insp-head">'
+    + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="display:flex;gap:6px;align-items:center"><span class="pill ' + (gt.gate.blocking ? 'pill-hard' : 'pill-soft') + '">' + iconSvg(gt.gate.blocking ? 'lock' : 'shield', 11) + (gt.gate.blocking ? '硬门控' : '软验收') + '</span>' + renderGatePill(gt.visualState) + '</div>' + closeBtn + '</div>'
+    + '<div style="font-size:14px;font-weight:700;line-height:1.4">' + escHtml(gt.gate.title) + '</div>'
+    + '<div class="mono" style="font-size:11px;color:var(--fg-3)">ID: ' + escHtml(gt.id) + (gt.gate.acceptanceModel ? ' · ' + shortModel(gt.gate.acceptanceModel) : '') + ' · R' + (gt.gate.acceptanceRound || 1) + '</div>'
+    + '</div>'
+    + '<div class="insp-body">'
+    + '<div class="insp-sec"><h4 class="insp-sec-title">关联目标裁决（' + gt.totalGoals + '）</h4><div style="display:flex;flex-direction:column;gap:6px">' + targetRows + '</div></div>'
+    + (gt.gate.acceptanceLastNote ? '<div class="insp-sec"><h4 class="insp-sec-title">最新验收结论 / 驳回原因</h4><div class="insp-note">' + escHtml(gt.gate.acceptanceLastNote) + '</div></div>' : '')
+    + guideHtml
+    + '</div>'
+    + '<div class="insp-foot">'
+    + '<button type="button" class="btn btn-success btn-sm" data-sim-action="accept-gate" data-sim-id="' + escHtml(gt.id) + '">模拟一键通过验收</button>'
+    + '<button type="button" class="btn btn-danger btn-sm" data-sim-action="reject-gate" data-sim-id="' + escHtml(gt.id) + '">模拟打回返工</button>'
+    + '<button type="button" class="btn btn-sm" data-sim-action="reset">重置</button>'
+    + '</div>';
+}
+
+function bindInspectorActions(root, model) {
+  root.querySelectorAll('[data-insp-close]').forEach(b => b.addEventListener('click', () => window.__closeInspector()));
+  root.querySelectorAll('[data-sim-action]').forEach(b => {
+    b.addEventListener('click', () => window.__simAction(b.getAttribute('data-sim-action'), b.getAttribute('data-sim-id')));
+  });
+}
+
+/* ==========================================================================
+   COMPARE OVERVIEW (Horizontal Matrix + Live Miniature Thumbnails)
+   ========================================================================== */
+const VARIANT_SPECS = [
+  {
+    id: '1', name: '节点工作流画布', en: 'Node Flow Canvas', ref: 'n8n / ComfyUI / ReactFlow',
+    tagline: '卡片化节点 + 端口贝塞尔管线 + 顶部返工弧线',
+    scores: { clarity: 5, chineseTitle: 4, scale: 4, rework: 5, tasks: 4, replaceBottom: '部分替代' },
+    pros: '直觉最接近传统编排图但彻底摆脱裸圆圈；卡片内含三阶段流水线和可展开任务；顶部返工弧线清晰不穿卡片。',
+    cons: '目标数超 10 个时仍需缩放或横向滚动；画布坐标需要轻量重排。',
+    thumbSvg: '<svg width="164" height="84" viewBox="0 0 164 84"><rect x="8" y="14" width="46" height="26" rx="6" fill="var(--bg-card)" stroke="var(--primary)" stroke-width="1.5"/><rect x="8" y="48" width="46" height="24" rx="6" fill="var(--bg-card)" stroke="var(--success)" stroke-width="1.5"/><rect x="72" y="28" width="40" height="28" rx="6" fill="var(--bg-card)" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="126" y="26" width="32" height="32" rx="6" fill="var(--bg-card)" stroke="var(--error-strong)" stroke-width="1.8"/><path d="M54 27 C62 27 64 38 72 38" fill="none" stroke="var(--primary)" stroke-width="1.8"/><path d="M54 60 C62 60 64 46 72 46" fill="none" stroke="var(--success)" stroke-width="1.8"/><path d="M112 42 L126 42" fill="none" stroke="var(--info)" stroke-width="1.8"/><path d="M142 26 C142 6 31 6 31 14" fill="none" stroke="var(--error-strong)" stroke-width="1.5" stroke-dasharray="4 2"/></svg>',
+  },
+  {
+    id: '2', name: '阶段泳道流水线', en: 'Stage Swimlane Pipeline', ref: 'GitLab CI / GitHub Actions',
+    tagline: '按阶段分栏 + 硬门控实体闸门柱 + 内联任务清单',
+    scores: { clarity: 5, chineseTitle: 5, scale: 4, rework: 4, tasks: 5, replaceBottom: '完全替代' },
+    pros: '硬门控像真实闸门一样卡在阶段之间，一眼看穿卡在哪一关；子任务直接展开在卡片里，中文零截断。',
+    cons: '存在跨越多层的复杂依赖时，跨列曲线会略长（靠悬停高亮解决）。',
+    thumbSvg: '<svg width="164" height="84" viewBox="0 0 164 84"><rect x="6" y="8" width="42" height="68" rx="6" fill="var(--bg-low)" stroke="var(--border)"/><rect x="10" y="16" width="34" height="24" rx="4" fill="var(--bg-card)" stroke="var(--success)"/><rect x="10" y="45" width="34" height="24" rx="4" fill="var(--bg-card)" stroke="var(--primary)"/><rect x="54" y="8" width="24" height="68" rx="6" fill="color-mix(in srgb,var(--error) 14%,var(--bg-low))" stroke="var(--error-strong)" stroke-width="1.6"/><rect x="84" y="8" width="42" height="68" rx="6" fill="var(--bg-low)" stroke="var(--border)"/><rect x="88" y="22" width="34" height="36" rx="4" fill="var(--bg-card)" stroke="var(--warning)"/><rect x="132" y="8" width="26" height="68" rx="6" fill="color-mix(in srgb,var(--tertiary) 14%,var(--bg-low))" stroke="var(--tertiary)" stroke-width="1.6"/></svg>',
+  },
+  {
+    id: '3', name: '地铁轨道拓扑图', en: 'Metro Circuit Topology', ref: '东京地铁图 / Blue Ocean / Git Graph',
+    tagline: '高密度 45° 正交彩线轨道 + 菱形换乘门控 + 联动发车表',
+    scores: { clarity: 4, chineseTitle: 3, scale: 5, rework: 5, tasks: 3, replaceBottom: '紧凑联动' },
+    pros: '视觉最利落克制、多分支并行与合并一目了然；返工折返环线像地铁回程线一样直观；最能扛住 12–20 个大目标。',
+    cons: '站点标牌空间紧凑，完整长标题与子任务依赖下方联动时刻表查看。',
+    thumbSvg: '<svg width="164" height="84" viewBox="0 0 164 84"><path d="M16 26 L146 26" stroke="#bd93f9" stroke-width="4" stroke-linecap="round"/><path d="M16 56 L66 56 L86 26" fill="none" stroke="#75d4e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 34 L124 72 L46 72 L46 34" fill="none" stroke="var(--error-strong)" stroke-width="2" stroke-dasharray="4 2"/><circle cx="24" cy="26" r="7" fill="var(--bg-card)" stroke="var(--success)" stroke-width="2.5"/><circle cx="60" cy="56" r="7" fill="var(--bg-card)" stroke="#75d4e8" stroke-width="2.5"/><circle cx="86" cy="26" r="7" fill="var(--bg-card)" stroke="var(--warning)" stroke-width="2.5"/><rect x="117" y="19" width="14" height="14" rx="2" transform="rotate(45 124 26)" fill="var(--bg-card)" stroke="var(--error-strong)" stroke-width="2.2"/></svg>',
+  },
+  {
+    id: '4', name: '依赖树与流水线甘特', en: 'Dependency Pipeline Timeline', ref: 'Linear Roadmap / Buildkite Waterfall',
+    tagline: '左树完整中文标题 + 右侧开发/测试/验收三段甘特 + 门控竖线',
+    scores: { clarity: 5, chineseTitle: 5, scale: 5, rework: 4, tasks: 5, replaceBottom: '完全替代' },
+    pros: '彻底消灭「编排图」和「下方进度图表」割裂的双重信息；400px 左侧树完整展示中文长标题与全部子任务，信息密度最高。',
+    cons: '视觉更像工程排期与甘特表，不像传统“拓扑节点图”。',
+    thumbSvg: '<svg width="164" height="84" viewBox="0 0 164 84"><line x1="62" y1="8" x2="62" y2="76" stroke="var(--border)"/><line x1="118" y1="8" x2="118" y2="76" stroke="var(--error-strong)" stroke-dasharray="3 2"/><rect x="10" y="14" width="44" height="8" rx="3" fill="var(--fg-3)" opacity="0.4"/><rect x="68" y="12" width="42" height="11" rx="3" fill="var(--success)"/><rect x="10" y="34" width="44" height="8" rx="3" fill="var(--fg-3)" opacity="0.4"/><rect x="84" y="32" width="34" height="11" rx="3" fill="var(--primary)"/><rect x="118" y="32" width="16" height="11" rx="3" fill="var(--warning)"/><rect x="10" y="54" width="44" height="8" rx="3" fill="var(--fg-3)" opacity="0.4"/><rect x="122" y="52" width="32" height="11" rx="3" fill="var(--error-strong)" opacity="0.75"/><path d="M110 18 L114 18 L114 37 L84 37" fill="none" stroke="var(--primary)" stroke-width="1.4"/></svg>',
+  },
+  {
+    id: '5', name: '指挥舱矩阵与聚焦透镜', en: 'Cockpit Matrix & Focus Lens', ref: 'Mission Control / Service Map',
+    tagline: '顶部门控灯带 + 分层 Bento 任务热力块 + 右侧常驻检视器',
+    scores: { clarity: 5, chineseTitle: 5, scale: 4, rework: 4, tasks: 5, replaceBottom: '完全替代' },
+    pros: '待人工验收/已打回的门控在顶部 0.5 秒触达；不用反复开/关弹窗；悬停/点击用依赖光束聚焦上下游，零乱线。',
+    cons: '窄屏（<1100px）时右侧检视器会折到底部，最适合桌面宽屏使用。',
+    thumbSvg: '<svg width="164" height="84" viewBox="0 0 164 84"><rect x="6" y="8" width="50" height="14" rx="4" fill="var(--bg-card)" stroke="var(--error-strong)"/><rect x="60" y="8" width="50" height="14" rx="4" fill="var(--bg-card)" stroke="var(--info)"/><rect x="6" y="28" width="50" height="22" rx="5" fill="var(--bg-card)" stroke="var(--success)"/><rect x="60" y="28" width="50" height="22" rx="5" fill="var(--bg-card)" stroke="var(--primary)"/><rect x="30" y="56" width="56" height="20" rx="5" fill="var(--bg-card)" stroke="var(--warning)"/><rect x="116" y="8" width="42" height="68" rx="6" fill="var(--bg-low)" stroke="var(--primary)"/><path d="M31 50 C31 54 58 52 58 56" fill="none" stroke="var(--primary)" stroke-width="1.5"/></svg>',
+  },
+];
+
+function renderStars(n) {
+  return '<span class="cmp-score">' + '★'.repeat(n) + '<span style="opacity:0.25">' + '★'.repeat(5 - n) + '</span></span>';
+}
+
+function renderCompare(model, state, container) {
+  const cards = VARIANT_SPECS.map(v => '<div class="cmp-card" data-cmp-jump="' + v.id + '">'
+    + '<div class="cmp-thumb">' + v.thumbSvg + '</div>'
+    + '<div class="cmp-card-body">'
+    + '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span class="pill pill-dev">方案 ' + v.id + '</span><span class="mono" style="font-size:10px;color:var(--fg-3)">' + escHtml(v.ref.split('/')[0].trim()) + '</span></div>'
+    + '<div style="font-size:13.5px;font-weight:700;color:var(--fg)">' + escHtml(v.name) + '</div>'
+    + '<div style="font-size:11.5px;color:var(--fg-3);line-height:1.45;flex:1">' + escHtml(v.tagline) + '</div>'
+    + '<button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;margin-top:4px">切到方案 ' + v.id + ' 实测 →</button>'
+    + '</div></div>').join('');
+
+  const tableRows = VARIANT_SPECS.map(v => '<tr>'
+    + '<td><strong style="color:var(--fg)">' + v.id + '. ' + escHtml(v.name) + '</strong><div class="mono" style="font-size:11px;color:var(--fg-3)">' + escHtml(v.ref) + '</div></td>'
+    + '<td>' + renderStars(v.scores.clarity) + '</td>'
+    + '<td>' + renderStars(v.scores.chineseTitle) + '</td>'
+    + '<td>' + renderStars(v.scores.scale) + '</td>'
+    + '<td>' + renderStars(v.scores.rework) + '</td>'
+    + '<td><span class="pill ' + (v.scores.replaceBottom === '完全替代' ? 'pill-accepted' : 'pill-neutral') + '">' + escHtml(v.scores.replaceBottom) + '</span></td>'
+    + '<td style="font-size:12px;color:var(--fg-2);max-width:260px">' + escHtml(v.pros) + '</td>'
+    + '<td style="font-size:12px;color:var(--fg-3);max-width:220px">' + escHtml(v.cons) + '</td>'
+    + '</tr>').join('');
+
+  container.innerHTML = '<div class="cmp-wrap">'
+    + '<div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px">'
+    + '<div><h2 style="margin:0;font-size:18px;font-weight:750">5 种项目编排图方案 · 横向对比与选型</h2>'
+    + '<p style="margin:4px 0 0;font-size:12.5px;color:var(--fg-3)">均基于你当前 :3081 里的真实项目数据（ps-showcase-new / second-sight）与 Dracula M3 语义色，零第三方图表库依赖，可直接迁入 dsh-task-manager。</p></div>'
+    + '<span class="pill pill-accepted">点击任意卡片即可进入全屏交互体验</span></div>'
+    + '<div class="cmp-cards">' + cards + '</div>'
+    + '<div class="cmp-table-wrap"><table class="cmp-table"><thead><tr>'
+    + '<th>方案类型</th><th>拓扑直观度</th><th>中文长标题</th><th>多分支扩展</th><th>返工回环</th><th>替代底部图表</th><th>核心优势</th><th>取舍 / 局限</th>'
+    + '</tr></thead><tbody>' + tableRows + '</tbody></table></div>'
+    + '<div style="padding:12px 15px;border-radius:12px;background:var(--bg-low);border:1px solid var(--border);font-size:12.5px;color:var(--fg-2);line-height:1.6">'
+    + '<strong>工程落地提示：</strong>5 套方案全部共用现有 <code>computeProjectGraphLayout()</code> 的数据模型，不需要加 ReactFlow/D3/ECharts 等任何新 npm 依赖；你选定 1 套后（也可以说「要方案 2 的泳道 + 方案 5 的右侧常驻检视器」这种组合），我直接替换 <code>ProjectGraphView.tsx</code> 落地到 dev 实例并补齐测试。'
+    + '</div></div>';
+
+  container.querySelectorAll('[data-cmp-jump]').forEach(el => {
+    el.addEventListener('click', () => window.__setVariant(el.getAttribute('data-cmp-jump')));
+  });
+}
+/* App controller: state, URL search param sync, keyboard shortcuts, drawer, toast */
+(function () {
+  const BASE_DATASETS = buildDatasets(window.__REAL_DB__);
+  let datasets = JSON.parse(JSON.stringify(BASE_DATASETS));
+
+  const params = new URLSearchParams(window.location.search);
+  const initVar = params.get('variant');
+  const validVars = ['1', '2', '3', '4', '5', 'compare'];
+  const initDs = params.get('dataset');
+
+  const state = {
+    variant: validVars.includes(initVar) ? initVar : '1',
+    datasetId: datasets.some(d => d.id === initDs) ? initDs : datasets[0].id,
+    theme: params.get('theme') === 'light' ? 'light' : 'dark',
+    motion: true,
+    selectedId: null,
+    v1Zoom: 1,
+    v1Expanded: {},
+    v2Expanded: {},
+    v3FocusId: null,
+    v4Expanded: {},
+    v5FocusId: null,
+  };
+
+  const ORDER = ['1', '2', '3', '4', '5', 'compare'];
+
+  function syncUrl() {
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('variant', state.variant);
+      u.searchParams.set('dataset', state.datasetId);
+      if (state.theme === 'light') u.searchParams.set('theme', 'light');
+      else u.searchParams.delete('theme');
+      window.history.replaceState(null, '', u.toString());
+    } catch (_) {}
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('proto-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('is-show'), 2400);
+  }
+
+  function currentDataset() {
+    return datasets.find(d => d.id === state.datasetId) || datasets[0];
+  }
+
+  function render() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.body.classList.toggle('no-motion', !state.motion);
+    syncUrl();
+
+    const ds = currentDataset();
+    const model = computeModel(ds);
+
+    // Update top controls
+    const dsSel = document.getElementById('ds-select');
+    if (dsSel && dsSel.options.length === 0) {
+      datasets.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.label;
+        dsSel.appendChild(opt);
+      });
+    }
+    if (dsSel) dsSel.value = state.datasetId;
+
+    const themeBtn = document.getElementById('btn-theme');
+    if (themeBtn) themeBtn.innerHTML = (state.theme === 'dark' ? iconSvg('moon', 13) + ' Dracula 暗色' : iconSvg('sun', 13) + ' Dracula 浅色');
+    const motBtn = document.getElementById('btn-motion');
+    if (motBtn) motBtn.textContent = state.motion ? '动效：开' : '动效：关';
+    const cmpBtn = document.getElementById('btn-compare');
+    if (cmpBtn) cmpBtn.classList.toggle('is-active', state.variant === 'compare');
+
+    // Update variant banner
+    const banner = document.getElementById('variant-banner');
+    const spec = VARIANT_SPECS.find(v => v.id === state.variant);
+    if (banner) {
+      const s = model.summary;
+      const kpis = '<div class="kpi-strip">'
+        + '<span class="kpi-chip"><span class="kpi-dot" style="background:var(--primary)"></span>目标 <strong class="num">' + s.totalGoals + '</strong></span>'
+        + '<span class="kpi-chip"><span class="kpi-dot" style="background:var(--success)"></span>任务完成 <strong class="num">' + s.doneTasks + '/' + s.totalTasks + '</strong></span>'
+        + '<span class="kpi-chip"><span class="kpi-dot" style="background:var(--warning)"></span>运行中 <strong class="num">' + s.activeTasks + '</strong></span>'
+        + '<span class="kpi-chip"><span class="kpi-dot" style="background:' + (s.attentionGates > 0 ? 'var(--error-strong)' : 'var(--info)') + '"></span>待关注门控 <strong class="num">' + s.attentionGates + '</strong></span>'
+        + '</div>';
+      if (spec) {
+        banner.innerHTML = '<div class="variant-meta"><span class="variant-tag">方案 ' + spec.id + ' / 5</span><h1 class="variant-title">' + escHtml(spec.name) + '</h1><span class="variant-desc">' + escHtml(spec.tagline) + ' · 参考：' + escHtml(spec.ref) + '</span></div>' + kpis;
+      } else {
+        banner.innerHTML = '<div class="variant-meta"><span class="variant-tag">横向对比</span><h1 class="variant-title">5 种项目编排图总览与维度矩阵</h1><span class="variant-desc">先看架构差异，再点任意方案进交互预览</span></div>' + kpis;
+      }
+    }
+
+    // Render main stage
+    const stage = document.getElementById('main-stage');
+    if (state.variant === '1') renderV1(model, state, stage);
+    else if (state.variant === '2') renderV2(model, state, stage);
+    else if (state.variant === '3') renderV3(model, state, stage);
+    else if (state.variant === '4') renderV4(model, state, stage);
+    else if (state.variant === '5') renderV5(model, state, stage);
+    else renderCompare(model, state, stage);
+
+    // Update slide-over drawer (only used for V1-V4)
+    const scrim = document.getElementById('drawer-scrim');
+    const drawerPanel = document.getElementById('drawer-panel');
+    const showDrawer = state.selectedId && state.variant !== '5' && state.variant !== 'compare';
+    if (scrim && drawerPanel) {
+      scrim.classList.toggle('is-open', !!showDrawer);
+      if (showDrawer) {
+        drawerPanel.innerHTML = buildInspectorHtml(model, state.selectedId, false);
+        bindInspectorActions(drawerPanel, model);
+      }
+    }
+
+    // Update floating bottom dock
+    document.querySelectorAll('[data-dock-v]').forEach(btn => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-dock-v') === state.variant);
+    });
+  }
+
+  window.__rerender = render;
+  window.__setVariant = function (v) {
+    if (!validVars.includes(v)) return;
+    state.variant = v;
+    state.selectedId = null;
+    render();
+  };
+  window.__openInspector = function (id) {
+    state.selectedId = id;
+    if (state.variant === '5') state.v5FocusId = id;
+    render();
+  };
+  window.__closeInspector = function () {
+    state.selectedId = null;
+    render();
+  };
+  window.__simAction = function (action, id) {
+    if (action === 'reset') {
+      datasets = JSON.parse(JSON.stringify(BASE_DATASETS));
+      showToast('已重置为真实快照状态');
+      render();
+      return;
+    }
+    const ds = currentDataset();
+    if (action === 'accept-gate') {
+      const gt = ds.graph.gates.find(x => x.id === id);
+      if (gt) {
+        gt.acceptanceState = 'passed';
+        gt.decisions = gt.decisions || {};
+        (gt.goalIds || []).forEach(gid => { gt.decisions[gid] = { verdict: 'accepted' }; });
+        gt.acceptanceLastNote = '【原型模拟】人工已一键通过该门控全部目标验收。';
+        showToast('模拟通过验收：' + gt.id);
+      }
+    } else if (action === 'reject-gate') {
+      const gt = ds.graph.gates.find(x => x.id === id);
+      if (gt) {
+        gt.acceptanceState = 'rejected';
+        gt.acceptanceRound = (gt.acceptanceRound || 1) + 1;
+        gt.decisions = gt.decisions || {};
+        const firstG = (gt.goalIds || [])[gt.goalIds.length - 1];
+        if (firstG) gt.decisions[firstG] = { verdict: 'rejected', note: '模拟人工打回返工，观察返工弧线与目标状态变化。' };
+        gt.acceptanceLastNote = '【原型模拟 R' + gt.acceptanceRound + '】已打回 ' + (firstG || '') + ' 返工。';
+        showToast('模拟打回返工：' + gt.id);
+      }
+    } else if (action === 'toggle-pause') {
+      const g = ds.graph.goals.find(x => x.id === id);
+      if (g) {
+        const pausedTasks = ds.tasks.filter(t => t.goalId === id && t.status === 'paused');
+        if (pausedTasks.length || g.paused) {
+          g.paused = false;
+          pausedTasks.forEach(t => { t.status = 'running'; t.pauseReason = null; });
+          showToast('模拟恢复目标运行：' + g.id);
+        } else {
+          g.paused = true;
+          showToast('模拟暂停目标：' + g.id);
+        }
+      }
+    }
+    render();
+  };
+
+  // Wire static UI controls
+  document.getElementById('ds-select').addEventListener('change', ev => {
+    state.datasetId = ev.target.value;
+    state.selectedId = null;
+    state.v3FocusId = null;
+    state.v5FocusId = null;
+    render();
+  });
+  document.getElementById('btn-theme').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    render();
+  });
+  document.getElementById('btn-motion').addEventListener('click', () => {
+    state.motion = !state.motion;
+    render();
+  });
+  document.getElementById('btn-compare').addEventListener('click', () => {
+    window.__setVariant(state.variant === 'compare' ? '1' : 'compare');
+  });
+  document.getElementById('drawer-scrim').addEventListener('click', ev => {
+    if (ev.target.id === 'drawer-scrim') window.__closeInspector();
+  });
+  document.querySelectorAll('[data-dock-v]').forEach(btn => {
+    btn.addEventListener('click', () => window.__setVariant(btn.getAttribute('data-dock-v')));
+  });
+  document.getElementById('dock-prev').addEventListener('click', () => {
+    const idx = ORDER.indexOf(state.variant);
+    window.__setVariant(ORDER[(idx - 1 + ORDER.length) % ORDER.length]);
+  });
+  document.getElementById('dock-next').addEventListener('click', () => {
+    const idx = ORDER.indexOf(state.variant);
+    window.__setVariant(ORDER[(idx + 1) % ORDER.length]);
+  });
+
+  // Keyboard navigation: 1-5, 0/c for compare, Left/Right, Esc
+  window.addEventListener('keydown', ev => {
+    if (ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
+    if (ev.key === 'Escape') { window.__closeInspector(); return; }
+    if (['1', '2', '3', '4', '5'].includes(ev.key)) { window.__setVariant(ev.key); return; }
+    if (ev.key === '0' || ev.key.toLowerCase() === 'c') { window.__setVariant('compare'); return; }
+    if (ev.key === 'ArrowRight') {
+      const idx = ORDER.indexOf(state.variant);
+      window.__setVariant(ORDER[(idx + 1) % ORDER.length]);
+    } else if (ev.key === 'ArrowLeft') {
+      const idx = ORDER.indexOf(state.variant);
+      window.__setVariant(ORDER[(idx - 1 + ORDER.length) % ORDER.length]);
+    }
+  });
+
+  // Re-measure SVG overlays cleanly on window resize
+  let resizeRaf = null;
+  window.addEventListener('resize', () => {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => render());
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
