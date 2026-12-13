@@ -33,15 +33,9 @@
 clone 出来的目录）；手工拷配置、自己建空 home、拿别的目录当 home 都会与主库漂移，合并时丢凭据引用与
 session 布局。`<项目根>/.dsh/` 只放项目专用技能，**不是** home。
 
-分支约定（完整命令见 `~/.dsh/README.md`「多机：分支约定」）：
-
-1. **强制更新 / 跨机同步一律 Linux → Windows**：先 `git checkout main && git pull`，再
-   `git checkout windows && git merge main`。Linux（Arch）是 `main` 的唯一推进方。
-2. **Windows 侧改动必须回流 `main`**：windows 分支提交并推送后，
-   `git checkout main && git merge --no-ff windows && git push`。只有「换平台就该不一样」的
-   （PowerShell 启动器、`link:` 绝对路径、lock、按平台切换的工具行）才留在 `windows`；
-   跨平台解析、hook 分发器、文档修正这类通用改动直接进 `main`，否则下次合并会当冲突。
-
+**只有一条线：`main`**。`windows` 分支已于 2026-12-13 退役，两台机器都跟 `main`——平台文件（`deploy/windows/`、
+`dsh-web-launch.ps1`、`bin/restart-dsh-web.ps1`、`bin/zg-mcp.cmd`）本来就都在 `main` 上，`link:` 也是同样的相对路径。
+改完直接 `git commit` + `git push`，不要另建平台分支；细节见 `~/.dsh/README.md`「多机：单线 main」。
 ## 本地 Laya 决策模型（dev 侧，2026-09-27 接入）
 
 ## DSH 开发红线
