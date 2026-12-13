@@ -5,15 +5,9 @@
 ## 仓库布局
 
 - **`deepseek-harness/`** —— **生产检出**（分支 `master`）。**生产实例（3080）就跑在它上**（`~/.local/bin/dsh` → 该检出的 `apps/cli/lib/bin.js`，由 `dsh-web.service` 托管）——改它就是改生产，**允许编辑与 `nub install`**，但改动要重建 + 重启才生效（见下节「DSH 改动落点」）。
-- **`deepseek-harness-dev/`** —— **DSH 功能开发的唯一落点**：`deepseek-harness/` 的 git worktree（分支 `dev`，与生产检出共用同一 `.git`，目录同层级）。开发实例跑在它上面：
-  - `dsh-web-dev.service` → **http://127.0.0.1:3081**，`DSH_HOME=~/.dsh-dev`（sessions/storages 与生产隔离）；启动脚本 `~/.dsh-dev/dsh-web-dev-launch.sh`，unit 权威副本 `~/.dsh/deploy/systemd-user/dsh-web-dev.service`。
-  - composition 副本在 `~/.dsh-dev/profiles/web/`：**要调开发实例的组成就改这份**，别改生产的 `~/.dsh/profiles/web/`。
-  - 开发循环：worktree 里改代码 → `nub run build` → `systemctl --user restart dsh-web-dev.service` → 刷新 3081。
-  - **`~/.dsh-dev` 是 `~/.dsh`（dsh-home 仓）的 git worktree**（orphan 分支 `dev`，2026-11-02 起，已推 origin）：只跟踪开发实例配置层——`profiles/web/*`、`profiles/headless/*`、home 级 `cordis.patch.yml`、`dsh-web-dev-launch.sh`；`sessions/`、`storages/`、`.credentials.yaml`、`node_modules/` 与三个指向生产的软链（`.agent-presets`、`AGENTS.md`、`skills`）由 worktree 里的 `.gitignore` 排除。composition 是**不自动跟随生产的快照**，要同步时整份照搬生产再改 link（2026-11-02 起 dev **不再保留 dev-only 条目**——session-manager/preset-management/web-search-exa/tool-ralph/headless extras 已由用户拍板有意移除，后来者不要「恢复」；**例外**：experimental provider `@deepseek-ai/dsh-experimental-computer-use-cua-driver-native`（playwright-mcp 已于 2026-11-14 按用户要求彻底移除）——2026-11-02 晚由用户拍板**声明进 dev 的 `profiles/web/package.json`**（ops 预设按会话挂载它们，未声明时靠 node_modules 遗留软链解析，`nub install` 重装即失效），此条为例外、不在「不要恢复」之列。
-  - **该 provider 在 profile 级的条目保持 `disabled: true` 是刻意设计**（2026-11-02 用户拍板）：`~/.dsh/type-presets.yaml` 的 `disable_host` 生成宿主层禁用、只由 ops 预设按会话挂载，避免所有会话都吃 Chromium/CUA 启动成本；宿主层启用会与预设的挂载形成同插件双实例、工具注册可能冲突。后来者不要「恢复」宿主层启用，也不要在没搞清这条前删 `disable_host` 行。
-  - 同步 recipe：`profiles/web|headless` 的 `cordis.yml`/`cordis.patch.yml`/`package.json`/`nub.lock`/`.npmrc`、home 级 `cordis.patch.yml` 全部 `cp` 过去，**`package.json` 里 `@deepseek-ai/*` 的 `link:` 路径改回 `deepseek-harness-dev/`**（dev home 没有 `~/.dsh/profiles/node_modules` 共享层，root patch 的 hooks 条目只能走 profile 声明解析，2026-11-02 实况），然后 `nub install --prefer-offline` → `systemctl --user restart dsh-web-dev.service` → 在 `~/.dsh-dev` 里 `git commit` 落 dev 分支。
-  - 依赖装不上时先看 registry：本机 `registry.npmjs.org` 时通时不通，`nub install --registry=https://registry.npmmirror.com --prefer-offline`。
-  - **配置层两个 home 必须一起提交、双向同步**（2026-11-15 用户指示）：`~/.dsh`（main）与 `~/.dsh-dev`（dev）是同一仓库的两个 worktree，orphan 分支没有共同祖先、git 无法 merge——同步靠搬文件：两边各自 commit + push，然后按上一条 recipe 把生产配置层搬到 dev（含 `link:` 路径改回 `-dev/`）、各自 profile 里 `nub install`、重启 3081 验证。**更新 MyAI（update-all / 拉取代码）时把这一步算进去**；落后判断：orphan 分支没有共同祖先、`rev-list` 计数无意义，直接比内容 `git -C ~/.dsh diff --stat main dev -- profiles/ cordis.patch.yml`（差异应只剩 `link:` 的 `-dev/` 行与 dev 独有的 `dsh-web-dev-launch.sh`）。完整四步见用户级 `~/.dsh/AGENTS.md`「修改位置」节。
+- **`deepseek-harness-dev/`、`dsh-extensions-dev/` 已删除（2026-12-13）**：开发实例（`:3081`，`DSH_HOME=~/.dsh-dev`）与 desktop 实例（`:3082`，`~/.dsh-desktop`）随「分支收敛成一条线」一起停用删除，只剩生产检出 + 3080。要隔离开发就临时 `git worktree add ../deepseek-harness-<用途> dev`，用完 `git worktree remove`，别再建常驻的第二套 home。
+- 依赖装不上时先看 registry：本机 `registry.npmjs.org` 时通时不通，`nub install --registry=https://registry.npmmirror.com --prefer-offline`。
+- **`@deepseek-ai/dsh-experimental-computer-use-cua-driver-native` 在 profile 级保持 `disabled: true` 是刻意设计**（2026-11-02 用户拍板）：`~/.dsh/type-presets.yaml` 的 `disable_host` 生成宿主层禁用、只由 ops 预设按会话挂载，避免所有会话都吃 Chromium/CUA 启动成本；宿主层启用会与预设形成同插件双实例。后来者不要「恢复」宿主层启用，也不要在没搞清这条前删 `disable_host` 行。
 - **`dsh-extensions/`** —— 单检出（分支 `main`）：`plugins/`（自研，受本仓版本控制）与 `skills/` 是生产 `link:` 的目标。
 - **`dsh-extensions/vendor/` 与 `dsh-extensions/skills/` 都是 git submodule**（vendor 5 个、skills 14 个，共 19 个；clawic-marketplace 与 caveman 两组已于 2026-10-26 删除，vendor/dsh-genui 于 2026-11-01 移除）：
   - `vendor/` = 第三方插件源码，均为生产 `link:` 目标（权威是 `~/.dsh/profiles/*/package.json`）。`OpenViking`（xgx1 fork）供 `@openviking/dsh-memory-plugin`，dev 与生产 profile 都已 `link:`。**`dsh-ops` 已于 2026-11-10 按用户要求彻底卸载**（依赖、bundle 行、`cordis.patch.yml` 行、pnpm-lock 与 1.3G 本地 checkout 全删，子模块同步从 `.gitmodules` 移除）；fork `xgx1/dsh-ops` 仍在 GitHub（upstream T-Auto/dsh-ops，`LOCAL-PATCHES.md` 记着 Linux 移植改动），要回来的话 `git clone` 后重新加子模块与 profile 行。
@@ -24,13 +18,13 @@
 
 ## DSH 改动落点
 
-**`deepseek-harness/`（生产检出）上允许编辑任何文件、允许 `nub install`。**（2026-12-04 用户指示，撤销 2026-09-26 的「只读」限制）功能开发仍优先落在 `deepseek-harness-dev/`（dev worktree，:3081），那里改了不影响正在跑的生产实例。
+**`deepseek-harness/`（生产检出）上允许编辑任何文件、允许 `nub install`。**（2026-12-04 用户指示，撤销 2026-09-26 的「只读」限制）功能开发用临时 worktree（`git worktree add`）做，做完删掉；别在生产检出上直接重建产物。
 
 - 生产检出上**允许**：编辑任何文件、`nub install`、读代码与文档、`git log|status|diff|show`、`systemctl --user status dsh-web.service`、查端口与日志。
 - 生产检出上**禁止**：`git add/commit/checkout/branch/worktree` 等写仓库历史的操作；写产物的构建（`nub run build`、`build:lib:*`、`build:web`……）需当次点名——重建只换掉磁盘产物、跑着的进程不受影响，但会让 3080 下次启动换代码。
 - 「主动说明」= **当次对话**里点名；此前对话说过、别处文档写过、任务看起来「顺便也要」都不算。真正影响运行实例的改动（改 `~/.dsh` 的生产 composition 或 unit、动 `dsh-extensions` 里被生产 `link:` 的目录）**先问用户**。
 - **重启不用问**（2026-12-11 用户指示：以后自动重启即可）：改完配置/插件就 `~/.dsh/bin/dsh-all-restart.sh [unit]` 重启（它自己再入独立 systemd unit，不会被会话回收；日志在 `~/.dsh/logs/dsh-all-restart.log`），重启后自己开会话验证，别再停车等授权；仍要先问的只有 `niri.service` 与 `dsh-db-maintain.sh` 真跑。
-- 验证开发改动优先走 dev 实例 3081（不影响生产）；要让 3080 生效就按上一条直接重启并自测。
+- 改完按上一条直接重启 3080 并自测——现在没有第二个实例可以先验。
 
 ## DSH home 仓库（`~/.dsh` = `xgx1/dsh-home`）
 
