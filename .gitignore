@@ -3,15 +3,8 @@
 #
 # 注：update-app 位于 ~/projects/update-app（工作区之外），因此不是本仓的子模块。
 
-# DSH 开发用的 git worktree（deepseek-harness 的分支 dev 检出）：
-# 它不是 submodule、也不该被本仓跟踪——只是同一 .git 的另一个工作目录。
-/deepseek-harness-dev/
-# 桌面操作工作台（deepseek-harness 的分支 desktop-ops 检出，2026-11-26）与它配套的插件 worktree。
-/deepseek-harness-desktop/
-/dsh-extensions-dev/
-
-# 运行时状态（AgentTeams 的任务/成员/邮箱状态，可再生）
-/.agent-teams/
+# 2026-12-13：deepseek-harness-dev / deepseek-harness-desktop / dsh-extensions-dev 三个额外检出已删除。
+# 不再忽略这类目录——真要临时开 worktree，就让它以未跟踪状态出现，别悄悄藏起来。
 
 # .scratch 下为核对上游实现而克隆的源码检出（可再生，来源见同目录的 overlay/笔记）
 /.scratch/*/repo/
@@ -26,17 +19,10 @@ node_modules/
 docs/notes/freellmapi-dsh-runbook.md
 docs/notes/freellmapi-key-onboarding.md
 /.scratch/agent-config/
-/.scratch/dsh-superagent/
 
 # 临时：浏览器访问链路的试验场（2026-11-17 建，用完连目录带这一行一起删）。
 # 里面是 captcha-solver 的独立克隆（自己的 .git + origin），不登记为 submodule。
 /browser-control/
-
-# DSH 多检出工作树（git worktree add 的产物，本机布局，不入库）
-/dsh-a3/
-/dsh-a3b/
-/dsh-a3c/
-/dsh-a3d/
 
 # 引擎测试靶场（Unity/Unreal 模板副本 + 构建产物，不入库）。
 /test-project/
