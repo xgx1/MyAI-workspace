@@ -12,7 +12,6 @@
 |---|---|---|
 | `deepseek-harness/` | [xgx1/deepseek-harness](https://github.com/xgx1/deepseek-harness) | DSH 本体（`deepseek-ai/deepseek-harness` 的 fork）。生产 Web 实例就跑在这份检出上 |
 | `dsh-extensions/` | [xgx1/dsh-extensions](https://github.com/xgx1/dsh-extensions) | 扩展宿主，自管 20 个子模块：`vendor/` 第三方插件 + `skills/` 技能分组仓 |
-| `dsh-Go/` | [xgx1/dsh-Go](https://github.com/xgx1/dsh-Go) | Android 客户端（Flutter + PRoot 里的 DSH 引擎）；与 DSH 本体无共享历史，改动前先读它自己的 `AGENTS.md` |
 
 `update-app` 位于工作区之外（`~/projects/update-app`），因此不是本仓的子模块。
 

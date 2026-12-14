@@ -219,13 +219,13 @@ grep -c 'pwsh-local' "$DSH_HOME/profiles/web/cordis.patch.toml"              # 0
 mkdir -p ~/projects && cd ~/projects
 git clone https://github.com/xgx1/MyAI-workspace.git MyAI
 cd "$WS"
-git submodule update --init --recursive deepseek-harness dsh-extensions dsh-Go
+git submodule update --init --recursive deepseek-harness dsh-extensions
 ```
 
 **验收**：
 
 ```bash
-git -C "$WS" submodule status deepseek-harness dsh-extensions dsh-Go | grep -c '^-'   # 期望 0
+git -C "$WS" submodule status deepseek-harness dsh-extensions | grep -c '^-'   # 期望 0
 git -C "$WS" submodule status --recursive | wc -l                                   # 本机 33；你的机器少 4 个 repos/*
 ```
 
@@ -453,10 +453,10 @@ node -v; nub --version; pnpm -v                                                 
 New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\Project" | Out-Null
 git clone https://github.com/xgx1/MyAI-workspace.git "$WS"
 Set-Location $WS
-git submodule update --init --recursive deepseek-harness dsh-extensions dsh-Go   # repos/* 跳过（§2.1 同理）
+git submodule update --init --recursive deepseek-harness dsh-extensions   # repos/* 跳过（§2.1 同理）
 ```
 
-**验收**：`git submodule status deepseek-harness dsh-extensions dsh-Go | Select-String '^-'` 无输出。
+**验收**：`git submodule status deepseek-harness dsh-extensions | Select-String '^-'` 无输出。
 
 ### 5.3 构建 DSH 本体 + `dsh` 命令
 
@@ -662,7 +662,7 @@ profile 里的 MCP 客户端是 `failOnStartupError: false`——**命令不存�
 | 重启后标签页全 401 | 每次启动重新生成 token | 设 `DSH_WEB_TOKEN`（§2.6） |
 | `nub run build` 报 `cc` 找不到 / `Node-API headers missing` | 缺编译器或 Node 头文件 | 装 `base-devel`；用带 headers 的 Node 发行包 |
 | `nub run build` 报 `no declared binaries for this host` | 该平台的 `prebuilds.json` 没声明产物 | 确认在 Linux x64/arm64、macOS、Windows x64 上构建 |
-| `git submodule update --init --recursive` 卡在 `repos/*` | 那四个的 URL 是本机 gitserver | 只初始化 `deepseek-harness dsh-extensions dsh-Go`（§2.1） |
+| `git submodule update --init --recursive` 卡在 `repos/*` | 那四个的 URL 是本机 gitserver | 只初始化 `deepseek-harness dsh-extensions`（§2.1） |
 | 服务正常退出后不再被拉起 | DSH 正常退出 `status=0`，`Restart=on-failure` 不触发 | unit 已是 `Restart=always`，**别改回 on-failure** |
 | 开机后一堆 timer 失败 | `install-systemd-units.sh` 会 enable 全部 unit | §3 里把用不到的 `disable --now` |
 | 重启 dsh-web 后当前对话断了 | 生产实例就是这个服务 | 重启前先跟用户确认 |

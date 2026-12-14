@@ -12,7 +12,6 @@ coverage/
 snapshots/
 deepseek-harness-dev/
 deepseek-harness-desktop/
-dsh-Go/
 dsh-extensions-dev/
 dsh-a3/
 dsh-a3b/

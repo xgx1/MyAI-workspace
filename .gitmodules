@@ -4,9 +4,6 @@
 [submodule "deepseek-harness"]
 	path = deepseek-harness
 	url = https://github.com/xgx1/deepseek-harness.git
-[submodule "dsh-Go"]
-	path = dsh-Go
-	url = https://github.com/xgx1/dsh-Go.git
 [submodule "repos/niri"]
 	path = repos/niri
 	url = /mnt/Storage/gitserver/niri.git
