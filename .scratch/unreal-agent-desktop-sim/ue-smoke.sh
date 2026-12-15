@@ -7,7 +7,7 @@ set -euo pipefail
 PROJECT="${1:?usage: ue-smoke.sh <uproject> [outdir]}"
 OUT="${2:-/home/sx/.dsh/tmp/ue-sim}"
 EDITOR=/home/sx/projects/unrealengine/ue6/Engine/Binaries/Linux/UnrealEditor
-PROBE=/home/sx/projects/MyAI/repos/agent-seat-probe/target/debug  # 含 --help 修复（c65a50e）
+PROBE=/mnt/Storage/projects-legacy/MyAI/repos/agent-seat-probe/target/debug  # 含 --help 修复（c65a50e）
 [ -x "$PROBE/agent-seat-probe" ] || PROBE=/mnt/Video2/System/repos/agent-seat-probe/target/debug  # 旧构建，只够跑投递
 export PATH="$PROBE:$PATH"
 PROJ_NAME=$(basename "$PROJECT" .uproject)

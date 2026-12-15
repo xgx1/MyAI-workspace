@@ -8,6 +8,8 @@
 
 # .scratch 下为核对上游实现而克隆的源码检出（可再生，来源见同目录的 overlay/笔记）
 /.scratch/*/repo/
+# 2026-12-14 插件评审：上游克隆与 patched 副本（可再生，不入库）
+/.scratch/plugin-review/
 
 # 通用
 node_modules/

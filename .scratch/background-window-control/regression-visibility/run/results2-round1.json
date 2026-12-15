@@ -65,7 +65,7 @@
     "name": "15_XSendEvent_is_not_a_delivery_path",
     "status": "LIMITATION",
     "error": "XSendEvent typed ''",
-    "traceback": "Traceback (most recent call last):\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite2.py\", line 26, in test\n    row=dict(name=name,status='PASS',detail=fn())\n                                            ~~^^\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite2.py\", line 158, in xsend_negative\n    raise RuntimeError('XSendEvent typed %r' % after[len(before):])\nRuntimeError: XSendEvent typed ''\n",
+    "traceback": "Traceback (most recent call last):\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite2.py\", line 26, in test\n    row=dict(name=name,status='PASS',detail=fn())\n                                            ~~^^\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite2.py\", line 158, in xsend_negative\n    raise RuntimeError('XSendEvent typed %r' % after[len(before):])\nRuntimeError: XSendEvent typed ''\n",
     "seconds": 1.601
   },
   {

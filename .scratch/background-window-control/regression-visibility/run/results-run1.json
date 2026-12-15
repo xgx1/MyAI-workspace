@@ -142,7 +142,7 @@
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/04-background-capture.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/04-background-capture.png"
         }
       }
     ]
@@ -151,7 +151,7 @@
     "name": "05_XSendEvent_text_to_unfocused_original",
     "status": "FAIL",
     "error": "False",
-    "traceback": "Traceback (most recent call last):\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 25, in test\n    detail=fn()\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 84, in text_send_event\n    wait(lambda:state('regression-agent-x11')['text']==before+'quiet123')\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/testlib.py\", line 33, in wait\n    raise TimeoutError(str(last))\nTimeoutError: False\n",
+    "traceback": "Traceback (most recent call last):\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 25, in test\n    detail=fn()\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 84, in text_send_event\n    wait(lambda:state('regression-agent-x11')['text']==before+'quiet123')\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/testlib.py\", line 33, in wait\n    raise TimeoutError(str(last))\nTimeoutError: False\n",
     "seconds": 15.193,
     "events": []
   },
@@ -211,7 +211,7 @@
     "name": "10_shared_X11_human_agent_key_isolation",
     "status": "LIMITATION",
     "error": "False",
-    "traceback": "Traceback (most recent call last):\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 25, in test\n    detail=fn()\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 141, in both_x11\n    return preserved(op,HX)\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 36, in preserved\n    value=call()\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 138, in op\n    wait(lambda:state('regression-human-x11')['text']==h+'h'*8,3)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/testlib.py\", line 33, in wait\n    raise TimeoutError(str(last))\nTimeoutError: False\n",
+    "traceback": "Traceback (most recent call last):\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 25, in test\n    detail=fn()\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 141, in both_x11\n    return preserved(op,HX)\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 36, in preserved\n    value=call()\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 138, in op\n    wait(lambda:state('regression-human-x11')['text']==h+'h'*8,3)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/testlib.py\", line 33, in wait\n    raise TimeoutError(str(last))\nTimeoutError: False\n",
     "seconds": 3.272,
     "events": []
   },
@@ -239,62 +239,62 @@
     "events": [
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-0.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-0.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-1.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-1.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-2.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-2.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-3.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-3.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-4.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-4.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-5.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-5.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-6.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-6.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-7.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-7.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-8.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-8.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-9.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-9.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-10.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-10.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-11.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-11.png"
         }
       },
       {
@@ -312,7 +312,7 @@
     "name": "12_invalid_target_fails_closed",
     "status": "FAIL",
     "error": "{'Ok': 'Handled'}",
-    "traceback": "Traceback (most recent call last):\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 25, in test\n    detail=fn()\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 155, in invalid\n    assert 'Err' in result,result\n           ^^^^^^^^^^^^^^^\nAssertionError: {'Ok': 'Handled'}\n",
+    "traceback": "Traceback (most recent call last):\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 25, in test\n    detail=fn()\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 155, in invalid\n    assert 'Err' in result,result\n           ^^^^^^^^^^^^^^^\nAssertionError: {'Ok': 'Handled'}\n",
     "seconds": 0.002,
     "events": []
   },
@@ -334,7 +334,7 @@
     "name": "14_strict_no_focus_when_human_hovers_real_window",
     "status": "LIMITATION",
     "error": "focus-follows-mouse activated agent window: 3",
-    "traceback": "Traceback (most recent call last):\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 25, in test\n    detail=fn()\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 181, in hover\n    assert focus()['id']==before,'focus-follows-mouse activated agent window: '+str(focus()['id'])\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: focus-follows-mouse activated agent window: 3\n",
+    "traceback": "Traceback (most recent call last):\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 25, in test\n    detail=fn()\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 181, in hover\n    assert focus()['id']==before,'focus-follows-mouse activated agent window: '+str(focus()['id'])\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: focus-follows-mouse activated agent window: 3\n",
     "seconds": 0.074,
     "events": [
       {

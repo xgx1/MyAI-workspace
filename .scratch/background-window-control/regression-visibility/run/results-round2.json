@@ -142,7 +142,7 @@
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/04-background-capture.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/04-background-capture.png"
         }
       }
     ]
@@ -151,7 +151,7 @@
     "name": "05_XSendEvent_is_not_a_delivery_path",
     "status": "LIMITATION",
     "error": "XSendEvent delivered nothing (text stayed '', xid 4194308); per-window X11 input uses the agent X11 master, see suite2 05/10/14",
-    "traceback": "Traceback (most recent call last):\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 25, in test\n    detail=fn()\n  File \"/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 104, in text_send_event\n    raise RuntimeError('XSendEvent delivered nothing (text stayed %r, xid %d); per-window X11 '\n                       'input uses the agent X11 master, see suite2 05/10/14'%(after,xid))\nRuntimeError: XSendEvent delivered nothing (text stayed '', xid 4194308); per-window X11 input uses the agent X11 master, see suite2 05/10/14\n",
+    "traceback": "Traceback (most recent call last):\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 25, in test\n    detail=fn()\n  File \"/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/suite.py\", line 104, in text_send_event\n    raise RuntimeError('XSendEvent delivered nothing (text stayed %r, xid %d); per-window X11 '\n                       'input uses the agent X11 master, see suite2 05/10/14'%(after,xid))\nRuntimeError: XSendEvent delivered nothing (text stayed '', xid 4194308); per-window X11 input uses the agent X11 master, see suite2 05/10/14\n",
     "seconds": 1.703,
     "events": []
   },
@@ -245,32 +245,32 @@
     "events": [
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-0.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-0.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-1.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-1.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-2.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-2.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-3.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-3.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-4.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-4.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-5.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-5.png"
         }
       },
       {
@@ -284,32 +284,32 @@
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-6.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-6.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-7.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-7.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-8.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-8.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-9.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-9.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-10.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-10.png"
         }
       },
       {
         "ScreenshotCaptured": {
-          "path": "/home/sx/projects/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-11.png"
+          "path": "/mnt/Storage/projects-legacy/MyAI/.scratch/background-window-control/regression-visibility/run/11-single-11.png"
         }
       }
     ]
