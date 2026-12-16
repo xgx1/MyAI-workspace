@@ -16,3 +16,57 @@
 [submodule "repos/agent-seat-probe"]
 	path = repos/agent-seat-probe
 	url = /mnt/Storage/gitserver/agent-seat-probe.git
+[submodule "repos/skill-evolution/SkillOpt"]
+	path = repos/skill-evolution/SkillOpt
+	url = https://github.com/xgx1/SkillOpt.git
+[submodule "repos/skill-evolution/SkillOpt-Lite"]
+	path = repos/skill-evolution/SkillOpt-Lite
+	url = https://github.com/xgx1/SkillOpt-Lite.git
+[submodule "repos/skill-evolution/skillopt-qa"]
+	path = repos/skill-evolution/skillopt-qa
+	url = https://github.com/xgx1/skillopt-qa.git
+[submodule "repos/skill-evolution/darwin-skill"]
+	path = repos/skill-evolution/darwin-skill
+	url = https://github.com/xgx1/darwin-skill.git
+[submodule "repos/skill-evolution/ingot"]
+	path = repos/skill-evolution/ingot
+	url = https://github.com/xgx1/ingot.git
+[submodule "repos/skill-evolution/skills-vote"]
+	path = repos/skill-evolution/skills-vote
+	url = https://github.com/xgx1/skills-vote.git
+[submodule "repos/skill-evolution/hermes-agent-self-evolution"]
+	path = repos/skill-evolution/hermes-agent-self-evolution
+	url = https://github.com/xgx1/hermes-agent-self-evolution.git
+[submodule "repos/skill-evolution/Resource2Skill"]
+	path = repos/skill-evolution/Resource2Skill
+	url = https://github.com/xgx1/Resource2Skill.git
+[submodule "repos/skill-evolution/SkillEvaluator"]
+	path = repos/skill-evolution/SkillEvaluator
+	url = https://github.com/xgx1/SkillEvaluator.git
+[submodule "repos/skill-evolution/skill-optimizer"]
+	path = repos/skill-evolution/skill-optimizer
+	url = https://github.com/xgx1/skill-optimizer.git
+[submodule "repos/skill-evolution/skillsbench"]
+	path = repos/skill-evolution/skillsbench
+	url = https://github.com/xgx1/skillsbench.git
+[submodule "repos/skill-evolution/SkillLearnBench"]
+	path = repos/skill-evolution/SkillLearnBench
+	url = https://github.com/xgx1/SkillLearnBench.git
+[submodule "repos/skill-evolution/GDPevo"]
+	path = repos/skill-evolution/GDPevo
+	url = https://github.com/xgx1/GDPevo.git
+[submodule "repos/skill-evolution/SkillCorpus"]
+	path = repos/skill-evolution/SkillCorpus
+	url = https://github.com/xgx1/SkillCorpus.git
+[submodule "repos/skill-evolution/SkillLens"]
+	path = repos/skill-evolution/SkillLens
+	url = https://github.com/xgx1/SkillLens.git
+[submodule "repos/skill-evolution/EvalOpt"]
+	path = repos/skill-evolution/EvalOpt
+	url = https://github.com/xgx1/EvalOpt.git
+[submodule "repos/skill-evolution/EnvOpt"]
+	path = repos/skill-evolution/EnvOpt
+	url = https://github.com/xgx1/EnvOpt.git
+[submodule "repos/skill-evolution/FreeHand"]
+	path = repos/skill-evolution/FreeHand
+	url = https://github.com/xgx1/FreeHand.git
