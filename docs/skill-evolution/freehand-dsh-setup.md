@@ -10,7 +10,7 @@
 - **离线/协议冒烟都通过**：`freehand --help`、`freehand acp --help`、`freehand doctor`、`freehand status`、`freehand skills` 正常；用隔离 `FREEHAND_HOME=/home/sx/.dsh/tmp/freehand-home` 起了 `freehand acp`，`initialize` 与 `session/new` 均正常应答，stdin 关闭后进程 exit 0、stderr 为空。**没有发任何真实 LLM 请求**。
 - **DSH 侧接缝存在，但本机 profile 目前还解析不到该包**：`@deepseek-ai/dsh-subagent-acp` 已在 `deepseek-harness/packages/subagent/subagent-acp` 构建好（`package.json` 版本 `0.3.0-rc.1`，与本机 `dsh --version` `0.3.0-rc.1` 一致；`lib/index.js` 可被 Node import，导出 `Config/apply/inject/name`，编译后的 `Config` 与 `src/index.ts` 一致；运行依赖 `@agentclientprotocol/sdk 1.4.0`/`zod 4.6.6` 可从 harness 根 `node_modules` 解析），但不在 `~/.dsh/profiles/web/node_modules`，也不在 `~/.dsh/profiles/node_modules`；`require.resolve('@deepseek-ai/dsh-subagent-acp', { paths: ['/home/sx/.dsh/profiles/web','/home/sx/.dsh/profiles'] })` 实测返回 `MODULE_NOT_FOUND`。`apps/cli/package.json` 与 base bundle 均未包含该包。接入前需按下方「先决条件」把它加进 profile 依赖（本轮未做）。
 - **默认 preset 里还没有 FreeHand 委派工具**：本机默认 preset 是 `all`（`agent-preset-registry.config.default = all`，来自 `cordis.patch.toml` 插入的 `preset-all`），它的 `delegation` 组只有 `tool-subagent`（spawn）、`tool-subagent-fork`、`workflow-ptc`、`tool-workflow`、`tool-ralph`。要在会话里看到 `subagent_freehand` 工具，需要在这个组的插件列表里追加一个 `tool-subagent` 实例。
-- **安全边界**：FreeHand 无沙箱、无审批，`freehand acp` 也不使用 ACP 的 permission 机制（`docs/acp.md` 明说没有 permission-request 机制），所以 DSH 侧 `permission: reject|allow` 对 FreeHand 的命令执行没有约束力；接成子 agent 等于把无审批 bash 交给它。必须用隔离 `FREEHAND_HOME`，只在临时目录/容器里跑，不要让它读 DSH home/凭据。
+- **安全边界（E4 复核，仅读源码/文档）**：FreeHand 无沙箱、无审批、唯一工具是 `bash`；`freehand acp` 不发 `session/request_permission`（`docs/acp.md:102-104,134-137`），所以 DSH 侧 `permission: reject|allow` 对 FreeHand 的命令执行没有约束力；ACP `cwd`/FreeHand `workdir` 只决定默认目录，不是文件范围限制（`acp.py:317-342`、`session.py:550-551`、`agent.py:1520-1536`）。可用软护栏只有 `$FREEHAND_HOME/config.json` 的 `pre_bash` hook（非零退出拦截，`hooks.py:100-113`、`agent.py:1525-1528`）与 `shell_environment_policy`（非安全边界，`shellenv.py:1-4`）。必须用隔离 `FREEHAND_HOME`（只隔离配置/会话，不隔离文件）、必要时容器/独立用户，不信任项目、不读 DSH home/凭据；详细证据、护栏清单与决策项见「E4 审计」。
 - **E3 复核（2026-12-16）**：DSH `0.3.0-rc.1` / 包 `0.3.0-rc.1`；`Config`/README/`docs/config-catalog.zh.md` 与本文件字段表逐项一致；两条 TOML 示例经临时 overlay / 临时 profile 副本 `--dump-config` 验证通过（`tool-subagent-freehand` 正确落在 `preset-all → delegation` 组）；YAML 示例的 overlay 形态有误，已在 §3 修正。当前 profile 仍未接包、未改、未重启；**启用前必须先把 `FREEHAND_HOME` 迁出 `~/.dsh/tmp`**（详见文末「E3 审计结论与启用前清单」）。
 
 ## 已实测的安装与 CLI 结果（2026-12-16）
@@ -228,6 +228,8 @@ E3 复测（2026-12-16）：把上面这段插进临时 profile 副本的 `prese
 
 （`projects` 键格式来自 FreeHand `docs/config.md` 配置表；本轮未实测信任一个真实项目。技能查找只扫 `~/.freehand/skills/` 与受信任目录的 `.agents/skills/`、`.freehand/skills/` 一层 `*/SKILL.md`，不认 DSH `~/.dsh/skills/` 的软链/嵌套结构，做 A/B 需另建摊平目录。）
 
+  注意：`projects: trusted` 只决定是否加载该目录的 `AGENTS.md`/项目技能，**不限制命令权限**（`docs/security.md:12-16`，`docs/acp.md:132-141`）；`mcp_servers` 当前配置没有，不要随意添加——stdio MCP server 会以当前用户执行（`docs/security.md:30-36`）。
+
 ## 验证命令
 
 ### A. FreeHand 离线自检（不发 LLM 请求）
@@ -356,12 +358,59 @@ journalctl --user -u dsh-web -n 100 --no-pager | grep -i 'subagent-acp\|freehand
    ```
    然后重跑第 5 步 grep，应无 freehand 命中；持久 `FREEHAND_HOME` 数据可保留也可自行归档。只改配置不删包的回滚也可只恢复 `cordis.patch.toml` 后重启（包留着不加载无副作用）。
 
+## E4 审计：安全边界、可用护栏与启用前安全决策（2026-12-16）
+
+审计对象：FreeHand repo `5f69ac9`（`src/`、`docs/`）与已装 `freehand-ai 0.1.5`（E1 已核对 78 文件一致），DSH `0.3.0-rc.1` 的 `packages/subagent/{subagent-acp,tool-subagent,subagent}`、`packages/subprocess/{subprocess,subprocess-local}`。**本轮只做只读源码/文档核对，未运行 FreeHand、未发 LLM 请求、未改 profile、未改 FreeHand 源码、未重启；除源码/文档明示外，运行时行为未实测。**
+
+### 权限与工具执行机制（源码证据）
+
+| 事实 | 源码证据 |
+|---|---|
+| 模型只有 `bash` 一个工具：无独立读/写文件工具、无 MCP 模型工具（MCP 经 bash 调 `freehand mcp tools/call`） | `src/freehand/runtime/agent.py:275-323`（`_tool_specs` 只返回 `bash`）；`src/freehand/prompt.md:3`（`Tool: bash.`）；`docs/acp.md:116-117` |
+| 命令执行无审批/无沙箱：以当前用户 `bash -lc` 启动，`cwd=workdir`，超时默认 120s（1–86400），kill 进程组；可读写账户全部文件、联网、用 SSH/git/云凭据 | `agent.py:1507-1536`；`docs/security.md:3-9`；环境默认全继承（`runtime/shellenv.py:16-30`） |
+| 无 ACP 权限请求：dispatch 只处理 initialize/session/new/session/load/session/prompt/session/cancel，其它方法 `-32601`；`src/` 中无 `session/request_permission`；文档明说没有 permission-request 机制 | `src/freehand/acp.py:285-312`；`docs/acp.md:102-104`；`docs/acp.md:134-137`（`ACP is an integration, not a sandbox or approval layer`）；`docs/security.md:33-36` |
+| DSH 的 `permission` 只是对 `session/request_permission` 的自动应答（`allow` 选首个 allow 选项，否则 `cancelled`），FreeHand 从不发该请求 → 策略从未被触发，`reject` 也不约束任何命令 | `subagent-acp/src/run.ts:430-451`；schema 默认 `reject` 在 `subagent-acp/src/index.ts:56-64` |
+| ACP `session/new` 的 `cwd` 只验证为现存绝对目录，然后 `session.create(cwd, ...)` 把 `workdir` 设成它；`project_instructions` 由目录信任决定；`Controller` 挂载 `hooks.attach` | `acp.py:317-321,339,342`；`session.py:550-551,591-599`；`control.py:198-207` |
+| `workdir` 不是 chroot：`tool_bash` 仅把它传给 `Popen(cwd=...)`，命令可 `cd`/用绝对路径访问任意账户可读路径；`writable_roots` 只在 `docs/config.md:384` 残留出现，0.1.5 的 `DEFAULT_CONFIG` 与 `src/` 无此实现 | `agent.py:1520-1536`；`agent.py:196-263`；全仓 `rg writable_roots` 仅 `docs/config.md:384` |
+| 网络与凭据：命令继承 FreeHand 进程环境；`shell_environment_policy` 可过滤但源码注释明确「not a security boundary」；`~/.freehand`/`$FREEHAND_HOME` 会话为明文，命令能读到（同 uid） | `docs/security.md:19-21,25-27`；`src/freehand/runtime/shellenv.py:1-4,16-43` |
+| MCP：DSH `session/new` 固定发 `mcpServers: []`；`subagent-acp` Config 无 mcpServers 字段；当前 FreeHand 配置无 `mcp_servers`。若 FreeHand 全局 `mcp_servers` 被添加，stdio server 以同用户执行、模型仍只能经 bash 调用；客户端注入的 MCP（其它 ACP 客户端）同理 | `subagent-acp/src/run.ts:485-492`；`subagent-acp/src/index.ts:56-64`；`docs/security.md:30-36`；`docs/acp.md:106-126`；`src/freehand/acp_mcp.py:31-82` |
+| 项目信任（`projects`）只控制是否把 `AGENTS.md`/项目技能放进首条消息，不限制命令；ACP 打开会话不会自动信任项目；当前配置无 `projects` | `docs/security.md:12-16`；`docs/acp.md:139-141`；`session.py:591-599` |
+
+### 可用护栏清单
+
+| 护栏 | 配置/实现 | 实际效果 | 边界与备注 |
+|---|---|---|---|
+| 隔离 `FREEHAND_HOME` | `FREEHAND_HOME` 环境变量；`auth.home()` 创建并收紧 0700（`runtime/auth.py:67-81`）；配置从 `$FREEHAND_HOME/config.json` 读（`session.py:157-158,187-193`） | 分离配置/会话/凭据/snapshots，挡住其它本地账号 | **不限制 bash**：进程同 uid，仍可读 `~/.ssh`、`~/.dsh`、真实 HOME；会话明文可能含输出里的密钥并留在 home |
+| `hooks.pre_bash` | `$FREEHAND_HOME/config.json` 的 `hooks.pre_bash: [{command, timeout_s}]`；hook 收 JSON stdin `{event,session,cwd,command}`，非零退出阻止命令并把原因返回给模型（`hooks.py:1-13,30-32,67-97,100-113`；调用点 `agent.py:1525-1528`）；`post_bash`/`post_turn` 可做审计 | 唯一内置命令级策略点；对 ACP 会话同样生效（`control.py:204` 挂载）；可做 deny-list/审计日志 | **软护栏，非安全边界**：hook 通过 `shell=True` 以同用户运行（`hooks.py:82-85`），模型（同 uid）可改 config/hook 脚本绕过；只按 command 字符串判断，无内置 allowlist/解析器；可配超时 1–120s |
+| `shell_environment_policy` | config.json：`inherit`=`all`/`core`/`none`、`ignore_default_excludes:false` 去 `*KEY*`/`*SECRET*`/`*TOKEN*`、`exclude`/`include_only`/`set`（`shellenv.py:16-43`） | 降低命令偶然看到密钥/环境（`inherit: core` 仅留 HOME/PATH/locale/FREEHAND_HOME/FREEHAND_SESSION 等，`shellenv.py:11-12`） | **软护栏**：源码注释明说「not a security boundary」；同 uid 仍可读文件/agent socket；收紧策略（如 core）未实测会影响哪些命令 |
+| `workdir`（由 ACP `cwd` 设） | `session.create` 写 `workdir`（`session.py:550-551`）；`tool_bash` 仅作 `Popen(cwd=...)`（`agent.py:1520-1536`） | 调整默认 cwd、相对路径基准与 `/undo` 快照范围 | **不是目录限制**：绝对路径/`cd` 可越出；`/undo` 也不是备份（不覆盖 gitignore、>1MB、目录外与网络操作，`docs/security.md:22-24`） |
+| 项目信任 `projects` | `projects: {<path>: trusted/untrusted}`（`docs/config.md` 配置表；`session.py:591-599`） | 只影响该目录 `AGENTS.md`/技能是否进 prompt | 非命令权限；默认未信任（ACP 不自动信任） |
+| 时间/成本限制 | `bash_timeout_s` 默认 120s（单次 `timeout_s` 1–86400，`agent.py:1512-1519`）；会话配置 `max_turns`/`max_cost_usd`（`agent.py:212-263`） | 限制单命令时长、轮数/花费 | 不限制可访问资源；交互式会话 `max_turns=None`（`session.py:559-560`），子 agent 被取消时由 DSH 终止 |
+| DSH 侧进程 env | `subagent-acp` `env` 叠加在清理后的父环境上：先按 `/KEY\|PASSWORD\|SECRET\|TOKEN/i` 与 `DSH_*` 清掉（`subprocess/subprocess/src/index.ts:54-77`），再合并显式 `env`（`subprocess-local/src/spawn.ts:44-46`） | 可显式设 `FREEHAND_HOME`（必做），可选设 `HOME`/`XDG_*` 软隔离；不显式传父进程的 API key/token | 保留 `HOME`/`PATH`/locale/代理（含可能存在的 `SSH_AUTH_SOCK`）；schema 是 `z.dict(z.string())`，**只能覆盖不能删除**；不是进程隔离 |
+| 进程外隔离（唯一硬边界） | FreeHand 自带容器文档：`docs/container.md:1-12`（镜像、只挂载项目与独立 home、不要挂 `~/.ssh`/`docker.sock`/SSH agent）；DSH 侧通过 `command` 指到容器/沙箱 wrapper（未实现、未实测） | 真正限制文件系统/凭据范围（容器仍可联网、写入挂载目录的内容仍需人工审查） | 需自己构建/验证 wrapper 与 ACP stdio 兼容；独立 OS 用户/只读挂载也可但需处理文件权限；本轮未实现/未测 |
+
+### 启用前安全决策项
+
+1. **默认保持不启用**：当前 profile 无 FreeHand/subagent-acp 条目（E3 清单未执行）。把 `subagent_freehand` 加进默认 preset `all` 后，该 preset 下所有会话都能把任务交给无审批 bash 子 agent；只在明确需要隔离实验时才启用。
+2. **迁移并隔离 home**：先按 E3 清单把 `FREEHAND_HOME` 迁到 `~/.local/state/freehand-home`（0700、不入 git、远离 `~/.dsh/tmp` 的 disk-gc 范围）；保持无 `auth.json`/云凭据（当前 `auth:none`），不添加 `mcp_servers`，不添加 `projects: trusted`（除非明确要加载项目指令/技能）；会话明文里可能出现命令输出，别让它接触密钥。
+3. **明确隔离档位**：
+   - **最低（当前建议）**：保持不启用，仅保留文档/配置准备。
+   - **谨慎（仍同用户，软护栏）**：`FREEHAND_HOME` 隔离 + `env.HOME` 指向专用空目录（未实测，减轻 `~`/默认凭据查找）+ FreeHand `shell_environment_policy` 收紧（如 `inherit: core`、`ignore_default_excludes:false`，未实测）+ `pre_bash` hook 写最小 deny-list（如拒绝 `git push`、写工作区、网络、读 `~/.dsh`/`~/.ssh`）并测试；仅在一次性临时工作区跑只读/低敏任务；必须接受模型仍可能读写任意同 uid 文件。
+   - **常规/硬隔离（推荐如需启用）**：容器/VM（用本地源码构建 FreeHand，预置 `FREEHAND_HOME=/freehand-home`，只挂载一次性工作区；不要挂 home、`~/.ssh`、`docker.sock`、SSH agent socket；网络仍需按需限制），或独立 OS 用户 + 文件权限；由 DSH `subagent-acp` 的 `command` 调 wrapper/容器入口，实际验证 ACP 握手与工作区挂载。本轮未实现/未实测。
+4. **DSH 配置最小面**：`permission = "reject"`（无实际约束力，别误当护栏）、`maxDepth = "provider-managed"`（ACP 无 depthLimit 能力，否则 mount 报错）、保持 `modelSelection=false`/`modelDiscovery=false`/不设 `agentPreset`/`allowedAgentPresets`/`agentOptions`/`outputSchema`（ACP `capabilities` 四项全 false）；`env` 只放 `FREEHAND_HOME`（可加 HOME），不放任何密钥；`command` 写绝对路径。
+5. **任务与工作区最小化**：子进程 cwd 继承父会话当前目录，`tool-subagent` 没有 cwd 参数（`subagent/src/manager.ts:510-515`、`tool-subagent/src/index.ts:86-106`），所以用专用 DSH 会话（工作区=一次性目录）来限定默认 cwd；工作区不放密钥/敏感历史；父模型只在 prompt 里写约束（提示级，不是边界）；任务结束审查 diff 与 FreeHand 会话记录。
+6. **审计与止损**：用 `post_bash` hook 记录命令/退出码/耗时并监控 `freehand acp` 子进程与 `$FREEHAND_HOME/sessions/`；异常时回滚 profile 增量并重启 `dsh-web`。
+
+### 待验证/限制
+
+本轮 E4 未启动 FreeHand 进程、未跑 ACP/hook、未发 LLM 请求；`pre_bash` 在 ACP 会话的实际拦截、`shell_environment_policy`、DSH `env.HOME` 覆盖与容器 wrapper 均为读码推断或方案草案，未实测。`mcpServers` 在 DSH provider schema 中不存在、当前 FreeHand 配置也无 `mcp_servers`；若未来新增，按上表 MCP 行重新评估。
+
 ## 未验证 / 风险 / 遗留
 
 - **真实模型端到端未实测**：按任务约束没有任何真实 LLM 请求；FreeHand 的 `openai-chat` 请求（含 `stream_options`、工具调用字段）与 auto-router / 上游池的兼容性只做了源码层核对。
 - **profile 未接入**：`@deepseek-ai/dsh-subagent-acp` 还没装进 `~/.dsh/profiles/web` 依赖，`preset-all` 也没加 `tool-subagent-freehand`；未重启，当前运行的 dsh-web 不知道 FreeHand 的存在。
-- **安全**：`permission: reject` 不限制 FreeHand；它没有沙箱/审批，会继承 `HOME`/`PATH`/代理与用户的文件、网络、凭据访问权限。隔离只能靠单独 `FREEHAND_HOME` + 临时工作目录/容器；不要让它直接读 `~/.dsh` 或真实仓库凭据。`subagent-acp` 会清理父进程里匹配 `KEY|PASSWORD|SECRET|TOKEN` 和 `DSH_*` 的环境变量，但 `PATH`/`HOME` 等仍会传下去。
+- **安全**：见上方「E4 审计」。要点：`permission: reject` 不限制 FreeHand（FreeHand 从不发 `session/request_permission`，DSH 只在收到该请求时自动应答）；FreeHand 唯一工具是 bash，无沙箱/审批/工具白名单/只读模式，ACP `cwd` 只是 `workdir` 不是 chroot；`writable_roots` 在 0.1.5 源码无实现；可用软护栏仅 `pre_bash` hook、`shell_environment_policy`、隔离 `FREEHAND_HOME`（不限制 bash 文件访问）、DSH env scrub（清 `/KEY|PASSWORD|SECRET|TOKEN/i` 和 `DSH_*`，保留 `HOME`/`PATH`/代理/可能存在的 `SSH_AUTH_SOCK`）；硬边界只能靠容器/VM/独立用户。不要让它直接读 `~/.dsh` 或真实仓库凭据；当前配置无 `mcp_servers`、未 trust 项目，保持这样。
 - **隔离 home 位于 tmp 下会被 disk-gc 清理**：`~/.dsh/tmp/freehand-home` 的目录 mtime `2026-12-16 12:30:15`；`dsh-disk-gc.timer`（`Sun 04:30` + `RandomizedDelaySec=10min`，当前 NEXT `2026-12-20 04:39:54 CST`，再下一轮 `2026-12-27 04:30–04:40 CST`）配合 `dsh-disk-gc.service --apply` 对 `~/.dsh/tmp` 顶层条目按 `statSync().mtime` 超过 7 天递归 `rmSync`（`dsh-disk-gc.mjs:170-188`）：12-27 时约 10.67 天会被整目录删除（`sessions/` 内部写文件不更新 home 顶层 mtime；ACP 正常用法也不保证在 home 顶层落新文件）。**E3 启用前必须先迁移 `FREEHAND_HOME`**：推荐 `~/.local/state/freehand-home`；若用 `~/.dsh/freehand-home`，须在 `~/.dsh/.gitignore` 增加 `freehand-home/`（当前未忽略；`~/.dsh` 是公开仓库）。详见「启用前清单」。
 - **技能目录不通用**：DSH 的 `~/.dsh/skills/` 是软链/分组集合，FreeHand 每层只 glob 一层 `*/SKILL.md`；做技能 A/B 需要另建摊平目录或项目级 `.freehand/skills/`。
 - **版本/维护风险**：FreeHand 0.1.5 是 Alpha，CHANGELOG 变动频繁；`@deepseek-ai/dsh-subagent-acp` 是 `link:` 到生产工作区检出，依赖 `deepseek-harness/packages/subagent/subagent-acp/lib/index.js` 保持已构建。原生 Windows 不支持（只能 WSL2）。
-- 本轮只写了本文件；`~/.dsh/profile`、`~/.dsh/profiles/web/package.json`、systemd unit 均未修改，未重启任何服务。
+- 本轮（E4）只改了本文件与 `docs/skill-evolution/安装与配置总表.md` 的 E4 行；`~/.dsh/profile`、`~/.dsh/profiles/web/package.json`、systemd unit 均未修改，未重启任何服务。
