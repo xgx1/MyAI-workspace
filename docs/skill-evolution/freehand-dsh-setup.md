@@ -31,6 +31,13 @@ UV_TOOL_BIN_DIR=$HOME/.local/bin uv tool install --python 3.12 .
 - `readlink -f /home/sx/.local/bin/freehand` → `/home/sx/.local/share/uv/tools/freehand-ai/bin/freehand`
 - 官方 `install.sh` 未执行；PyPI 的 `freehand-ai` 也未验证（FreeHand.md 提到 README 与 install.sh 对 PyPI 发布状态说法矛盾，本轮直接用本地源码安装绕开）。
 
+**安装与 repo 一致性（2026-12-16 E1 审计）**：
+
+- 源 repo：`HEAD=5f69ac9`，`main` 与 `origin/main` 同点，浅克隆（grafted 单提交）且稀疏检出仅 `docs`/`src`；`git status` 干净，忽略文件只有 `build/` 与 `src/freehand_ai.egg-info/`（`uv tool install .` 时 setuptools 生成）。`build/lib/freehand`、`src/freehand`、已装 `site-packages/freehand` 三者 78 个文件逐文件一致（`diff -rq -x __pycache__ -x '*.pyc'` 无差异），当前不会把旧构建装进去。
+- 版本与入口：`src/freehand/__init__.py` 的 `__version__` 与 `src/freehand/runtime/agent.py` 的 `VERSION` 均为 `0.1.5`（`pyproject.toml` 用 `dynamic = ["version"]` 取 `freehand.__version__`）；已装 `freehand_ai-0.1.5.dist-info` 元数据同 0.1.5、`direct_url.json` 指本 repo 且 `dir_info={}`（非 editable）；`uv-receipt.toml` 记 `directory="/mnt/Storage/projects-legacy/MyAI/repos/skill-evolution/FreeHand"`（该前缀现在是指向 `/mnt/Storage/projects` 的软链，realpath 同一仓库）、`python="3.12"`、入口 `freehand`，与上面 `UV_TOOL_BIN_DIR=$HOME/.local/bin uv tool install --python 3.12 .` 一致。
+- 任意 cwd：在 `/`、`/tmp`、repo 根与 `env -i HOME=$HOME PATH=/usr/bin:/bin FREEHAND_HOME=…` 最小环境运行 `/home/sx/.local/bin/freehand --version` 均输出 `freehand 0.1.5`、exit 0（隔离 home 无新增文件）；`cd /tmp` 用 venv python `import freehand` 解析到 `…/lib/python3.12/site-packages/freehand/__init__.py`，不走当前目录。
+- 升级/重装/卸载（本轮均未执行）：非 editable，改 repo 源码后必须重装；跟随本地 repo 用 `uv tool install --force --python 3.12 /mnt/Storage/projects-legacy/MyAI/repos/skill-evolution/FreeHand`（`uv tool install --help` 确认有 `--force` 选项，uv 0.12.5）；`freehand update` 在源码里检测 `sys.prefix/uv-receipt.toml` 后实际执行 `uv tool upgrade freehand-ai`（`cli.py:1169-1192`，实测该函数返回 `['uv','tool','upgrade','freehand-ai']`），不是 `git pull`，本地目录变更时 uv 是否重读/重建未实测，且依赖 `uv` 在 PATH（本机 `~/.local/bin/uv`，最小 PATH 下没有）；官方 `install.sh` 默认安装 spec 为 `git+https://github.com/microsoft/FreeHand`，重跑会指向上游而非本机 fork，不要当升级入口；卸载用 `uv tool uninstall freehand-ai`；重装前可删 repo 内被忽略的 `build/`、`src/freehand_ai.egg-info/` 防旧构建残留。
+
 ### 隔离 home 的 FreeHand 配置（已写入并验证解析）
 
 路径：`/home/sx/.dsh/tmp/freehand-home/config.json`（`FREEHAND_HOME` 指向该目录；`~/.freehand` 不存在，没碰过）。
