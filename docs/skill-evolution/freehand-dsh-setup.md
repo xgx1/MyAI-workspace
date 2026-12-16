@@ -24,6 +24,8 @@ UV_TOOL_BIN_DIR=$HOME/.local/bin uv tool install --python 3.12 .
 
 实测结果（日志留在 `~/.dsh/tmp/freehand-install.log`）：exit 0；`Resolved 24 packages`、`Built freehand-ai @ file:///mnt/Storage/projects-legacy/MyAI/repos/skill-evolution/FreeHand`、`Installed 1 executable: freehand`。装出的关键包：`freehand-ai==0.1.5`、`anthropic==1.17.0`、`pillow==13.0.0`、`rich==15.0.0`、`prompt-toolkit==3.0.53`。
 
+安装属性（2026-12-16 C6 审计复测）：tool venv 里 24 个包、`uv pip check` 报 `All installed packages are compatible`、**没有 pip**；`freehand_ai-0.1.5.dist-info/INSTALLER` 为 `uv`，`direct_url.json` 为 `{"url":"file:///mnt/Storage/projects-legacy/MyAI/repos/skill-evolution/FreeHand","dir_info":{}}`（**普通目录安装，不是 editable**，改源码要重装才生效）；`uv-receipt.toml` 记 `requirements = [{ name = "freehand-ai", directory = "/mnt/…/FreeHand" }]`、`python = "3.12"`、入口 `freehand`。可选 extras（`dev`/`copilot`/`vertex`）都没装。
+
 - `freehand --version` → `freehand 0.1.5`
 - `uv tool list` → `freehand-ai v0.1.5` / `- freehand`
 - `readlink -f /home/sx/.local/bin/freehand` → `/home/sx/.local/share/uv/tools/freehand-ai/bin/freehand`
@@ -55,10 +57,10 @@ UV_TOOL_BIN_DIR=$HOME/.local/bin uv tool install --python 3.12 .
 | 命令（`FREEHAND_HOME=/home/sx/.dsh/tmp/freehand-home`） | 实测结果 |
 |---|---|
 | `freehand --help` | exit 0；列出 `login/status/models/sessions/skills/mcp/acp/web/stats/doctor/gc/update/check` 与 `--provider/--api-base/--api-key-env/--model/--effort` 等选项 |
-| `freehand acp --help` | exit 0；只打印 `usage: freehand acp [-h]` |
-| `freehand doctor`（无 config 时） | exit 0；`git/shell/proxy/tools/disk ✓`，`✗ credentials not configured` |
+| `freehand acp --help` | exit 0；先打 `usage: freehand acp [-h]`，再跟一个 `-h, --help` 选项块（没有别的参数） |
+| `freehand doctor`（无 config 时） | **exit 1**；`git/shell/proxy/tools/disk ✓`，`✗ credentials not configured`（缺凭据即失败退出） |
 | `freehand doctor`（带上面 config） | exit 0；`✓ credentials configured`，其余 ✓ |
-| `freehand status` | `Not signed in with ChatGPT`、`No API keys`、`Provider of new sessions: openai-chat`、`Credentials: /home/sx/.dsh/tmp/freehand-home/auth.json` |
+| `freehand status` | **exit 1**（未登录时）；`Not signed in with ChatGPT`、`No API keys`、`Provider of new sessions: openai-chat`、`Credentials: /home/sx/.dsh/tmp/freehand-home/auth.json` |
 | `freehand skills`（在 `/tmp/fh-probe` 未信任目录） | `No skills. ... This folder is not trusted, so its own skills are left out.`；说明项目技能要受信任目录才加载 |
 
 ### ACP over stdio 握手实测
@@ -238,6 +240,8 @@ PY
 
 期望：第一行 `result.protocolVersion` 为 1、`agentInfo.name` 为 `freehand`；第二行 `result.sessionId` 非空；`exit 0 stderr` 为空。（探针会在 `$FREEHAND_HOME/sessions/` 留下会话目录，用完可删。）
 
+- **复测（2026-12-16，C6 审计；隔离 home 换成 `~/.dsh/tmp/c6-freehand-home`，没碰 `~/.dsh/tmp/freehand-home/config.json`——前后 md5 一致、`sessions/` 仍为空）**：结果与上面逐字一致——`initialize` 回 `protocolVersion:1`、`agentInfo {name: freehand, version: 0.1.5}`、`agentCapabilities {loadSession:true, promptCapabilities:{image:true, embeddedContext:true}, mcpCapabilities:{http:true, sse:false}}`、`authMethods:[]`；`session/new` 回 `sessionId`；关 stdin 后 exit 0、stderr 空、整轮约 0.4s。带 CLI 覆盖的变体（`--provider openai-chat --api-base http://127.0.0.1:10003/v1 --model auto` 写在 `acp` 之前）同样通过。每次 `session/new` 只在隔离 home 下建一个会话目录（`prompt.md`、`config.json`、`session.json`、`log/`、`.state/acp.lock`、`.state/acp-mcp.json`），已随临时 home 删除。全程没有 LLM 请求。
+
 ### C. DSH 侧包解析与组合验证（只读；当前 profile 未改）
 
 ```bash
@@ -249,7 +253,7 @@ cd /tmp && ~/.local/bin/dsh --profile web --dump-config > ~/.dsh/tmp/profile-dum
 grep -n 'subagent-acp-freehand\|tool-subagent-freehand' ~/.dsh/tmp/profile-dump.txt
 ```
 
-说明：未改 profile 前，当前 dump 只有 2058 行、上述 grep 无命中，`stderr` 有一条与本次无关的 `skipping profile bundle "@deepseek-ai/dsh-cua-bundle"`（Linux 平台）。改完 profile（先决条件 + 两段 TOML）后重跑上面第 2 步，应能看到 `subagent-acp-freehand` 根条目，以及 `preset-all → delegation` 下的 `tool-subagent-freehand`。
+说明：未改 profile 前，当前 dump 只有 2067 行（2026-12-16 C6 复测；原文记的 2058 是同日早些时候的快照，行数会随 profile 其它改动浮动，结论不变）、上述 grep 无命中，`stderr` 有一条与本次无关的 `skipping profile bundle "@deepseek-ai/dsh-cua-bundle"`（Linux 平台）。改完 profile（先决条件 + 两段 TOML）后重跑上面第 2 步，应能看到 `subagent-acp-freehand` 根条目，以及 `preset-all → delegation` 下的 `tool-subagent-freehand`。
 
 ### D. 真正启用后的端到端验收（本轮未做；会发真实 LLM 请求）
 
