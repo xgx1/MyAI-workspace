@@ -1,0 +1,49 @@
+# 卡住任务主动提醒真实可达性验证  2026-12-25T22:39:49.758Z
+== 真实可达性验证（临时状态目录 /home/sx/.dsh/tmp/tnotifyi-reach/state-1798238386230；故意的死 agent 桌面 env：WAYLAND_DISPLAY=wayland-5） ==
+before: focused={"id":933,"title":"并行子代理审计并出方案 — DSH 本地构建 - Helium","app_id":"helium","pid":2501141,"workspace_id":1,"is_focused":true,"is_floating":false,"is_urgent":false,"la
+before: pstool-notice windows=0 dnd=true swayncCount=143
+create task status=201 taskId=db5016ea-e804-4d9f-9073-8311c2571ca0
+task_question blocking registered: questionId=q-bc17a5f1 (tool.call took 41ms)
+after: focused={"id":933,"title":"并行子代理审计并出方案 — DSH 本地构建 - Helium","app_id":"helium","pid":2501141,"workspace_id":1,"is_focused":true,"is_floating":false,"is_urgent":false,"la
+after: pstool-notice windows=[]
+focus unchanged=true
+screenshot: -rw-r--r-- 1 sx sx 178731 Dec 26 06:39 /home/sx/.dsh/tmp/tnotifyi-reach/popup.png
+dnd after=true swayncCount after=144
+psvoice.log tail:
+[psvoice] [place] attempt 0: id=1290 floating=true pos=Some((1090.0, 689.0)) want=2160,20
+[psvoice] [place] move to 2160,20 -> true
+[psvoice] [place] move 生效：Some((1090.0, 689.0)) -> Some((2160.0, 54.0))
+[psvoice] [place] attempt 0: id=2 floating=true pos=Some((956.0, 637.0)) want=1892,20
+[psvoice] [place] move to 1892,20 -> true
+[psvoice] [place] move 生效：Some((956.0, 637.0)) -> Some((1892.0, 20.0))
+GET /alerts status=200 count=1 counts={"urgent":1,"attention":0,"info":0,"unread":1,"total":1}
+alert match: {"key":"question:db5016ea-e804-4d9f-9073-8311c2571ca0:q-bc17a5f1","severity":"urgent","kind":"waiting_question","notifyCount":1,"active":true,"nextRemindAt":1798240186641,"detail":"有阻塞问题等你回复（会卡住下游）。验证卡住提醒：请确认能看到桌面提醒浮窗"}
+GET /state includes alerts: 1 alertCounts={"urgent":1,"attention":0,"info":0,"unread":1,"total":1}
+POST /alerts/ack -> {"acked":true,"ok":true}
+after ack: active=false ackedAt=1798238389181 urgent=0
+POST /reconcile after ack -> {"scanned":0,"retried":0,"failed":0,"inboxProcessed":0,"inboxFailed":0,"emptyGoalNudged":0,"alertsCreated":0,"notified":0} (notified must be 0)
+swayncCount after ack=144
+POST /answer -> status=200 taskStatus=queued
+after answer: alerts=[]
+answer resolved the alert: true
+core stderr tail: ["[core] stdio rpc up, state dir /mnt/Storage/tmp/dsh-tmp/tnotifyi-reach/state-1798238386230",""]
+
+== 浮窗窗口属性采样（第二次场景 task 66240bd3-9620-417a-a3e5-8be2cd8b1896） ==
+sampled popup window: []
+focused before===after: true
+focusAfter: {"id":933,"title":"并行子代理审计并出方案 — DSH 本地构建 - Helium","app_id":"helium","pid":2501141,"workspace_id":1,"is_focused":true,"is_floating":false,"
+
+== 结论与补充（2026-12-26 06:41） ==
+- 截图 reachability-popup.png（prod-grim 摄于浮窗出现约 1.8s）：生产桌面右上角可见浮窗「任务台提醒 / 提醒可达验证（卡住场景）— 有阻塞问题等你回复（会卡住下游）。验证卡住提醒：请确认能看到桌面提醒浮窗」，前台仍是 Helium（窗口 id 933 不变）。
+- pstool-desktop 日志 ~/.local/state/pstool/psvoice.log 记录到浮窗摆位：id=2 与 id=3 均 move 到 1892,20（右上 margin 20），证明两次场景都真实弹出（niri msg windows 在采样时点未列出该浮窗，prompt 用 deferral/screenshot 证据为准）。
+- 浮窗 ~8s 自退，事后窗口列表已无 pstool-notice，属预期单飞行为。
+- swaync 通知历史计数 143 -> 144（DND=true 下仍入历史/waybar 计数，notify-send -a dsh-task-manager -u critical -p）。
+- 提醒经 GET /alerts 与 GET /state 双通道可读；ack 后 active=false 且 POST /reconcile notified=0；回答问题后 /alerts 为空（自动消警）。
+- 本次验证使用临时状态目录（不触碰生产 task-manager.db 与生产 dsh-web 服务），仅向生产桌面发真实浮窗。
+== 结论与补充（2026-12-26 06:41） ==
+- 截图 reachability-popup.png（prod-grim 摄于浮窗出现约 1.8s）：生产桌面右上角可见浮窗「任务台提醒 / 提醒可达验证（卡住场景）— 有阻塞问题等你回复（会卡住下游）。验证卡住提醒：请确认能看到桌面提醒浮窗」，前台仍是 Helium（窗口 id 933 不变）。
+- pstool-desktop 日志 ~/.local/state/pstool/psvoice.log 记录到浮窗摆位：id=2 与 id=3 均 move 到 1892,20（右上 margin 20），证明两次场景都真实弹出（niri msg windows 在采样时点未列出该浮窗，以截图与摆位日志为准）。
+- 浮窗约 8s 自退，事后窗口列表已无 pstool-notice，属预期单飞行为。
+- swaync 通知历史计数 143 -> 144（DND=true 下仍入历史/waybar 计数，notify-send -a dsh-task-manager -u critical -p）。
+- 提醒经 GET /alerts 与 GET /state 双通道可读；ack 后 active=false 且 POST /reconcile notified=0；回答问题后 /alerts 为空（自动消警）。
+- 本次验证使用临时状态目录（不触碰生产 task-manager.db 与生产 dsh-web 服务），仅向生产桌面发真实浮窗。

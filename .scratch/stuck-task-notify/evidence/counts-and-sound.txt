@@ -1,0 +1,83 @@
+status {'done': 22, 'running': 47, 'queued': 92, 'paused': 2, 'waiting': 1}
+open_questions 1
+open_blocking_questions 1
+tasks_with_pause_reason [('787f9624-c9d5-4dfb-a0d5-0ebb438c0fc1', 'paused'), ('q-wx-names', 'paused'), ('02f7edfb-d8e9-4ca6-ac0a-4f8808e4ec02', 'waiting')]
+done_unacked 20 done_needs_review 1 done_total 22
+running 47 running_stale30m 47
+queued 92 queued_with_deps 85 queued_unmet_direct 79
+goals_paused 0
+gates_total 81 gate_states {'idle': 74, 'running': 4, 'ready-for-human': 3}
+gates_blocking 44
+gates_ready_for_human_flag 8
+gates_with_manual_guide 3
+gates_with_device_notes []
+failed 0
+== sounds
+alarm-clock-elapsed.oga
+audio-channel-front-center.oga
+audio-channel-front-left.oga
+audio-channel-front-right.oga
+audio-channel-rear-center.oga
+audio-channel-rear-left.oga
+audio-channel-rear-right.oga
+audio-channel-side-left.oga
+audio-channel-side-right.oga
+audio-test-signal.oga
+audio-volume-change.oga
+bell.oga
+camera-shutter.oga
+complete.oga
+device-added.oga
+device-removed.oga
+dialog-error.oga
+dialog-information.oga
+dialog-warning.oga
+message-new-instant.oga
+message.oga
+network-connectivity-established.oga
+network-connectivity-lost.oga
+phone-incoming-call.oga
+phone-outgoing-busy.oga
+phone-outgoing-calling.oga
+power-plug.oga
+power-unplug.oga
+screen-capture.oga
+service-login.oga
+== notify-send help
+用法：
+  notify-send [选项…] <SUMMARY> [BODY] - create a notification
+
+帮助选项：
+  -?, --help                        显示帮助选项
+
+应用程序选项：
+  -u, --urgency=LEVEL               Specifies the urgency level (low, normal, critical).
+  -t, --expire-time=TIME            Specifies the timeout in milliseconds at which to expire the notification.
+  -a, --app-name=APP_NAME           Specifies the app name for the notification
+  -i, --icon=ICON                   Specifies an icon filename or stock icon to display.
+  -n, --app-icon=ICON               Specifies an application icon filename or app icon name. The server may or may not display it.
+  -c, --category=TYPE[,TYPE...]     Specifies the notification category.
+  -e, --transient                   Create a transient notification
+  -h, --hint=TYPE:NAME:VALUE        Specifies basic extra data to pass. Valid types are boolean, int, double, string, byte and variant.
+  -p, --print-id                    Print the notification ID.
+  --id-fd                           File descriptor where to write the notification ID.
+  -r, --replace-id=REPLACE_ID       The ID of the notification to replace.
+  -w, --wait                        Wait for the notification to be closed before exiting.
+  -A, --action=[NAME=]Text...       Specifies the actions to display to the user. Implies --wait to wait for user input. May be set multiple times. The name of the action is output to stdout. If NAME is not specified, the numerical index of the option is used (starting with 0).
+  --selected-action-fd              File descriptor where to write the action chosen by the user.
+  --activation-token-fd             File descriptor where to write the action activation token. The daemon must support it.
+  -v, --version                     Version of the package.
+
+== gdbus/swaync tools
+/usr/bin/gdbus
+/usr/bin/busctl
+/usr/bin/swaync-client
+/usr/bin/canberra-gtk-play
+/usr/bin/pw-play
+== swaync config full
+{
+  "timeout": 3,
+  "timeout-low": 3,
+  "timeout-critical": 3
+}
+DONE
