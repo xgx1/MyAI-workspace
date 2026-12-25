@@ -48,16 +48,6 @@
 
 不设暂存区：技能指向的项目不存在就删（正文在 git 历史里）；update-app（CLI + update-all 技能）在 ~/projects/update-app。
 
-## Agent 技能
-
-### 问题跟踪（Issue tracker）
-
-问题以本地 Markdown 文件落在 .scratch/<feature>/（无远端跟踪器）。见 docs/agents/issue-tracker.md。
-
-### 分诊标签（Triage labels）
-
-五个规范分诊角色：triage、info-needed、agent-ready、human-ready、wontfix。见 docs/agents/triage-labels.md。
-
-### 领域文档（Domain docs）
+## 领域文档（Domain docs）
 
 单上下文布局：根目录一份 CONTEXT.md + docs/adr/。见 docs/agents/domain.md。

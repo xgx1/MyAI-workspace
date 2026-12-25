@@ -1,8 +1,9 @@
 # ADR-0019 · 空白模式只留一枚 `run_rust`，程序常驻在 `~/.dsh/rust_run`
 
 - 日期：2026-12-12
-- 状态：已定（用户 2026-12-12 拍板，实施中）
-- 相关：`dsh-extensions/plugins/dsh-tool-rust-ptc`、`~/.dsh/profiles/web/cordis.patch.toml` 的 `preset-blank`
+- 状态：已废止（2026-12-25，彻底移除 dsh-tool-rust-ptc 与 rust_run 体系）
+- 废止说明：随 2026-12-25 架构收敛与零引用孤儿清理（见 [ADR-0021](0021-unified-task-manager-v3-prefix-cache-and-skill-evo.md)），`dsh-extensions/plugins/dsh-tool-rust-ptc` 与 `~/.dsh/rust_run` 体系已彻底移除；下文仅作历史决策归档。
+- 相关（历史）：`dsh-extensions/plugins/dsh-tool-rust-ptc`、`~/.dsh/profiles/web/cordis.patch.toml` 的 `preset-blank`
 
 ## 要回答的问题
 

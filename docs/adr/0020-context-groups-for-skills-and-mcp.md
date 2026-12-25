@@ -1,5 +1,7 @@
 # 技能与 MCP 按命名分组按需加载
 
+- 状态：已演进至 0.2.0（2026-12-25 校准，配合 [ADR-0021](0021-unified-task-manager-v3-prefix-cache-and-skill-evo.md)）
+
 `~/.dsh/skills/` 的 388 个技能和 7 个 MCP server 此前全部默认进入模型上下文并预注册工具，工具选择与 token 压力都随数量增长。决定引入 `dsh-context-groups` 插件：把自定义技能与 MCP 按主题/来源分成命名组，模型默认只看到紧凑的组目录（id、名称、描述、MCP 名单），调用 `load_group` 后才把该组技能目录加入上下文并挂载该组 MCP。
 
 ## 决定
@@ -26,3 +28,13 @@
 - `src/skill.ts` 是官方 `tool-skill` 的 vendored fork，升级官方包要对照 diff；官方 `skill-filesystem` 与 OpenViking 自己的 provider 保持不变。
 - 状态面板通过宿主路由轮询会话内存快照；MCP 异步连接失败不回滚组技能可见性，只显示失败状态。
 - 配置校验（重复组 id、跨组重复 serverName、非法模式/目录）在启动时拒绝整份配置并给出文件路径与组位置，避免半生效。
+
+## 2026-12-25 校准（v0.2.0：18 高内聚全局分组 + 项目级分组 + 零重载持久化）
+
+配合统一任务管理器 Schema v3（废除旧 3 套 `task-console-*` 预设、工作流内化进 `dsh-task-manager`）与前缀缓存体系（见 [ADR-0021](0021-unified-task-manager-v3-prefix-cache-and-skill-evo.md)），`dsh-context-groups` 升级至 0.2.0：
+
+- **全局 18 高内聚分组（12 → 18）**：撤销 `projects` 全局组（项目技能迁回各自 `<项目根>/.dsh/skills/`），拆纯 `3d` / `gis`、`ui-design` / `docs-notes`、`dsh-dev` / `desktop-ops`、`software-dev` / `dotnet` / `git-release`，新增按需工具组 `browser`、`reverse-eng`、`skill-evolution`，共 18 组：`base`、`code-search`、`software-dev`、`dotnet`、`git-release`、`rust`、`unreal`、`unity`、`3d`、`gis`、`ui-design`、`docs-notes`、`dsh-dev`、`desktop-ops`、`media`、`browser`、`reverse-eng`、`skill-evolution`。
+- **按需工具门控（`tools = [...]`）**：每组除技能与 MCP 外，支持经 `tools.restrict({ deny })` 门控冷工具（收纳 `ego_*` 30、`blender_*` 6、`desktop_*/window_*/seat_input` 7、技能演化 26 共 69 个冷工具），未加载时完全隐藏。
+- **冲突流程技能清零与 `inline_skills`**：88 条冲突外部流程技能清零（15 条融入 `dsh-task-manager` v3，其余物理删除或取消软链 + `excluded_skills` 双保险）；常驻 `base` 极简瘦身（Q28）并支持 `inline_skills` 直接内联静态前缀。
+- **项目级 `<项目根>/.dsh/context-groups.toml`（Q29）**：支持按项目声明 `pin_global_groups`（如代码项目自动 pin `code-search` 省掉首轮握手）、`hide_global_groups`、`inline_skills` 与项目私有组（禁止与全局组 id 重名；小项目无需配置，完全向下兼容）。
+- **Session 持久化与增量技能目录**：推翻 v1「纯内存 WeakMap、重启即丢」的局限，将 `loadedGroups` 持久化进会话存储（重启、恢复、压缩后自动静默保活已加载组与 MCP，不再要求模型重调 `load_group`）；`<available_skills>` 改为增量 Delta（`diffCatalogEntries` / `renderCatalogDelta`），不再整表重吐；只读状态面板迁入每会话右侧边栏。

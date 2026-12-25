@@ -1,6 +1,6 @@
 # ADR-0018: 任务台「开发 ↔ 测试 → 验收 → 人工验收」三会话闭环与人工测试文档
 
-- 状态：已由用户拍板（2026-12-07）
+- 状态：已由 [ADR-0021](0021-unified-task-manager-v3-prefix-cache-and-skill-evo.md) 演进校准（2026-12-25；原三会话独立测试与多档阶梯方案已被 Schema v3 单开发子代理+四档批量验收与单档路由替代）
 - 修订：[ADR-0017](0017-task-manager-unified-redesign.md)（从单执行会话直通下游升级为三阶段分离会话；恢复面向用户的人工测试文档，但内嵌验收圈面板而非旧版独立弹窗）
 - 沿用：[ADR-0004](0004-dual-entry-host-service-and-tools-subpath.md)（双入口）、[ADR-0012](0012-non-blocking-questions.md)（非阻塞提问）、[ADR-0013](0013-questions-live-on-the-task-card.md)（问题留卡片）、[ADR-0017](0017-task-manager-unified-redesign.md)（薄 TS 边界 + 全 Rust 核心 + 零自动 `git merge`）
 
@@ -39,3 +39,12 @@ ADR-0017 落地后，每张任务卡片仅绑定单个执行会话（`exec_sessi
 - 所有代码任务将至少经历「开发 + 更高一档模型测试」两会话，token 与等待时间上升，换取下游无脏代码与人工验收零测试杂音。
 - 复用的 `task-exec` 预设不含宿主单实例 `cua-driver-native`，验收会话的界面冒烟依赖 `ego-browser`（网页）与 `agent-seat-probe` / `scoped-shot`（agent 桌面窗口）。
 - 验收验证仍在 `dsh-extensions-dev` + `~/.dsh-dev`（`:3081`）完整跑通后再经用户确认切换生产 `:3080`。
+
+## 2026-12-25 校准（统一任务管理器 Schema v3 现实）
+
+随 `workflow-default` 彻底并入 `dsh-task-manager` Schema v3（详见 [ADR-0021](0021-unified-task-manager-v3-prefix-cache-and-skill-evo.md)），本 ADR 的四项实现口径校准如下：
+
+1. **执行与验收闭环收敛**：不再为每张任务卡 1:1 另起独立测试会话；改为**每项目单主会话（Owner）+ 每卡单开发子代理（`dev-tk`）自带 0-Token 确定性自检门**（编译/类型检查/单测/lint 全部 `exit 0` 后置 `待AI验收`），再由每日 **07:00 / 11:00 / 14:00 / 19:00 四档批量 AI 验收板**并行派出新鲜验收子代理集中核验，通过后进入人工勾选验收单。
+2. **单档模型路由**：废除「开发封顶倒数第二档 + 测试严格高一档」的多档 `escalationLadder`，管理器与开发/验收会话统一走单档 `auto-router/auto`。
+3. **新版 `ManualAcceptanceGuide`（7 字段结构化）**：替代旧版 6 段纯文本字段（`startup` / `running_services` / `restart_guide` 仅保留可选反序列化以兼容旧记录，新文档不再写入），正式结构为：`launch`（一键启动命令列表）、`device_notes`（人工设备说明）、`features`（功能点清单：`name` / `howToTest` / `expected`）、`reading_list`（验收前置阅读清单：`title` / `location` / `focus`）、`pass_criteria`（逐条可核对通过标准）、`changed_files`（改动文件清单）、`not_done`（未做/遗留项）。
+4. **废除旧 3 套专用预设与退役 dev 实例**：废除 `task-console-global`、`task-console-project`、`task-exec` 三套易漂移的 `task-console-*` / `task-exec` 预设，统一收口到标准预设 + `dsh-task-manager` 结合 DSH 薄接缝 `ToolRestriction.includeScoped` 按会话角色动态挂工具白名单；`dsh-extensions-dev` 与 `~/.dsh-dev`（`:3081`）已于 2026-12-13 退役。

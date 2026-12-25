@@ -37,3 +37,10 @@ DSH 现在把每个会话存成一份 append-only JSONL 代文件（`$DSH_HOME/s
 - 全文检索（`session-query-sqlite`）的摄取来源是 `persistence.list()`，切库后首次搜索会全量重建索引，不需要额外动作。
 - 库里没有压缩，2.4 GB 代文件（实测 zstd 膨胀 ≈3.5×）搬进去约 5 GB 量级。
 - Turso 的单写者所有权只在进程内互斥：迁移前必须确保目标实例已停，两个进程同时写同一库不会被拒。
+
+## 2026-12-25 校准
+
+- **单主目录与退役 dev 实例**：原 `deepseek-harness-dev` 与 `~/.dsh-dev`（`:3081`）已退役，现仅维护单一 `~/.dsh/sessions.db`；隔离开发统一使用临时 git worktree。
+- **配合统一任务管理器 v3 与预设收敛**：任务编排与工作流统一收口至 `dsh-task-manager` Schema v3（独立 `task-manager.db`），废除旧 3 套 `task-console-*` 预设、统一单档 `auto-router/auto`（见 [ADR-0018](0018-task-manager-dev-test-acceptance-pipeline.md)、[ADR-0021](0021-unified-task-manager-v3-prefix-cache-and-skill-evo.md)）；会话事件事实源仍由 `sessions.db` 承接。
+- **夜间进化无锁只读桥接**：夜间技能进化流水线通过 `dsh-evo-bridge` 复用 `@tursodatabase/database` 以**只读**方式读取 `sessions.db`、`task-manager.db` 与 OpenViking，导出 SkillOpt / SkillLens 所需的镜像与轨迹，不破坏 Turso 单写者语义。
+- **上下文分组持久化**：`dsh-context-groups` 0.2.0 将已加载分组（`loadedGroups`）持久化到会话状态，重启或恢复会话后自动保活已加载分组与 MCP，不再因纯内存 WeakMap 丢失（见 [ADR-0020](0020-context-groups-for-skills-and-mcp.md)）。

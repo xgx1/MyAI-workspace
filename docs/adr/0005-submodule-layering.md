@@ -12,3 +12,14 @@
 
 - 子仓每次提交后需在父仓更新指针，否则父仓长期显示 dirty。**这是本方案的固定成本**，不是可以"以后再说"的收尾动作；人与 agent 都必须把它编进提交流程。
 - `vendor/` 与 `skills/` 从此**不再被 `.gitignore` 忽略**——原有的忽略条目要转入 `.gitmodules`，这是对 2026-09-13 那次「vendor/ 必须被忽略以免 `git add -A` 记成 gitlink」决定的**反向修订**：当时选忽略是因为没有建立子模块纪律，现在改用显式 submodule 来正面解决同一个问题。
+
+## 2026-12-25 布局校准
+
+继续坚持两层子模块上限，不下探第三层；按实际资产与 [ADR-0007](0007-delete-npm-delivered-plugins.md) 零 npm 插件铁律校准 `dsh-extensions` 布局：
+
+- **顶层 MyAI**：管理 `dsh-extensions`、`deepseek-harness`、`repos/{niri,smithay,agent-desktop,agent-seat-probe}` 及 `repos/skill-evolution/*`（`update-app` 已独立迁至 `~/projects/update-app`，不再作为 MyAI 子模块）。
+- **移除 5 个零引用孤儿**（`dsh-extensions` 清理）：`plugins/dsh-resume-sessions`、`plugins/dsh-sidebar-taskbar`、`plugins/dsh-tool-rust-ptc`（随 [ADR-0019](0019-rust-run-crate.md) 废止）、`vendor/dsh-our-free-model`、`vendor/opencode2dsh`。
+- **新增 4 个源码 `vendor/` 子模块**：`vendor/dsh-context`（`0.100.0`）、`vendor/dsh-ego-browser`（`0.18.0`）、`vendor/dsh-openviking-enhance`（`0.3.2`）、`vendor/dsh-openviking-manager`（`1.0.1`）。
+- **现行 `dsh-extensions` 子模块总数（36 个）**：
+  - `vendor/`（7 个）：上述 4 个新增源码插件 + `OpenViking`（升级至 `1.0.13`）+ `dsh-blender-plugin`（升级至 `3.1.0-alpha.2.1`）+ `dsh-agy-native`（`0.2.3`）；
+  - `skills/`（28 个技能分组仓）+ `templates/claude-code-game-studios`（1 个模板仓）。
