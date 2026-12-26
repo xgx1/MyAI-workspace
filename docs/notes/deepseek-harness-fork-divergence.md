@@ -1,7 +1,7 @@
 # deepseek-harness fork 的分叉现状（2026-09-13 盘点）
 
 本工作区的 `deepseek-harness/` 是你 fork 的仓库（`origin` = `deepseek-ai/deepseek-harness`，`fork` = `xgx1/deepseek-harness`），
-**生产实例（3080）就跑在这份检出上**。本文件记录「本地相对上游到底改了什么」，供每次同步上游前对照。
+**生产实例（3080）就跑在这份检出上**。本文件记录「本地相对上游到底改了什么」，供每次同步上游前对照。完整更新流程见 [dsh-update-guide.md](dsh-update-guide.md)。
 
 ## 同步状态
 
