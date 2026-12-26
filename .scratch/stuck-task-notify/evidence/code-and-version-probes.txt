@@ -1,0 +1,248 @@
+== pause_reason assignments
+1942-                        t.pending_acceptance_feedback = None;
+1943:                        t.pause_reason = Some(reason.clone());
+1944-                        t.acknowledged = false;
+--
+3650-                        t.status = Status::Paused;
+3651:                        t.pause_reason = Some(format!("验收圈「{gate_title}」外环打回达到上限（{MAX_ACCEPTANCE_ROUNDS} 轮），等待人工介入"));
+3652-                        t.acknowledged = false;
+--
+4762-                            rec.status = Status::Paused;
+4763:                            rec.pause_reason = Some(format!("验收圈「{gate_title}」在最高档模型重试上限后仍失败，等待人工介入"));
+4764-                            rec.acknowledged = false;
+--
+4996-                        rec.status = Status::Paused;
+4997:                        rec.pause_reason = Some("测试会话结束回复但未提交正式裁决（pass/reject），已暂停等待人工处理".into());
+4998-                        rec.acknowledged = false;
+--
+7581-                rec.test_nudge_count = 1;
+7582:                rec.pause_reason = Some("测试会话结束回复但未提交正式裁决（pass/reject），已暂停等待人工处理".into());
+7583-                rec.push_report(TaskReport { text: quota_banner.into(), at: now_ms(), evidence: None, status: Some("test-reply".into()) });
+== TaskRecord fields
+159:pub struct TaskRecord {
+160-    pub id: String,
+161-    pub title: String,
+162-    pub content: String,
+163-    pub status: Status,
+164-    pub project: String,
+165-    pub directory: String,
+166-    pub run_mode: RunMode,
+167-    #[serde(default, skip_serializing_if = "Option::is_none")]
+168-    pub worktree_branch: Option<String>,
+169-    #[serde(default, skip_serializing_if = "Option::is_none")]
+170-    pub worktree_path: Option<String>,
+171-    #[serde(default, skip_serializing_if = "Option::is_none")]
+172-    pub global_session_id: Option<String>,
+173-    #[serde(default, skip_serializing_if = "Option::is_none")]
+174-    pub project_session_id: Option<String>,
+175-    #[serde(default, skip_serializing_if = "Option::is_none")]
+176-    pub exec_session_id: Option<String>,
+177-    #[serde(default)]
+178-    pub phase: TaskPhase,
+179-    #[serde(default, skip_serializing_if = "Option::is_none")]
+180-    pub test_session_id: Option<String>,
+181-    #[serde(default, skip_serializing_if = "Option::is_none")]
+182-    pub test_model: Option<String>,
+183-    #[serde(default)]
+184-    pub test_round: u32,
+185-    #[serde(default)]
+186-    pub test_nudge_count: u32,
+187-    #[serde(default)]
+188-    pub skip_test: bool,
+189-    #[serde(default, skip_serializing_if = "Option::is_none")]
+190-    pub pending_acceptance_feedback: Option<String>,
+191-    #[serde(default, skip_serializing_if = "Option::is_none")]
+192-    pub source: Option<String>,
+193-    #[serde(default, skip_serializing_if = "Option::is_none")]
+194-    pub goal_id: Option<String>,
+195-    #[serde(default, skip_serializing_if = "Option::is_none")]
+196-    pub batch: Option<String>,
+197-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+198-    pub depends_on: Vec<String>,
+199-    #[serde(default, skip_serializing_if = "Option::is_none")]
+200-    pub pause_reason: Option<String>,
+201-    #[serde(default, skip_serializing_if = "Option::is_none")]
+202-    pub model: Option<String>,
+203-    #[serde(default)]
+204-    pub escalation_index: u32,
+205-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+206-    pub model_history: Vec<ModelAttempt>,
+207-    pub needs_review: bool,
+208-    pub acknowledged: bool,
+209-    pub auto_retries: u32,
+210-    pub questions: Vec<TaskQuestion>,
+211-    #[serde(default, skip_serializing_if = "Option::is_none")]
+212-    pub report: Option<TaskReport>,
+213-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+214-    pub reports: Vec<TaskReport>,
+215-    pub created_at: i64,
+216-    pub updated_at: i64,
+217-}
+218-
+219-impl TaskRecord {
+220-    pub fn has_open_questions(&self) -> bool {
+221-        self.questions.iter().any(|q| q.answer.is_none())
+222-    }
+223-
+224-    pub fn has_open_blocking_questions(&self) -> bool {
+225-        self.questions.iter().any(|q| q.answer.is_none() && q.blocking)
+226-    }
+227-
+228-    pub fn is_waiting_reply(&self) -> bool {
+229-        self.status == Status::Waiting || self.has_open_questions()
+230-    }
+231-
+232-    pub fn is_awaiting_acceptance(&self) -> bool {
+233-        self.status == Status::Done && !self.acknowledged
+234-    }
+235-
+236-    /// Append a new report to `reports` (preserving any legacy `report` first) and set `report` to latest.
+237-    pub fn push_report(&mut self, next: TaskReport) {
+238-        const MAX_REPORT_HISTORY: usize = 20;
+239-        if self.reports.is_empty()
+240-            && let Some(prev) = self.report.clone()
+241-        {
+242-            self.reports.push(prev);
+243-        }
+244-        self.reports.push(next.clone());
+245-        if self.reports.len() > MAX_REPORT_HISTORY {
+246-            let drop_n = self.reports.len() - MAX_REPORT_HISTORY;
+247-            self.reports.drain(0..drop_n);
+248-        }
+249-        self.report = Some(next);
+== TaskQuestion / Acceptance structs
+121:pub struct TaskQuestion {
+122-    pub id: String,
+123-    pub text: String,
+124-    #[serde(default, skip_serializing_if = "Option::is_none")]
+125-    pub recommendation: Option<String>,
+126-    #[serde(default)]
+127-    pub blocking: bool,
+128-    pub at: i64,
+129-    #[serde(default, skip_serializing_if = "Option::is_none")]
+130-    pub answer: Option<QuestionAnswer>,
+131-}
+132-
+133-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+134-#[serde(rename_all = "camelCase")]
+135-pub struct TaskReport {
+136-    pub text: String,
+137-    pub at: i64,
+138-    #[serde(default, skip_serializing_if = "Option::is_none")]
+139-    pub evidence: Option<Vec<String>>,
+140-    #[serde(default, skip_serializing_if = "Option::is_none")]
+141-    pub status: Option<String>,
+142-}
+143-
+144-pub const MAX_TEST_ROUNDS: u32 = 3;
+145-pub const MAX_ACCEPTANCE_ROUNDS: u32 = 2;
+146-pub const MAX_VERDICT_NUDGES: u32 = 1;
+443:pub struct AcceptanceGate {
+444-    pub id: String,
+445-    pub title: String,
+446-    #[serde(default)]
+447-    pub goal_ids: Vec<String>,
+448-    #[serde(default)]
+449-    pub blocking: bool,
+450-    #[serde(default)]
+451-    pub decisions: BTreeMap<String, GateDecision>,
+452-    #[serde(default)]
+453-    pub order: i32,
+454-    #[serde(default, skip_serializing_if = "Option::is_none")]
+455-    pub acceptance_session_id: Option<String>,
+456-    #[serde(default, skip_serializing_if = "Option::is_none")]
+457-    pub acceptance_model: Option<String>,
+458-    #[serde(default)]
+459-    pub acceptance_state: AcceptanceState,
+460-    #[serde(default)]
+461-    pub acceptance_round: u32,
+462-    #[serde(default)]
+463-    pub acceptance_nudge_count: u32,
+464-    #[serde(default)]
+465-    pub acceptance_auto_retries: u32,
+466-    #[serde(default, skip_serializing_if = "Option::is_none")]
+467-    pub acceptance_last_note: Option<String>,
+468-    #[serde(default, skip_serializing_if = "Option::is_none")]
+469-    pub manual_guide: Option<ManualAcceptanceGuide>,
+470-    #[serde(default)]
+471-    pub skip_acceptance: bool,
+472-    pub created_at: i64,
+473-    pub updated_at: i64,
+474-}
+475-
+476-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+477-#[serde(rename_all = "camelCase")]
+478-pub struct ProjectGraph {
+479-    pub project: String,
+480-    #[serde(default)]
+481-    pub goals: Vec<GoalNode>,
+482-    #[serde(default)]
+483-    pub gates: Vec<AcceptanceGate>,
+484-    pub updated_at: i64,
+485-}
+486-
+487-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+488-#[serde(rename_all = "camelCase")]
+489-pub struct TimelineSessionSummary {
+490-    pub tree_title: String,
+491-    pub done: usize,
+492-    pub total: usize,
+493-    #[serde(default, skip_serializing_if = "Option::is_none")]
+494-    pub current_step: Option<String>,
+495-    #[serde(default, skip_serializing_if = "Option::is_none")]
+496-    pub current_status: Option<String>,
+497-}
+498-
+499-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+500-#[serde(rename_all = "camelCase")]
+501-pub struct ModelAttempt {
+502-    pub model: String,
+503-    pub reason: String,
+== publish/sidebar client
+src/client/styles.ts:77:  '.dsh-taskm-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 16px;font-size:12.5px;border-bottom:1px solid var(--tm-border);flex:none;min-width:0;}',
+src/client/styles.ts:78:  '.dsh-taskm-banner.is-error{color:var(--tm-st-failed);background:color-mix(in srgb,var(--tm-st-failed) 10%,transparent);}',
+src/client/styles.ts:79:  '.dsh-taskm-banner.is-notice{color:var(--tm-fg);background:color-mix(in srgb,var(--tm-accent) 12%,transparent);}',
+src/client/styles.ts:80:  '.dsh-taskm-banner-text{flex:1 1 180px;min-width:0;overflow-wrap:anywhere;}',
+src/client/SidebarBar.tsx:20:  publishTasks,
+src/client/SidebarBar.tsx:247:      .then((snap) => { if (snap && Array.isArray(snap.tasks) && snap.tasks.length > 0) publishTasks(snap.tasks) })
+src/client/TaskPanel.tsx:21:  notifySidebarAck,
+src/client/TaskPanel.tsx:24:  publishTasks,
+src/client/TaskPanel.tsx:184:            {error ? <div className="dsh-taskm-banner is-error" role="alert">{error}</div> : null}
+src/client/TaskPanel.tsx:302:            {formErr ? <div className="dsh-taskm-banner is-error" role="alert">{formErr}</div> : null}
+src/client/TaskPanel.tsx:419:      publishTasks(list)
+src/client/TaskPanel.tsx:460:      publishTasks(next)
+src/client/TaskPanel.tsx:512:        publishTasks(next)
+src/client/TaskPanel.tsx:518:          notifySidebarAck(res.task.execSessionId as never)
+src/client/TaskPanel.tsx:668:        <div className="dsh-taskm-banner is-error" role="alert">
+src/client/TaskPanel.tsx:669:          <span className="dsh-taskm-banner-text">{error}</span>
+src/client/TaskPanel.tsx:675:        <div className="dsh-taskm-banner is-notice" role="status" aria-live="polite">
+src/client/TaskPanel.tsx:676:          <span className="dsh-taskm-banner-text">{dispatchNotice.delivered ? t('dispatchDone') : t('dispatchQueued')}</span>
+src/client/TaskPanel.tsx:900:              {detailError ? <div className="dsh-taskm-banner is-error" role="alert">{detailError}</div> : null}
+src/client/TaskPanel.tsx:902:                <div className="dsh-taskm-banner is-notice" role="status">
+src/client/TaskPanel.tsx:903:                  <span className="dsh-taskm-banner-text">{acceptanceNotice}</span>
+src/client/ProjectGraphView.tsx:330:      {err ? <div className="dsh-taskm-banner is-error" role="alert">{err}</div> : null}
+src/client/ProjectGraphView.tsx:332:        <div className="dsh-taskm-banner is-notice" role="status">
+src/client/ProjectGraphView.tsx:333:          <span className="dsh-taskm-banner-text">{notice.text}</span>
+src/client/ProjectGraphView.tsx:1284:            {err ? <div className="dsh-taskm-banner is-error" role="alert">{err}</div> : null}
+src/client/model.ts:501:export function publishTasks(tasks: readonly TaskRecord[]): void {
+src/client/model.ts:510:export function notifySidebarAck(sessionId: SessionId): void {
+src/client/AcceptancePanel.tsx:109:        {launchError ? <div className="dsh-taskm-banner is-error" role="alert">{launchError}</div> : null}
+src/client/AcceptancePanel.tsx:251:      {error ? <div className="dsh-taskm-banner is-error" role="alert">{error}</div> : null}
+src/client/AcceptancePanel.tsx:253:        <div className="dsh-taskm-banner is-notice" role="status">
+src/client/AcceptancePanel.tsx:254:          <span className="dsh-taskm-banner-text">{notice}</span>
+== dsh toast service
+/mnt/Storage/projects/MyAI/deepseek-harness/packages/client/ui-primitives/src/client/Toast.tsx:5:import css from './Toast.module.css'
+/mnt/Storage/projects/MyAI/deepseek-harness/packages/client/ui-primitives/src/client/Toast.tsx:9:/** Fade duration. Must agree with the stylesheet's toast-fade duration. */
+/mnt/Storage/projects/MyAI/deepseek-harness/packages/client/ui-primitives/src/client/Toast.tsx:37: * change, then unmount the toast). The banner surface stays click-through —
+/mnt/Storage/projects/MyAI/deepseek-harness/packages/client/ui-primitives/src/client/Toast.tsx:43: * @param props.onDone - called once the fade completes; unmount the toast here.
+/mnt/Storage/projects/MyAI/deepseek-harness/packages/client/ui-primitives/src/client/Toast.tsx:46:export function Toast({ text, icon, tone, anchor, holdMs = HOLD_MS, actions, onDone }: {
+/mnt/Storage/projects/MyAI/deepseek-harness/packages/client/ui-primitives/src/client/Toast.tsx:77:      className={css.toast}
+/mnt/Storage/projects/MyAI/deepseek-harness/packages/client/ui-primitives/src/client/Toast.tsx:81:        '--dsh-toast-hold': `${String(holdMs)}ms`,
+/mnt/Storage/projects/MyAI/deepseek-harness/packages/client/ui-primitives/src/client/index.ts:79:export { Toast } from './Toast.tsx'
+/mnt/Storage/projects/MyAI/deepseek-harness/packages/client/ui-primitives/src/client/DropZone.tsx:31: * below menus and toasts. Its card, 8px in from every side, is a blurred ground under a dashed frame that takes the
+== swaync version
+swaync 0.12.7
+notify-send 0.8.9
+== pstool notice parse only
+rc=0
+DONE

@@ -1,0 +1,31 @@
+# 返工验证（新建卡误报修复 + 稍后可见反馈） 2026-12-26T00:08:48.091Z
+
+== 返工验证 A：GUI 新建 queued 卡片不得误报 ==
+POST /tasks -> 201 id=4c41053f-0892-4f2e-89df-8ccae7b1bcf5 status=queued
+GET /alerts counts={"urgent":0,"attention":0,"info":0,"unread":0,"total":0} alerts=[]
+GET /state status=200 keys=["schemaVersion","tasks","projects","console","graphs","timeline","routing","availableModels","routingWarnings","systemMode","alertCounts"] counts={"urgent":0,"attention":0,"info":0,"unread":0,"total":0} alerts=undefined graphs=[{"p":"/mnt/Storage/projects/MyAI","goals":["goal-auto-4c41053f:false"],"gates":["gate-auto-accept:false:idle"]}]
+POST /reconcile -> notified=0 alertsCreated=0
+swaync count 168 -> 168 | pstool place count 2240 -> 2240
+assert no dependency_digest: true | unread=0: true | notified=0: true
+
+== 返工验证 B：稍后 30 分后端字段/计数 ==
+non-blocking alert: {"key":"question:4c41053f-0892-4f2e-89df-8ccae7b1bcf5:q-15a5561d","sev":"attention","counts":{"urgent":0,"attention":1,"info":0,"unread":1,"total":1}}
+POST /alerts/snooze -> {"ok":true,"snoozed":true}
+after snooze: active=true snoozedUntil=1798245514329 (~30m ahead) nextRemindAt=1798245514329 nextRemindAt==snoozedUntil=true
+counts after snooze={"urgent":0,"attention":0,"info":0,"unread":0,"total":1} (unread should be 0, total 1)
+reconcile while snoozed -> notified=0
+
+== 回归 C：阻塞问题 urgent + 立刻提醒 ==
+blocking alert: {"key":"question:4c41053f-0892-4f2e-89df-8ccae7b1bcf5:q-9321133f","sev":"urgent","notifyCount":0,"counts":{"urgent":1,"attention":0,"info":0,"unread":1,"total":1}}
+swaync after blocking: 169 pstool place count: 2240
+reconcile after 10s window -> notified=1
+blocking alert after window: notifyCount=1 nextRemindAt=1798245525430 swaync=170
+ack={"acked":true,"ok":true}
+reconcile after ack -> notified=0
+answer status=200 taskStatus=waiting
+
+== 返工验证 D：生产 DB 只读副本派生 ==
+prod-copy counts={"urgent":29,"attention":31,"info":22,"unread":82,"total":82} byKind={"dependency_digest":1,"acceptance_blocked":5,"acceptance_ready":21,"waiting_question":3,"done_needs_review":30,"done_digest":22}
+prod-copy dependency_digest keys=[{"key":"dep-root:/mnt/Storage/projects/聊天记录:question:q-wx-names","sev":"urgent","active":true,"detail":"1 个下游任务卡在「任务「回填微信未命名群名称」有阻塞问题待回复」"}]
+no gate:gate-auto-accept false dep-root=true
+stderr tail: ["[core] stdio rpc up, state dir /mnt/Storage/tmp/dsh-tmp/tnotifyi-rework/state-1798243650058","[core] stdio rpc up, state dir /mnt/Storage/tmp/dsh-tmp/tnotifyi-rework/prod-copy",""]

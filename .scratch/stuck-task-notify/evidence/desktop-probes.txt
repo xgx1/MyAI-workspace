@@ -1,0 +1,91 @@
+== pstool tools
+/home/sx/.local/lib/pstool:
+total 31680
+drwxr-xr-x 1 sx sx      108 Dec 16 18:35 .
+drwxr-xr-x 1 sx sx       64 Dec 16 18:35 ..
+drwxr-xr-x 1 sx sx       28 Dec 16 18:35 desktop
+-rwxr-xr-x 1 sx sx  1105936 Dec 16 18:35 ps-gallery
+-rwxr-xr-x 1 sx sx   840008 Dec 16 18:35 ps-modelscope
+-rwxr-xr-x 1 sx sx 26562776 Dec 16 18:35 pstool
+-rwxr-xr-x 1 sx sx  3916552 Dec 16 18:35 pstool-update
+drwxr-xr-x 1 sx sx       18 Dec 16 18:35 tools
+
+/home/sx/.local/lib/pstool/desktop:
+total 53312
+drwxr-xr-x 1 sx sx       28 Dec 16 18:35 .
+drwxr-xr-x 1 sx sx      108 Dec 16 18:35 ..
+-rwxr-xr-x 1 sx sx 54589840 Dec 16 18:35 pstool-desktop
+== ps-tool notice grep
+/home/sx/projects/ps-tool/rust/crates/pstool-gpui/src/main.rs:222:                        app_id: Some("pstool-notice".to_string()),
+== other notice refs
+== waybar config
+config-niri
+cpu-spark.sh
+rec-status.sh
+style.css
+style-niri.css
+temp-cpu.sh
+wbar-audio.sh
+weather.sh
+weather-zh.sed
+/home/sx/.config/waybar/config-niri:21:    "custom/notification",
+/home/sx/.config/waybar/config-niri:122:  "custom/notification": {
+/home/sx/.config/waybar/config-niri:123:    "exec": "swaync-client --subscribe-waybar",
+/home/sx/.config/waybar/config-niri:126:    "on-click": "swaync-client --toggle-panel",
+== audio players
+/usr/bin/pw-play
+/usr/bin/paplay
+/usr/bin/ffplay
+/usr/bin/canberra-gtk-play
+/usr/bin/mpv
+/usr/bin/gst-launch-1.0
+/usr/bin/notify-send
+/usr/share/sounds:
+freedesktop
+ocean
+== dsh-web service
+ActiveState=active
+MainPID=3131685
+ExecStart={ path=/home/sx/.dsh/dsh-web-launch.sh ; argv[]=/home/sx/.dsh/dsh-web-launch.sh ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+== guard units
+[Unit]
+Description=Run dsh-guard every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+AccuracySec=10s
+Persistent=false
+
+[Install]
+WantedBy=timers.target
+[Unit]
+Description=dsh-guard: watch other DSH sessions for rule violations
+Documentation=file:///home/sx/.dsh/AGENTS.md
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/sx/.dsh/bin/dsh-guard.py scan --quiet
+Nice=10
+IOSchedulingClass=idle
+StandardOutput=journal
+StandardError=journal
+== swaync state
+true
+29
+false
+== show busd
+:1.100                                            4883 swaync-client   sx   :1.100        user@1000.service -       -
+:1.112                                            3941 swaync          sx   :1.112        user@1000.service -       -
+:1.63                                             3941 swaync          sx   :1.63         user@1000.service -       -
+org.erikreider.swaync                             3941 swaync          sx   :1.63         user@1000.service -       -
+org.erikreider.swaync.cc                          3941 swaync          sx   :1.63         user@1000.service -       -
+org.freedesktop.Notifications                     3941 swaync          sx   :1.63         user@1000.service -       -
+org.kde.StatusNotifierHost-4013-0                 4013 waybar          sx   :1.69         user@1000.service -       -
+org.kde.StatusNotifierItem-1681750-2           1681750 wechat          sx   :1.24516      user@1000.service -       -
+org.kde.StatusNotifierItem-3953-1                 3953 rayburst        sx   :1.104        user@1000.service -       -
+org.kde.StatusNotifierWatcher                     4013 waybar          sx   :1.69         user@1000.service -       -
+== niri msg windows sample
+/usr/local/bin/niri
+== i18n/locales in task manager client for notify
+DONE

@@ -1,0 +1,10 @@
+== dsh-web process env
+PID=3131685
+WAYLAND_DISPLAY=wayland-5
+NIRI_SOCKET=/run/user/1000/niri.wayland-5.2723542.sock
+DISPLAY=:4
+XDG_RUNTIME_DIR=/run/user/1000
+PATH=/home/sx/.local/bin:/usr/local/bin:/usr/bin:/bin
+DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+== prod desktop env script refs
+-rw------- 1 sx sx 3618 Dec 17 16:56 /home/sx/.dsh/bin/prod-desktop-env.sh
