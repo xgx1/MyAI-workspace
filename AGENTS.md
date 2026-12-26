@@ -17,6 +17,7 @@ DSH 10001 · auto-router 10003/10004 · dsh-view 10005 · OpenViking 10006 · CB
 ## 修改位置
 
 - 改动默认提交并推送：~/.dsh、dsh-extensions 及 submodule（submodule 先推，再推上级）。
+每次提交都要包含 ~/.dsh（有改动就同批提交推送，别只推别的仓）。
 - ~/.dsh 是 git 仓库（main → xgx1/dsh-home）：只跟踪配置层，密钥与运行时数据永不入库（排除清单见 ~/.dsh/README.md）；只有 main 一条线，改完直接 commit + push；只有这一个 DSH home，隔离开发用临时 worktree。
 - 两台机器共用 main：`profiles/web/package.json` 的 `link:/mnt/Storage/projects-legacy/...` 是唯一权威路径（Windows 用目录联接解析）；Windows 专属差异只放 `profiles/web/cordis.patch.windows.toml`，经 `dsh web --patch <file> --no-open`（--patch 必须在 app 参数前）。
 - 失效软链用 `find ~/.dsh/profiles/node_modules -xtype l` 查。

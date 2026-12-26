@@ -32,4 +32,16 @@ docs/notes/freellmapi-key-onboarding.md
 # .scratch 下的大件分析产物与外部源码克隆（可再生，2026-12-12 起不入库）
 /.scratch/session-audit-20261204/
 /.scratch/perf-dev/
+# 2026-12-27：未入库的试跑产物（大件、可再生）与临时目录
+/.scratch/workflow-default/
+/.scratch/gate-notify-final/
+/.scratch/gate-notify-final-r2/
+/.scratch/prompt-history/
+/.scratch/sidebar-snap.txt
+/.scratch/api-pool-metrics.png
+/.scratch/agy-commit-msg.txt
+/.scratch/ar-stat.cjs
+/.scratch/dsh-ext-commit-msg.txt
+/.dsh-tmp-workflow-cov/
+pool.db
 __pycache__/

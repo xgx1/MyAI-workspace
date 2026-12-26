@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN" data-register="instrument">
+<head>
+<title>164k 星的索引工具，30 天仅 3 人合并 PR</title>
+<link rel="stylesheet" href="kit.css" data-ve-kit>
+<style>
+h1{max-width:24ch}
+.note{background:var(--surface,#141a24);border:1px solid var(--border,#2a3340);border-radius:var(--r-2,10px);padding:var(--s-4,16px) var(--s-5,20px);margin:var(--s-5,20px) 0}
+.note h3{margin:0 0 var(--s-2,8px);font-size:var(--t-h3,1.05rem)}
+.note ol,.note ul{margin:var(--s-2,8px) 0 0;padding-left:1.4em}
+.note li{margin:var(--s-1,4px) 0}
+.ve-table td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ve-table td small{display:block;color:var(--text-dim,#8b98a9)}
+.fbars{display:grid;gap:var(--s-1,4px);margin:0}
+.fbrow{display:grid;grid-template-columns:10rem minmax(0,1fr) 2.4rem 5rem;align-items:center;gap:var(--s-2,8px)}
+.fname{font:500 12.5px var(--font-mono,ui-monospace,monospace);color:var(--text-dim,#8b98a9);text-align:right;white-space:nowrap}
+.ftrack{height:9px;background:var(--border,#2a3340);border-radius:2px;overflow:hidden}
+.ftrack i{display:block;height:100%;background:var(--border-bright,#3a4658);border-radius:2px}
+.fbrow.hot .ftrack i{background:var(--accent,#4f8cff)}
+.fbrow.hot .fname{color:var(--text,#e6edf3)}
+.fval{font:500 12.5px var(--font-mono,ui-monospace,monospace);font-variant-numeric:tabular-nums;text-align:right;color:var(--text,#e6edf3)}
+.fstar{font:500 12px var(--font-mono,ui-monospace,monospace);font-variant-numeric:tabular-nums;text-align:right;color:var(--text-dim,#8b98a9)}
+@media (max-width:560px){.fbrow{grid-template-columns:8.5rem minmax(0,1fr) 2.2rem}.fname{font-size:11px}.fstar{display:none}}
+</style>
+</head>
+<body>
+<nav class="ve-toc" aria-label="Sections"><div><a href="#answer">结论</a><a href="#data">数据</a><a href="#mechanism">机制</a><a href="#picks">场景</a><a href="#spectrum">方案</a><a href="#method">口径</a></div><span class="pos"></span></nav>
+<main>
+<header>
+<p class="eyebrow">读取与索引系统 · 选型调研</p>
+<h1><span class="num">164k</span> 星的索引工具，30 天仅 3 人合并 PR</h1>
+<p class="lead">16 个候选工具，按 30 天 GitHub 数据对比：<b>star 不说明维护热度</b>；你的 cbm 与 zvec-grep 职责不重叠，先别加第三套索引。</p>
+<p class="meta">数据截点 2026-12-24 · GitHub REST + Search API · 窗口 2026-11-24 → 12-24 · 「维护人数」= 30 天内有合并 PR 的不同人类作者</p>
+</header>
+<div class="kpis">
+<div class="kpi"><span class="ve-label">候选工具</span><span class="val"><span data-count="16">16</span></span></div>
+<div class="kpi"><span class="ve-label">Star 中位数</span><span class="val">7.1k</span></div>
+<div class="kpi"><span class="ve-label">作者·项目 / 30 天</span><span class="val"><span data-count="473">473</span></span></div>
+<div class="kpi"><span class="ve-label">合并 PR / 30 天</span><span class="val"><span data-count="3673">3,673</span></span></div>
+</div>
+<section id="answer">
+<div class="sec-head"><p class="ve-label caps">结论</p><h2>先留现有的两件套，别再加第三套索引</h2></div>
+<ul>
+<li><b>cbm 与 zvec-grep 不重复。</b>cbm 有 165 个语言文法、LSP 类型解析、17 个 MCP 工具，回答结构问题：谁调用谁、改这里会坏什么。zvec-grep 做本地语义加关键词检索，回答意思问题：哪段在讲这个功能。30 天内 cbm 有 60 位维护者、300 个合并 PR；zvec-grep 有 13 位、65 个。</li>
+<li><b>star 数不说明维护热度。</b>graphify 164.4k star，30 天只有 3 位作者、9 个合并 PR。codegraph 81.0k star，2 位作者，153 个合并 PR 里 152 个来自同一个人。反过来，3.0k star 的 gortex 有 87 位作者、788 个合并 PR。</li>
+<li><b>真要一换二，候选是 gortex，但现在别换。</b>它用一个 daemon 服务所有 agent 与 worktree，覆盖 275+ 语言。代价是重写 cbm-graph-first 技能、重跑索引，而且它 v0.64 还在高频改接口。</li>
+</ul>
+</section>
+<section id="data">
+<div class="sec-head"><p class="ve-label caps">数据</p><h2>星标最高的三个里，两个只有 2–3 位作者</h2></div>
+<figure id="fauthors">
+<div class="fbars" role="img" aria-label="16 个候选工具在 30 天内有合并 PR 的不同人类作者数，右列为 star 数">
+<div class="fbrow"><span class="fname">repowise</span><span class="ftrack"><i style="width:100.0%"></i></span><span class="fval">114</span><span class="fstar">8.7k star</span></div>
+<div class="fbrow"><span class="fname">gortex</span><span class="ftrack"><i style="width:76.3%"></i></span><span class="fval">87</span><span class="fstar">3.0k star</span></div>
+<div class="fbrow"><span class="fname">xerj</span><span class="ftrack"><i style="width:70.2%"></i></span><span class="fval">80</span><span class="fstar">28.0k star</span></div>
+<div class="fbrow"><span class="fname">cbm</span><span class="ftrack"><i style="width:52.6%"></i></span><span class="fval">60</span><span class="fstar">50.3k star</span></div>
+<div class="fbrow"><span class="fname">Understand-Anything</span><span class="ftrack"><i style="width:32.5%"></i></span><span class="fval">37</span><span class="fstar">97.5k star</span></div>
+<div class="fbrow"><span class="fname">CodeGraphContext</span><span class="ftrack"><i style="width:20.2%"></i></span><span class="fval">23</span><span class="fstar">4.5k star</span></div>
+<div class="fbrow"><span class="fname">serena</span><span class="ftrack"><i style="width:15.8%"></i></span><span class="fval">18</span><span class="fstar">32.5k star</span></div>
+<div class="fbrow"><span class="fname">zvec-grep</span><span class="ftrack"><i style="width:11.4%"></i></span><span class="fval">13</span><span class="fstar">4.4k star</span></div>
+<div class="fbrow"><span class="fname">code-review-graph</span><span class="ftrack"><i style="width:11.4%"></i></span><span class="fval">13</span><span class="fstar">33.3k star</span></div>
+<div class="fbrow"><span class="fname">code-graph-rag</span><span class="ftrack"><i style="width:8.8%"></i></span><span class="fval">10</span><span class="fstar">5.5k star</span></div>
+<div class="fbrow"><span class="fname">tgrep</span><span class="ftrack"><i style="width:6.1%"></i></span><span class="fval">7</span><span class="fstar">3.6k star</span></div>
+<div class="fbrow"><span class="fname">ripwire</span><span class="ftrack"><i style="width:3.5%"></i></span><span class="fval">4</span><span class="fstar">2.6k star</span></div>
+<div class="fbrow hot"><span class="fname">graphify</span><span class="ftrack"><i style="width:2.6%"></i></span><span class="fval">3</span><span class="fstar">164.4k star</span></div>
+<div class="fbrow hot"><span class="fname">codegraph</span><span class="ftrack"><i style="width:1.8%"></i></span><span class="fval">2</span><span class="fstar">81.0k star</span></div>
+<div class="fbrow"><span class="fname">SocratiCode</span><span class="ftrack"><i style="width:1.8%"></i></span><span class="fval">2</span><span class="fstar">3.4k star</span></div>
+<div class="fbrow"><span class="fname">aoci-code</span><span class="ftrack"><i style="width:0.0%"></i></span><span class="fval">0</span><span class="fstar">3.4k star</span></div>
+</div>
+<figcaption><span class="fig-n"></span>条长 = 30 天内有合并 PR 的不同人类作者数（0–114，线性）；右列为 star 数。star 前三的 graphify（164.4k）、Understand-Anything（97.5k）、codegraph（81.0k）分别只有 3、37、2 位作者。repowise 的 114 是下限：1,280 个合并 PR 超过 GitHub 搜索 1,000 条上限，按前 1,000 条去重。</figcaption>
+</figure>
+<div class="ve-table"><table>
+<thead><tr><th>工具</th><th>类别</th><th class="num">Star</th><th class="num">30 天作者</th><th class="num">30 天合并 PR</th><th>第一作者占比</th><th>最新版本（2026）</th><th>最近提交（2026）</th><th class="num">总贡献者</th><th>许可</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/repowise-dev/repowise">repowise</a><small>Python · 2026-03 建仓</small></td><td>语义 + 混合</td><td class="num" title="8681">8.7k</td><td class="num" title="114 位">114+</td><td class="num">1,280</td><td><span class="chip risk">75%</span></td><td><span>v0.65.0</span><small>2026-12-22</small></td><td class="num">12-24</td><td class="num">393</td><td>AGPL-3.0</td></tr>
+<tr><td><a href="https://github.com/zzet/gortex">gortex</a><small>Go · 2026-04 建仓</small></td><td>代码结构图</td><td class="num" title="3036">3.0k</td><td class="num" title="87 位">87</td><td class="num">788</td><td><span class="chip warn">46%</span></td><td><span>v0.64.14</span><small>2026-12-15</small></td><td class="num">12-24</td><td class="num">147</td><td>Apache-2.0</td></tr>
+<tr><td><a href="https://github.com/xerj-org/xerj">xerj</a><small>Rust · 2026-06 建仓</small></td><td>语义 + 混合</td><td class="num" title="27988">28.0k</td><td class="num" title="80 位">80</td><td class="num">401</td><td><span class="chip warn">65%</span></td><td><span>v1.0.0-rc.107</span><small>2026-12-13</small></td><td class="num">12-14</td><td class="num">224</td><td>Apache-2.0</td></tr>
+<tr><td><a href="https://github.com/DeusData/codebase-memory-mcp">cbm</a><small>C · 2026-02 建仓</small></td><td>代码结构图</td><td class="num" title="50325">50.3k</td><td class="num" title="60 位">60</td><td class="num">300</td><td><span class="chip ok">28%</span></td><td><span>v0.13.0</span><small>2026-12-09</small></td><td class="num">12-24</td><td class="num">276</td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/KnowifyLab/Understand-Anything">Understand-Anything</a><small>TypeScript · 2026-03 建仓</small></td><td>LLM 地图</td><td class="num" title="97498">97.5k</td><td class="num" title="37 位">37</td><td class="num">71</td><td><span class="chip ok">25%</span></td><td><span>v2.10.6</span><small>2026-12-17</small></td><td class="num">12-23</td><td class="num">111</td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/CodeGraphContext/CodeGraphContext">CodeGraphContext</a><small>Python · 2025-08 建仓</small></td><td>代码结构图</td><td class="num" title="4507">4.5k</td><td class="num" title="23 位">23</td><td class="num">74</td><td><span class="chip ok">31%</span></td><td><span>v0.5.7</span><small>2026-08-08</small></td><td class="num">12-23</td><td class="num">261</td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/oraios/serena">serena</a><small>Python · 2025-03 建仓</small></td><td>LSP 符号</td><td class="num" title="32485">32.5k</td><td class="num" title="18 位">18</td><td class="num">23</td><td><span class="chip ok">9%</span></td><td><span>v2.1.0</span><small>2026-10-19</small></td><td class="num">12-23</td><td class="num">291</td><td>GPL-3.0 + MIT</td></tr>
+<tr><td><a href="https://github.com/zvec-ai/zvec-grep">zvec-grep</a><small>Rust · 2026-07 建仓</small></td><td>语义 + 混合</td><td class="num" title="4435">4.4k</td><td class="num" title="13 位">13</td><td class="num">65</td><td><span class="chip warn">46%</span></td><td><span>v0.3.1</span><small>2026-11-18</small></td><td class="num">12-24</td><td class="num">28</td><td>Apache-2.0</td></tr>
+<tr><td><a href="https://github.com/tirth8205/code-review-graph">code-review-graph</a><small>Python · 2026-02 建仓</small></td><td>代码结构图</td><td class="num" title="33279">33.3k</td><td class="num" title="13 位">13</td><td class="num">53</td><td><span class="chip warn">53%</span></td><td><span>v2.4.0.1</span><small>2026-12-15</small></td><td class="num">12-16</td><td class="num">191</td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/vitali87/code-graph-rag">code-graph-rag</a><small>Python · 2025-06 建仓</small></td><td>代码结构图</td><td class="num" title="5488">5.5k</td><td class="num" title="10 位">10</td><td class="num">274</td><td><span class="chip risk">70%</span></td><td><span>v0.7.294</span><small>2026-12-15</small></td><td class="num">12-24</td><td class="num">87</td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/microsoft/tgrep">tgrep</a><small>Rust · 2026-04 建仓</small></td><td>文本 + 模式</td><td class="num" title="3571">3.6k</td><td class="num" title="7 位">7</td><td class="num">16</td><td><span class="chip warn">50%</span></td><td><span>v1.3.3</span><small>2026-12-19</small></td><td class="num">12-24</td><td class="num">22</td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/redhat-et/ripwire">ripwire</a><small>C++ · 2026-07 建仓</small></td><td>代码结构图</td><td class="num" title="2639">2.6k</td><td class="num" title="4 位">4</td><td class="num">162</td><td><span class="chip risk">95%</span></td><td><span>v0.7.3</span><small>2026-12-22</small></td><td class="num">12-22</td><td class="num">58</td><td>Apache-2.0</td></tr>
+<tr><td><a href="https://github.com/Graphify-Labs/graphify">graphify</a><small>Python · 2026-04 建仓</small></td><td>代码结构图 + LLM</td><td class="num" title="164435">164.4k</td><td class="num" title="3 位">3</td><td class="num">9</td><td><span class="chip warn">44%</span></td><td><span>v0.9.133</span><small>2026-12-23</small></td><td class="num">12-23</td><td class="num">483</td><td>Apache-2.0</td></tr>
+<tr><td><a href="https://github.com/colbymchenry/codegraph">codegraph</a><small>TypeScript · 2026-01 建仓</small></td><td>代码结构图</td><td class="num" title="80994">81.0k</td><td class="num" title="2 位">2</td><td class="num">153</td><td><span class="chip risk">99%</span></td><td><span>v1.6.7</span><small>2026-11-30</small></td><td class="num">12-13</td><td class="num">57</td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/giancarloerra/SocratiCode">SocratiCode</a><small>TypeScript · 2026-02 建仓</small></td><td>语义 + 混合</td><td class="num" title="3401">3.4k</td><td class="num" title="2 位">2</td><td class="num">4</td><td><span class="chip risk">75%</span></td><td><span>v1.16.2</span><small>2026-11-05</small></td><td class="num">12-12</td><td class="num">29</td><td>AGPL-3.0</td></tr>
+<tr><td><a href="https://github.com/aoci-spec/aoci-code">aoci-code</a><small>Go · 2026-08 建仓</small></td><td>LLM 地图</td><td class="num" title="3410">3.4k</td><td class="num" title="0 位">0</td><td class="num">0</td><td>—</td><td><span>v0.2.6</span><small>2026-12-23</small></td><td class="num">12-23</td><td class="num">21</td><td>FSL-1.1-MIT</td></tr>
+</tbody></table></div>
+<p><small>第一作者占比 = 30 天内合并 PR 最多的那个人占已枚举合并 PR 的比例；<span class="chip risk">≥70%</span> 一人主导，<span class="chip warn">40–69%</span> 半主导，<span class="chip ok">&lt;40%</span> 多人分散。repowise：合并 PR 总数 1,280 条，GitHub 搜索最多回 1,000 条，作者数与占比按这 1,000 条算，114 是下限。版本日期与最近提交都是 2026 年。16 个候选中 13 个仓库建于 2026 年，serena、code-graph-rag、CodeGraphContext 建于 2025 年。</small></p>
+</section>
+<section id="mechanism">
+<div class="sec-head"><p class="ve-label caps">机制</p><h2>五种机制，各自只答一类问题</h2></div>
+<div class="ve-table"><table>
+<thead><tr><th>机制</th><th>怎么做</th><th>代表工具</th><th>擅长回答</th><th>盲区 / 代价</th></tr></thead>
+<tbody>
+<tr><td><b>代码结构图</b></td><td>tree-sitter 解析加类型或 LSP 解析，生成符号、调用、依赖、数据流图，存本地 SQLite 或图库</td><td>cbm、gortex、codegraph、code-review-graph、ripwire、CodeGraphContext、code-graph-rag</td><td>谁调用谁；改这里会坏什么；架构与社区；测试影响面</td><td>动态调用、字符串、配置链路易断；图会随代码变旧；要建全量索引</td></tr>
+<tr><td><b>语义 + 混合检索</b></td><td>文本分块，加本地 embedding 与 BM25 融合排序</td><td>zvec-grep、xerj、repowise、SocratiCode</td><td>说不出名字，按意思找代码、文档、日志；跨文件概念</td><td>召回是概率；要向量模型与向量库；索引占磁盘（本机 hgame 479 MB、agent-desktop 148 MB）</td></tr>
+<tr><td><b>LSP 符号</b></td><td>语言服务器按需跳转、找引用、重命名</td><td>serena</td><td>精确符号定位、引用、重命名</td><td>冷启动；语言覆盖取决于 LSP；不做语义搜索</td></tr>
+<tr><td><b>文本与模式索引</b></td><td>trigram 索引，或 AST 模式匹配</td><td>tgrep、zoekt、ast-grep</td><td>字面、正则、结构模式；结果可复核</td><td>不懂概念；要自己写对查询</td></tr>
+<tr><td><b>LLM 地图</b></td><td>让模型读代码后写摘要或图（有的存 git，有的做 dashboard）</td><td>aoci-code、Understand-Anything、graphify 的语义侧</td><td>新人或新会话快速读懂系统</td><td>首次生成费 token；会幻觉；要跟着代码维护；结果不可重复</td></tr>
+</tbody></table></div>
+<h3>你当前的索引载荷</h3>
+<div class="ve-table"><table>
+<thead><tr><th>组件（本机版本）</th><th>索引什么</th><th>能回答</th><th>本机状态（2026-12-24 实测）</th><th>建议</th></tr></thead>
+<tbody>
+<tr><td><b>cbm</b><small>0.12.1 · 最新 0.13.0</small></td><td>代码结构图：165 个语言文法、LSP 类型解析、17 个 MCP 工具、auto-sync watcher</td><td>调用链、影响面、架构聚类、测试影响面；BM25 加语义的图搜索</td><td>本机索引库只有 1 个仓（hoja）；缓存 340 MB（其中 316 MB 是二进制本体）</td><td>留作结构主索引；升 0.13.0；把常用仓补进索引</td></tr>
+<tr><td><b>zvec-grep</b><small>0.3.0 · 最新 0.3.1</small></td><td>任意文本的语义加 BM25 混合检索（本地 embedding）</td><td>按意思找、跨代码与文档的检索；MCP toolset full + autoidx 包装</td><td>只有 2 个索引：hgame 479 MB、agent-desktop 148 MB；MyAI 工作区未建索引</td><td>留作语义层；升 0.3.1；先确认这两个索引还在不在用</td></tr>
+<tr><td><b>OpenViking</b><small>10006 在线</small></td><td>长期记忆、技能、规则（viking://）</td><td>记忆、规则、技能检索</td><td>不在代码索引链路上</td><td>留；与代码检索不重叠</td></tr>
+</tbody></table></div>
+</section>
+<section id="picks">
+<div class="sec-head"><p class="ve-label caps">场景</p><h2>按需求选：什么时候该换谁</h2></div>
+<div class="ve-table"><table>
+<thead><tr><th>想要什么</th><th>选它</th><th>数据</th><th>代价与风险</th></tr></thead>
+<tbody>
+<tr><td>维持现状（保守档）</td><td>cbm + zvec-grep</td><td>30 天 60 / 13 人、300 / 65 个合并 PR；MIT / Apache-2.0；全本地</td><td>两套索引各自维护；zvec-grep 索引占盘</td></tr>
+<tr><td>一个 daemon 服务所有 agent 与 worktree</td><td>gortex</td><td>30 天 87 人 / 788 个合并 PR；275+ 语言、20 个语言服务器；单个 Go 二进制加 SQLite；Apache-2.0</td><td>v0.64 高频迭代，接口会变；自建要 Go 1.26 + CGO；cbm-graph-first 技能要重写</td></tr>
+<tr><td>按意思搜代码 + 文档 + 日志 + PDF</td><td>xerj</td><td>30 天 80 人 / 401 个合并 PR；Rust 单二进制；BM25 + 向量 + 混合；Apache-2.0</td><td>还是 v1.0.0-rc；要常驻一个节点，首次启动生成 auth key（默认只绑 127.0.0.1）</td></tr>
+<tr><td>审 PR 时只要最小阅读集</td><td>code-review-graph</td><td>30 天 13 人 / 53 个合并 PR；30 个 MCP 工具；MIT；SQLite</td><td>只服务 review 流程；和 cbm 的结构图重叠</td></tr>
+<tr><td>精确符号定位、重命名</td><td>serena</td><td>30 天 18 人 / 23 个合并 PR；32.5k star；SolidLSP 用 MIT，应用本体 GPL-3.0-or-later</td><td>冷启动；GPL 许可；不做大索引</td></tr>
+<tr><td>快速正则、字面量搜索</td><td>tgrep</td><td>30 天 7 人 / 16 个合并 PR；微软维护；MIT；Rust</td><td>只做文本；不懂语义</td></tr>
+<tr><td>大 star 的演示型工具</td><td>graphify / Understand-Anything</td><td>164.4k / 97.5k star；Apache-2.0 / MIT</td><td>30 天 3 / 37 位作者；graphify 只有 9 个合并 PR；LLM 结果不可重复，别当基础设施</td></tr>
+</tbody></table></div>
+<p><small>不列进推荐：codegraph（81.0k star，第一作者占比 99%）、ripwire（95%）、aoci-code（FSL-1.1-MIT 许可，30 天 0 个合并 PR）、SocratiCode（AGPL-3.0，要 Qdrant Docker，2 人 4 个 PR）、repowise（活跃但 AGPL-3.0，且为托管服务导向）。CodeGraphContext 与 code-graph-rag 默认用嵌入式图库（Relate/FalkorDB Lite、SQLite），不用外部服务；CGC 最近一次 release 停在 8 月。</small></p>
+<p><small>不在候选内的基础件：tree-sitter（解析内核）、ast-grep（17.2k，0.51.4）、repomix（30.1k，v1.19.0）、alibaba/zvec（16.4k，v0.9.0，zvec-grep 的向量库）、zoekt（2.2k，trigram，Sourcegraph 的底层）、microsoft/graphrag（37.2k，v3.3.0）、aider（50.6k，最后 release 2025-08，最后提交 2026-05，已停更）。</small></p>
+</section>
+<section id="spectrum">
+<div class="sec-head"><p class="ve-label caps">方案</p><h2>四档精简方案：越往右省得越多，翻车越贵</h2></div>
+<div class="ve-table"><table>
+<thead><tr><th>档</th><th>做什么</th><th>成本</th><th>收益</th><th>风险</th><th>选它如果</th></tr></thead>
+<tbody>
+<tr><td><b>保守</b></td><td>两套都不换：升 cbm 0.13.0、zvec-grep 0.3.1；把「cbm 管结构、zvec-grep 管语义与文字」写进配置；索引范围不动</td><td>&lt;1 小时</td><td>零风险；两套都在活跃维护（60 / 13 人）</td><td>磁盘照旧（cbm 缓存 340 MB；zvec-grep 索引 479 MB + 148 MB）</td><td>你只想确保不变差</td></tr>
+<tr><td><b>常规（推荐）</b></td><td>保守 + 体检并清理索引：cbm 只索引了 hoja，zvec-grep 只索引了 hgame 与 agent-desktop；删掉确认没用的，补上常查的仓</td><td>1–2 小时</td><td>磁盘和维护成本下降；覆盖对得上你现在的仓</td><td>删错了要重建索引（zvec-grep 重建几分钟）</td><td>你想真的「精简」</td></tr>
+<tr><td><b>激进</b></td><td>用 gortex 一换二：停 cbm 与 zvec-grep，一个 gortex daemon 服务全部 agent 与 worktree</td><td>3–5 天</td><td>一套索引、一个 daemon；275+ 语言与 20 个语言服务器；87 位维护者</td><td>gortex v0.64 高频迭代，接口会变；cbm-graph-first 等技能要重写；自建要 Go 1.26 + CGO</td><td>多 agent、多 worktree 并行是主要痛点</td></tr>
+<tr><td><b>极端</b></td><td>停用全部代码索引：只留 rg、ast-grep 与 LSP 按需读</td><td>半天</td><td>索引磁盘归零；MCP 工具最少</td><td>见下 6 项</td><td>你觉得索引工具本身就是负担</td></tr>
+</tbody></table></div>
+<div class="note">
+<h3>极端档的 6 项披露</h3>
+<ol>
+<li><b>收益天花板</b>：不装任何索引服务。cbm 缓存 340 MB 与 zvec-grep 索引 627 MB 归零；MCP 工具从 17 个加一批降到 0；查询速度上限就是 rg 的速度。</li>
+<li><b>最坏翻车</b>：每次问「谁调用它、改这里会坏什么」都要手工多轮 grep 加读文件。按 codegraph 自己的 7 仓厂商自测，grep/read 路线的 token 是索引路线的 1.7–4.3 倍；「按意思找」直接无解；agent 更容易猜错。</li>
+<li><b>隐含前提</b>：你的仓都不大（&lt;10 万行）；问题多是字面和局部的；有可用的 LSP 与 ast-grep；能接受更多轮次和更高 token 消耗。</li>
+<li><b>可逆性 / 回滚</b>：高。cbm 与 zvec-grep 都是本地安装，重新启用并重建索引几分钟内完成；技能文件在 git 里。</li>
+<li><b>二阶副作用</b>：cbm-graph-first 等技能和习惯全部作废；多个 agent 并行时各读各的、重复读同一批文件；之后想装回索引要从头迁移；别的会话或任务台也依赖这些 MCP。</li>
+<li><b>止损底线</b>：试 1 周。单次任务读文件轮次涨超 50%，或出现 1 次影响面判断错误（漏调用方、漏改），立刻回滚到保守档。</li>
+</ol>
+</div>
+<ve-ask id="pick" q="四档里先走哪一档？">
+<ve-opt value="keep">保守：不换，只升级与划边界</ve-opt>
+<ve-opt value="tidy" default>常规（推荐）：保守 + 体检并清理本机索引</ve-opt>
+<ve-opt value="swap">激进：用 gortex 一换二</ve-opt>
+<ve-opt value="zero">极端：停用全部代码索引</ve-opt>
+</ve-ask>
+</section>
+<section id="method">
+<div class="sec-head"><p class="ve-label caps">口径</p><h2>数字怎么来的</h2></div>
+<ul>
+<li><b>候选怎么选</b>：GitHub 关键词搜索（code graph、code index、semantic code search、MCP），加上你当前在用的两套，共 16 个。</li>
+<li><b>维护人数</b>：GitHub Search API 查 <code>is:pr is:merged merged:&gt;=2026-11-24</code>，逐条取作者登录名去重，剔除 <code>*[bot]</code>。</li>
+<li><b>合并 PR</b>：同一查询的 <code>total_count</code>。</li>
+<li><b>Star 与总贡献者</b>：<code>/repos/{owner}/{repo}</code> 和 <code>/contributors?per_page=1&amp;anon=1</code>（按 Link 尾页取总数），2026-12-24 抓取。</li>
+<li><b>最新版本与最近提交</b>：<code>/releases/latest</code> 和默认分支最后一次提交。</li>
+<li><b>本机状态</b>：<code>codebase-memory-mcp cli list_projects</code>、<code>zg --status</code>、<code>zg --server status</code>、<code>du -sh .zvec-grep</code>、<code>~/.cache/codebase-memory-mcp</code> 实测。</li>
+</ul>
+<p><small>局限：合并 PR 只算被合入的外部贡献，维护者直接 push 的仓会被低估（aoci-code 30 天 0 个合并 PR，但 12-23 刚发 v0.2.6）；star 受传播影响，不等于质量或使用量；repowise 的 1,280 个合并 PR 超过 GitHub 搜索 1,000 条上限，作者数和占比按前 1,000 条算，114 是下限；本页「作者·项目」KPI 是 16 个项目分别去重后相加，同一人在不同项目会重复计；数字只到 2026-12-24，这类新工具一周就会变。</small></p>
+<p><small>原始数据：<code>docs/research/indexing-tools-2026-12-24.data.json</code>；页面源文件：<code>docs/research/indexing-tools-2026-12-24.src.html</code>。</small></p>
+</section>
+<section class="sources" aria-label="Sources">
+<p class="ve-label caps">Sources</p>
+<ul>
+<li><a href="https://docs.github.com/en/rest">GitHub REST API</a>：repos、releases/latest、commits、contributors</li>
+<li><a href="https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests">GitHub Search API</a>：<code>repo:&lt;repo&gt; is:pr is:merged merged:&gt;=2026-11-24</code></li>
+<li><a href="https://github.com/DeusData/codebase-memory-mcp">DeusData/codebase-memory-mcp</a> 与 <a href="https://github.com/zvec-ai/zvec-grep">zvec-ai/zvec-grep</a>：本机已装的两套</li>
+<li>另外 14 个候选仓库：见上表工具名链接（每组数字均来自对应仓库的 GitHub API）</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

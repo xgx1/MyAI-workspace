@@ -1,0 +1,22 @@
+{
+  "generatedBy": "dsh-auto-evolution",
+  "name": "myai-workspace-ops-conventions",
+  "requestedName": "myai-workspace-ops-conventions",
+  "description": "MyAI 工作区的模型选型、重试与并发配置、.NET 运行时适配及交付验收约定",
+  "scope": "project",
+  "projectPath": "/mnt/Storage/projects/MyAI",
+  "fallback": null,
+  "line": "memory",
+  "source": "peer/github.com-xgx1-myai-workspace/memories/profile.md",
+  "hash": "bfe402dc24b1ba9a8fac9dd5761916971197fb2a29ec4b535ec3b7a9acb3085e",
+  "quality": 85,
+  "qualityNotes": [
+    "body-good",
+    "has-scenario",
+    "has-checks",
+    "desc-ok",
+    "name-kebab"
+  ],
+  "createdAt": "2026-12-21T14:02:50.044Z",
+  "publishedAt": "2026-12-21T14:02:50.162Z"
+}

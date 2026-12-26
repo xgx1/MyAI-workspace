@@ -1,0 +1,1441 @@
+{
+  "fetched": "2026-12-24",
+  "window": {
+    "merged_pr_since": "2026-11-24"
+  },
+  "repos": {
+    "DeusData/codebase-memory-mcp": {
+      "stars": 50325,
+      "forks": 4181,
+      "license": "MIT",
+      "language": "C",
+      "created_at": "2026-02-24T22:01:00Z",
+      "pushed_at": "2026-12-24T02:59:32Z",
+      "last_commit": "2026-12-24T02:59:32Z",
+      "release_tag": "v0.13.0",
+      "release_date": "2026-12-09T20:37:26Z",
+      "contributors": 276,
+      "desc": "Local code intelligence for developers and AI agents. Connect code, docs and infrastructure in a persistent graph, with CBM Lens, MCP tools, agent integrations and change-aware test selection.",
+      "topics": [
+        "aider",
+        "ast",
+        "claude-code",
+        "code-analysis",
+        "code-intelligence",
+        "codex",
+        "cursor",
+        "cypher",
+        "developer-tools",
+        "gemini-cli",
+        "graph-visualization",
+        "kilocode",
+        "knowledge-graph",
+        "mcp",
+        "mcp-server",
+        "model-context-protocol",
+        "opencode",
+        "sqlite",
+        "tree-sitter",
+        "windsurf"
+      ]
+    },
+    "zvec-ai/zvec-grep": {
+      "stars": 4435,
+      "forks": 279,
+      "license": "Apache-2.0",
+      "language": "Rust",
+      "created_at": "2026-07-10T02:58:07Z",
+      "pushed_at": "2026-12-24T05:57:35Z",
+      "last_commit": "2026-12-24T05:57:34Z",
+      "release_tag": "v0.3.1",
+      "release_date": "2026-11-18T07:03:31Z",
+      "contributors": 28,
+      "desc": "Local-first search across your workspace, built for humans and AI agents.",
+      "topics": [
+        "ai-agents",
+        "bm25",
+        "cli",
+        "code-search",
+        "full-text-search",
+        "local-first",
+        "mcp",
+        "ripgrep",
+        "semantic-search",
+        "vector-search"
+      ]
+    },
+    "colbymchenry/codegraph": {
+      "stars": 80994,
+      "forks": 5407,
+      "license": "MIT",
+      "language": "TypeScript",
+      "created_at": "2026-01-18T21:45:37Z",
+      "pushed_at": "2026-12-23T19:46:38Z",
+      "last_commit": "2026-12-13T02:27:43Z",
+      "release_tag": "v1.6.7",
+      "release_date": "2026-11-30T15:13:17Z",
+      "contributors": 57,
+      "desc": "Pre-indexed code knowledge graph, auto syncs on code changes, for Claude Code, Codex, Gemini, Cursor, OpenCode, AntiGravity, Kiro, CoPilot, and Hermes Agent — fewer tokens, fewer tool calls, 100% local",
+      "topics": []
+    },
+    "Graphify-Labs/graphify": {
+      "stars": 164435,
+      "forks": 15892,
+      "license": "Apache-2.0",
+      "language": "Python",
+      "created_at": "2026-04-03T15:49:07Z",
+      "pushed_at": "2026-12-23T23:33:17Z",
+      "last_commit": "2026-12-23T23:32:49Z",
+      "release_tag": "v0.9.133",
+      "release_date": "2026-12-23T23:33:18Z",
+      "contributors": 483,
+      "desc": "Turn any codebase, with its docs, SQL schemas, configs, and PDFs, into a queryable knowledge graph. A /graphify skill for Claude Code, Cursor, Codex, and Gemini CLI: local deterministic AST parsing, every edge explained, no vector store.",
+      "topics": [
+        "ai-agents",
+        "antigravity",
+        "ast",
+        "claude-code",
+        "code-analysis",
+        "code-search",
+        "codex",
+        "cursor",
+        "developer-tools",
+        "gemini",
+        "graphify",
+        "graphrag",
+        "knowledge-graph",
+        "leiden",
+        "llm",
+        "mcp",
+        "openclaw",
+        "rag",
+        "skills",
+        "tree-sitter"
+      ]
+    },
+    "KnowifyLab/Understand-Anything": {
+      "stars": 97498,
+      "forks": 8265,
+      "license": "MIT",
+      "language": "TypeScript",
+      "created_at": "2026-03-15T02:30:51Z",
+      "pushed_at": "2026-12-23T15:38:47Z",
+      "last_commit": "2026-12-23T15:38:40Z",
+      "release_tag": "v2.10.6",
+      "release_date": "2026-12-17T06:26:46Z",
+      "contributors": 111,
+      "desc": "Graphs that teach > graphs that impress. Turn any code into an interactive knowledge graph you can explore, search, and ask questions about. Works with Claude Code, Codex, Cursor, Copilot, Gemini CLI, and more.",
+      "topics": [
+        "antigravity-skills",
+        "business-knowledge",
+        "claude-code",
+        "claude-skills",
+        "codebase-analysis",
+        "codex",
+        "codex-skills",
+        "developer-tools-ai-agent",
+        "gemini-cli-skills",
+        "karpathy-llm-wiki",
+        "knowledge-base",
+        "knowledge-graph",
+        "memory",
+        "opencode-skills",
+        "pi-agent",
+        "understandcode",
+        "vibe-coding"
+      ]
+    },
+    "tirth8205/code-review-graph": {
+      "stars": 33279,
+      "forks": 3038,
+      "license": "MIT",
+      "language": "Python",
+      "created_at": "2026-02-26T17:25:13Z",
+      "pushed_at": "2026-12-22T05:43:01Z",
+      "last_commit": "2026-12-16T01:33:56Z",
+      "release_tag": "v2.4.0.1",
+      "release_date": "2026-12-15T21:10:00Z",
+      "contributors": 191,
+      "desc": "Local-first code intelligence graph for MCP and CLI. Builds a persistent map of your codebase so AI coding tools read only what matters, with benchmarked context reductions on reviews and large-repo workflows.",
+      "topics": [
+        "ai-coding",
+        "claude",
+        "claude-code",
+        "code-review",
+        "graphrag",
+        "incremental",
+        "knowledge-graph",
+        "llm",
+        "mcp",
+        "python",
+        "static-analysis",
+        "tree-sitter"
+      ]
+    },
+    "oraios/serena": {
+      "stars": 32485,
+      "forks": 2245,
+      "license": "NOASSERTION",
+      "language": "Python",
+      "created_at": "2025-03-23T22:35:24Z",
+      "pushed_at": "2026-12-23T10:13:25Z",
+      "last_commit": "2026-12-23T10:13:25Z",
+      "release_tag": "v2.1.0",
+      "release_date": "2026-10-19T17:30:43Z",
+      "contributors": 291,
+      "desc": "A powerful MCP toolkit for coding, providing semantic retrieval and editing capabilities  - the IDE for your agent",
+      "topics": [
+        "agent",
+        "ai",
+        "ai-coding",
+        "claude",
+        "claude-code",
+        "codex",
+        "ide",
+        "jetbrains",
+        "language-server",
+        "mcp-server",
+        "programming"
+      ]
+    },
+    "xerj-org/xerj": {
+      "stars": 27988,
+      "forks": 1354,
+      "license": "Apache-2.0",
+      "language": "Rust",
+      "created_at": "2026-06-30T04:32:45Z",
+      "pushed_at": "2026-12-24T04:29:59Z",
+      "last_commit": "2026-12-14T01:45:25Z",
+      "release_tag": "v1.0.0-rc.107",
+      "release_date": "2026-12-13T01:20:36Z",
+      "contributors": 224,
+      "desc": "AI search engine and MCP server for bots and agents. One Rust binary indexes code, docs, logs, JSONL/CSV and PDFs for BM25 full-text, vector and hybrid search, code search without grep, agent memory and RAG. Elasticsearch-compatible API; Corpus Hub serves hundreds of reference memory corpora.",
+      "topics": [
+        "agent-memory",
+        "ai-agents",
+        "bm25",
+        "claude-code",
+        "cli",
+        "code-search",
+        "cursor",
+        "database",
+        "elasticsearch",
+        "full-text-search",
+        "hybrid-search",
+        "jsonl",
+        "local-first",
+        "mcp",
+        "mcp-server",
+        "model-context-protocol",
+        "rag",
+        "rust",
+        "search-engine",
+        "vector-search"
+      ]
+    },
+    "repowise-dev/repowise": {
+      "stars": 8681,
+      "forks": 1258,
+      "license": "AGPL-3.0",
+      "language": "Python",
+      "created_at": "2026-03-23T09:12:28Z",
+      "pushed_at": "2026-12-24T06:05:47Z",
+      "last_commit": "2026-12-24T06:01:59Z",
+      "release_tag": "v0.65.0",
+      "release_date": "2026-12-22T06:37:52Z",
+      "contributors": 393,
+      "desc": "Open source index for coding agents. Up to 99% fewer files opened, plus the callers, tests, history, performance and production errors behind every function.",
+      "topics": [
+        "agentic-coding",
+        "claude-code",
+        "code-complexity",
+        "code-health",
+        "code-intelligence",
+        "code-quality",
+        "code-review",
+        "coding-agents",
+        "context-engineering",
+        "cursor",
+        "dead-code",
+        "documentation",
+        "git-analytics",
+        "mcp",
+        "mcp-server",
+        "profiling",
+        "refactoring",
+        "sentry",
+        "static-analysis",
+        "technical-debt"
+      ]
+    },
+    "vitali87/code-graph-rag": {
+      "stars": 5488,
+      "forks": 747,
+      "license": "MIT",
+      "language": "Python",
+      "created_at": "2025-06-16T14:31:57Z",
+      "pushed_at": "2026-12-24T05:49:07Z",
+      "last_commit": "2026-12-24T05:49:04Z",
+      "release_tag": "v0.7.294",
+      "release_date": "2026-12-15T19:28:08Z",
+      "contributors": 87,
+      "desc": "The ultimate RAG for your monorepo. Query, understand, and edit multi-language codebases with the power of AI and knowledge graphs",
+      "topics": [
+        "ai",
+        "ast",
+        "claude-code",
+        "code-analysis",
+        "code-understanding",
+        "codebase-search",
+        "developer-tools",
+        "graph-database",
+        "knowledge-graph",
+        "llm",
+        "mcp",
+        "mcp-server",
+        "memgraph",
+        "monorepo",
+        "multi-language",
+        "python",
+        "rag",
+        "retrieval-augmented-generation",
+        "semantic-search",
+        "tree-sitter"
+      ]
+    },
+    "CodeGraphContext/CodeGraphContext": {
+      "stars": 4507,
+      "forks": 887,
+      "license": "MIT",
+      "language": "Python",
+      "created_at": "2025-08-16T19:20:31Z",
+      "pushed_at": "2026-12-23T23:41:58Z",
+      "last_commit": "2026-12-23T23:41:57Z",
+      "release_tag": "v0.5.7",
+      "release_date": "2026-08-08T18:28:10Z",
+      "contributors": 261,
+      "desc": "An MCP server plus a CLI tool that indexes local code into a graph database to provide context to AI assistants.",
+      "topics": [
+        "codegraph",
+        "codegraphcontext",
+        "hacktoberfest2025",
+        "relate",
+        "relate-neo4j-hackathon",
+        "social-winter-of-code"
+      ]
+    },
+    "microsoft/tgrep": {
+      "stars": 3571,
+      "forks": 150,
+      "license": "MIT",
+      "language": "Rust",
+      "created_at": "2026-04-03T15:50:37Z",
+      "pushed_at": "2026-12-24T06:04:53Z",
+      "last_commit": "2026-12-24T05:36:31Z",
+      "release_tag": "v1.3.3",
+      "release_date": "2026-12-19T03:58:26Z",
+      "contributors": 22,
+      "desc": "Trigram-indexed grep with a client/server architecture for fast regex search in large codebases locally",
+      "topics": []
+    },
+    "aoci-spec/aoci-code": {
+      "stars": 3410,
+      "forks": 305,
+      "license": "NOASSERTION",
+      "language": "Go",
+      "created_at": "2026-08-08T11:33:08Z",
+      "pushed_at": "2026-12-23T04:34:14Z",
+      "last_commit": "2026-12-23T04:34:12Z",
+      "release_tag": "v0.2.6",
+      "release_date": "2026-12-23T04:32:00Z",
+      "contributors": 21,
+      "desc": "A persistent, Git-versioned map of your whole codebase and database schema that coding agents read before they touch anything. Local-first MCP server + CLI in Go: a governed repository index of code knowledge that gives Claude Code, Codex, Cursor, and opencode long-term context, memory, and code intelligence.",
+      "topics": [
+        "agent-memory",
+        "agents-md",
+        "ai-coding",
+        "ai-context",
+        "claude-code",
+        "code-indexing",
+        "code-intelligence",
+        "codex",
+        "coding-agent",
+        "context-engineering",
+        "cursor",
+        "database-schema",
+        "golang",
+        "llm",
+        "local-first",
+        "mcp",
+        "mcp-server",
+        "model-context-protocol",
+        "opencode",
+        "repo-map"
+      ]
+    },
+    "giancarloerra/SocratiCode": {
+      "stars": 3401,
+      "forks": 426,
+      "license": "AGPL-3.0",
+      "language": "TypeScript",
+      "created_at": "2026-02-26T16:12:26Z",
+      "pushed_at": "2026-12-12T21:15:53Z",
+      "last_commit": "2026-12-12T21:15:53Z",
+      "release_tag": "v1.16.2",
+      "release_date": "2026-11-05T23:16:36Z",
+      "contributors": 29,
+      "desc": "Enterprise-grade (40m+ LOC) codebase intelligence, zero-setup, local & private Plugin/Skill/Extension or MCP: hybrid semantic search, polyglot dependency graphs, symbol-level impact analysis & call-flow, interactive HTML viewer, cross-project & branch-aware search, DB/API/infra knowledge. 61% less tokens, 84% fewer calls, 37x faster. Cloud in beta.",
+      "topics": [
+        "ai",
+        "ai-assistant",
+        "ast",
+        "claude",
+        "claude-code",
+        "code-graph",
+        "codebase-intelligence",
+        "context-engine",
+        "docker",
+        "embeddings",
+        "gemini",
+        "gemini-cli-extension",
+        "mcp",
+        "openai",
+        "qdrant",
+        "semantic",
+        "semantic-search",
+        "vector-database",
+        "vector-embeddings",
+        "vector-search"
+      ]
+    },
+    "redhat-et/ripwire": {
+      "stars": 2639,
+      "forks": 199,
+      "license": "Apache-2.0",
+      "language": "C++",
+      "created_at": "2026-07-29T15:58:33Z",
+      "pushed_at": "2026-12-23T19:18:36Z",
+      "last_commit": "2026-12-22T15:49:28Z",
+      "release_tag": "v0.7.3",
+      "release_date": "2026-12-22T19:19:46Z",
+      "contributors": 58,
+      "desc": "The ripgrep of AI context: a zero-dependency C++23 CLI + MCP server for coding agents. Cut agent token costs by finding code without reading the repo, then keep large codebases off the complexity wall: blast radius, tests to run, quality deltas as you write. Every guess labelled, every loss published. Paddle out with a map.",
+      "topics": [
+        "agent-tools",
+        "agentic-coding",
+        "call-graph",
+        "code-intelligence",
+        "code-navigation",
+        "code-review",
+        "code-search",
+        "context-management",
+        "context-window",
+        "cost-optimization",
+        "developer-productivity",
+        "gpu-computing",
+        "hpc",
+        "llm-agents",
+        "llm-tools",
+        "refactoring",
+        "software-architecture",
+        "technical-debt",
+        "token-efficiency",
+        "token-optimization"
+      ]
+    },
+    "zzet/gortex": {
+      "stars": 3036,
+      "forks": 376,
+      "license": "Apache-2.0",
+      "language": "Go",
+      "created_at": "2026-04-06T13:47:15Z",
+      "pushed_at": "2026-12-24T06:08:39Z",
+      "last_commit": "2026-12-24T03:20:12Z",
+      "release_tag": "v0.64.14",
+      "release_date": "2026-12-15T10:06:45Z",
+      "contributors": 147,
+      "desc": "Fast code graph and code intelligence with real-time updates. Connect code, infrastructure, docs across multiple repositories and worktrees. One local daemon serves Claude Code, Codex, Cursor, and 18 more agents at once: exact source, callers and blast radius in one call. 258 languages. MCP + CLI. 100% local.",
+      "topics": [
+        "ai-tools",
+        "code-analysis",
+        "code-assistant",
+        "codegraph",
+        "context-window",
+        "context-window-optimization",
+        "graphrag",
+        "knowledge-graph",
+        "local-first",
+        "mcp",
+        "mcp-server"
+      ]
+    },
+    "sourcegraph/zoekt": {
+      "stars": 2159,
+      "forks": 275,
+      "license": "Apache-2.0",
+      "language": "Go",
+      "created_at": "2018-10-01T20:58:06Z",
+      "pushed_at": "2026-12-21T12:54:40Z",
+      "last_commit": "2026-12-21T12:54:38Z",
+      "release_tag": null,
+      "release_date": null,
+      "contributors": 135,
+      "desc": "Fast trigram based code search  ",
+      "topics": [
+        "repo-type-backend"
+      ]
+    },
+    "ast-grep/ast-grep": {
+      "stars": 17187,
+      "forks": 556,
+      "license": "MIT",
+      "language": "Rust",
+      "created_at": "2022-07-01T19:21:00Z",
+      "pushed_at": "2026-12-23T15:54:36Z",
+      "last_commit": "2026-12-23T15:54:17Z",
+      "release_tag": "0.51.4",
+      "release_date": "2026-12-12T21:32:46Z",
+      "contributors": 121,
+      "desc": "⚡A CLI tool for code structural search, lint and rewriting. Written in Rust",
+      "topics": [
+        "ast",
+        "babel",
+        "codemod",
+        "codereview",
+        "command-line",
+        "command-line-tool",
+        "grep",
+        "linter",
+        "refactoring",
+        "rust",
+        "search",
+        "static-analysis",
+        "structural-search",
+        "tree-sitter",
+        "typescript"
+      ]
+    },
+    "yamadashy/repomix": {
+      "stars": 30096,
+      "forks": 1725,
+      "license": "MIT",
+      "language": "TypeScript",
+      "created_at": "2024-07-13T07:11:32Z",
+      "pushed_at": "2026-12-23T15:44:02Z",
+      "last_commit": "2026-12-20T15:29:59Z",
+      "release_tag": "v1.19.0",
+      "release_date": "2026-11-08T03:04:45Z",
+      "contributors": 95,
+      "desc": "📦 Repomix is a powerful tool that packs your entire repository into a single, AI-friendly file. Perfect for when you need to feed your codebase to Large Language Models (LLMs) or other AI tools like Claude, ChatGPT, DeepSeek, Perplexity, Gemini, Gemma, Llama, Grok, and more.",
+      "topics": [
+        "ai",
+        "anthropic",
+        "artificial-intelligence",
+        "chatbot",
+        "chatgpt",
+        "claude",
+        "deepseek",
+        "developer-tools",
+        "gemini",
+        "genai",
+        "generative-ai",
+        "gpt",
+        "javascript",
+        "language-model",
+        "llama",
+        "llm",
+        "mcp",
+        "nodejs",
+        "openai",
+        "typescript"
+      ]
+    },
+    "alibaba/zvec": {
+      "stars": 16367,
+      "forks": 1026,
+      "license": "Apache-2.0",
+      "language": "C++",
+      "created_at": "2025-12-05T07:45:38Z",
+      "pushed_at": "2026-12-23T02:56:34Z",
+      "last_commit": "2026-12-23T02:56:34Z",
+      "release_tag": "v0.9.0",
+      "release_date": "2026-12-07T08:42:07Z",
+      "contributors": 40,
+      "desc": "A lightweight, lightning-fast, in-process vector database",
+      "topics": [
+        "agent-skills",
+        "db",
+        "embedded",
+        "faiss",
+        "fts",
+        "fulltext-search",
+        "hnsw",
+        "llm-memory",
+        "local",
+        "rag",
+        "search-engine",
+        "semantic-search",
+        "similarity-search",
+        "vector-database",
+        "vector-db"
+      ]
+    },
+    "microsoft/graphrag": {
+      "stars": 37202,
+      "forks": 3957,
+      "license": "MIT",
+      "language": "Python",
+      "created_at": "2024-03-27T17:57:52Z",
+      "pushed_at": "2026-12-21T00:48:42Z",
+      "last_commit": "2026-12-14T17:07:11Z",
+      "release_tag": "v3.3.0",
+      "release_date": "2026-10-08T18:28:43Z",
+      "contributors": 51,
+      "desc": "A modular graph-based Retrieval-Augmented Generation (RAG) system",
+      "topics": [
+        "gpt",
+        "gpt-4",
+        "gpt4",
+        "graphrag",
+        "llm",
+        "llms",
+        "rag"
+      ]
+    },
+    "Aider-AI/aider": {
+      "stars": 50585,
+      "forks": 5204,
+      "license": "Apache-2.0",
+      "language": "Python",
+      "created_at": "2023-05-09T18:57:49Z",
+      "pushed_at": "2026-05-22T14:02:20Z",
+      "last_commit": "2026-05-22T14:02:20Z",
+      "release_tag": "v0.86.0",
+      "release_date": "2025-08-09T17:42:19Z",
+      "contributors": 182,
+      "desc": "aider is AI pair programming in your terminal",
+      "topics": [
+        "anthropic",
+        "chatgpt",
+        "claude-3",
+        "cli",
+        "command-line",
+        "gemini",
+        "gpt-3",
+        "gpt-35-turbo",
+        "gpt-4",
+        "gpt-4o",
+        "llama",
+        "openai",
+        "sonnet"
+      ]
+    }
+  },
+  "pr_metrics": {
+    "DeusData/codebase-memory-mcp": {
+      "merged_prs": 300,
+      "authors_all": 61,
+      "authors_human": 60,
+      "bots": [
+        "dependabot[bot]"
+      ],
+      "prs_by_bot": 13,
+      "authors_top": [
+        [
+          "DeusData",
+          85
+        ],
+        [
+          "GDemay",
+          67
+        ],
+        [
+          "Kiborgik",
+          13
+        ],
+        [
+          "ChrisRoyse",
+          10
+        ],
+        [
+          "LianSihan",
+          9
+        ],
+        [
+          "x-labb",
+          8
+        ],
+        [
+          "wadimk",
+          6
+        ],
+        [
+          "YegorMy",
+          5
+        ],
+        [
+          "DavidHLP",
+          5
+        ],
+        [
+          "kevinWangSheng",
+          5
+        ],
+        [
+          "AlexSimionGeorge",
+          5
+        ],
+        [
+          "sebastian-de",
+          4
+        ],
+        [
+          "WarGloom",
+          4
+        ],
+        [
+          "Enferlain",
+          3
+        ],
+        [
+          "liuchong",
+          3
+        ]
+      ],
+      "capped": false
+    },
+    "zvec-ai/zvec-grep": {
+      "merged_prs": 65,
+      "authors_all": 13,
+      "authors_human": 13,
+      "bots": [],
+      "prs_by_bot": 0,
+      "authors_top": [
+        [
+          "egolearner",
+          30
+        ],
+        [
+          "feihongxu0824",
+          13
+        ],
+        [
+          "zhourrr",
+          5
+        ],
+        [
+          "zhanglei1949",
+          4
+        ],
+        [
+          "lnfjpt",
+          3
+        ],
+        [
+          "luoxiaojian",
+          2
+        ],
+        [
+          "Cuiyus",
+          2
+        ],
+        [
+          "FuYou20",
+          1
+        ],
+        [
+          "Manoj7ar",
+          1
+        ],
+        [
+          "liulx20",
+          1
+        ],
+        [
+          "qrmd0",
+          1
+        ],
+        [
+          "iyuzhang",
+          1
+        ],
+        [
+          "junmo-kim",
+          1
+        ]
+      ],
+      "capped": false
+    },
+    "colbymchenry/codegraph": {
+      "merged_prs": 153,
+      "authors_all": 2,
+      "authors_human": 2,
+      "bots": [],
+      "prs_by_bot": 0,
+      "authors_top": [
+        [
+          "colbymchenry",
+          152
+        ],
+        [
+          "jonjomckay",
+          1
+        ]
+      ],
+      "capped": false
+    },
+    "Graphify-Labs/graphify": {
+      "merged_prs": 9,
+      "authors_all": 3,
+      "authors_human": 3,
+      "bots": [],
+      "prs_by_bot": 0,
+      "authors_top": [
+        [
+          "nothariharan",
+          4
+        ],
+        [
+          "SyedFahad7",
+          3
+        ],
+        [
+          "batmany13",
+          2
+        ]
+      ],
+      "capped": false
+    },
+    "KnowifyLab/Understand-Anything": {
+      "merged_prs": 71,
+      "authors_all": 37,
+      "authors_human": 37,
+      "bots": [],
+      "prs_by_bot": 0,
+      "authors_top": [
+        [
+          "Envon66",
+          18
+        ],
+        [
+          "Lum1104",
+          13
+        ],
+        [
+          "feiiiiii5",
+          5
+        ],
+        [
+          "mathias82",
+          2
+        ],
+        [
+          "917Dhj",
+          1
+        ],
+        [
+          "NotAFlightRisk",
+          1
+        ],
+        [
+          "devscalemat",
+          1
+        ],
+        [
+          "adityajai119",
+          1
+        ],
+        [
+          "qinlu000",
+          1
+        ],
+        [
+          "AyhamJo7",
+          1
+        ],
+        [
+          "PedroRangel7",
+          1
+        ],
+        [
+          "uobnnisiuk",
+          1
+        ],
+        [
+          "b84330808",
+          1
+        ],
+        [
+          "richardhummel",
+          1
+        ],
+        [
+          "JS-coder-K",
+          1
+        ]
+      ],
+      "capped": false
+    },
+    "tirth8205/code-review-graph": {
+      "merged_prs": 53,
+      "authors_all": 14,
+      "authors_human": 13,
+      "bots": [
+        "dependabot[bot]"
+      ],
+      "prs_by_bot": 5,
+      "authors_top": [
+        [
+          "tirth8205",
+          28
+        ],
+        [
+          "azizur100389",
+          7
+        ],
+        [
+          "DryJhin",
+          2
+        ],
+        [
+          "divya0795",
+          2
+        ],
+        [
+          "luxiaoyu070",
+          1
+        ],
+        [
+          "rayliangg",
+          1
+        ],
+        [
+          "Ha1baraA11",
+          1
+        ],
+        [
+          "chuenchen309",
+          1
+        ],
+        [
+          "less55093-collab",
+          1
+        ],
+        [
+          "vgvr0",
+          1
+        ],
+        [
+          "Bakul2006",
+          1
+        ],
+        [
+          "mccalpink",
+          1
+        ],
+        [
+          "goranai",
+          1
+        ]
+      ],
+      "capped": false
+    },
+    "oraios/serena": {
+      "merged_prs": 23,
+      "authors_all": 18,
+      "authors_human": 18,
+      "bots": [],
+      "prs_by_bot": 0,
+      "authors_top": [
+        [
+          "MicroMilo",
+          2
+        ],
+        [
+          "lumpen-mya",
+          2
+        ],
+        [
+          "leninworld",
+          2
+        ],
+        [
+          "qq2514568380",
+          2
+        ],
+        [
+          "MarioRial22",
+          2
+        ],
+        [
+          "TosunDebug",
+          1
+        ],
+        [
+          "yangdanny97",
+          1
+        ],
+        [
+          "opcode81",
+          1
+        ],
+        [
+          "muhammadkh4n",
+          1
+        ],
+        [
+          "Oscar-Williams",
+          1
+        ],
+        [
+          "puschie286",
+          1
+        ],
+        [
+          "isaac-jordan",
+          1
+        ],
+        [
+          "ramyatrouny",
+          1
+        ],
+        [
+          "anpryl",
+          1
+        ],
+        [
+          "AhmedDusuki",
+          1
+        ]
+      ],
+      "capped": false
+    },
+    "xerj-org/xerj": {
+      "merged_prs": 401,
+      "authors_all": 80,
+      "authors_human": 80,
+      "bots": [],
+      "prs_by_bot": 0,
+      "authors_top": [
+        [
+          "xerj-team",
+          262
+        ],
+        [
+          "Varshith-Kali",
+          20
+        ],
+        [
+          "Jun516",
+          7
+        ],
+        [
+          "drk-ram",
+          5
+        ],
+        [
+          "mfahryf",
+          5
+        ],
+        [
+          "nosliwhtes",
+          5
+        ],
+        [
+          "polarours",
+          4
+        ],
+        [
+          "nguyenvantat1182002",
+          4
+        ],
+        [
+          "igmarin",
+          4
+        ],
+        [
+          "drabdo1990",
+          4
+        ],
+        [
+          "wysking",
+          3
+        ],
+        [
+          "tree-lancer",
+          2
+        ],
+        [
+          "adityavhlvy",
+          2
+        ],
+        [
+          "Phenzic",
+          2
+        ],
+        [
+          "wasabihu",
+          2
+        ]
+      ],
+      "capped": false
+    },
+    "repowise-dev/repowise": {
+      "merged_prs": 1280,
+      "authors_all": 114,
+      "authors_human": 114,
+      "bots": [],
+      "prs_by_bot": 0,
+      "authors_top": [
+        [
+          "RaghavChamadiya",
+          753
+        ],
+        [
+          "veklov",
+          24
+        ],
+        [
+          "rishu685",
+          12
+        ],
+        [
+          "wanjinhao1",
+          12
+        ],
+        [
+          "Amogh887",
+          9
+        ],
+        [
+          "AryanSingh2029",
+          7
+        ],
+        [
+          "prosenstrom",
+          7
+        ],
+        [
+          "iamcipherdev",
+          6
+        ],
+        [
+          "starflowerH",
+          6
+        ],
+        [
+          "Aniketchavan7",
+          6
+        ],
+        [
+          "2tsoftwareapp",
+          6
+        ],
+        [
+          "SunTrustDev",
+          5
+        ],
+        [
+          "luckey8031",
+          5
+        ],
+        [
+          "nightious",
+          5
+        ],
+        [
+          "ADAMAMZAR",
+          4
+        ]
+      ],
+      "capped": true
+    },
+    "vitali87/code-graph-rag": {
+      "merged_prs": 274,
+      "authors_all": 11,
+      "authors_human": 10,
+      "bots": [
+        "dependabot[bot]"
+      ],
+      "prs_by_bot": 69,
+      "authors_top": [
+        [
+          "vitali87",
+          193
+        ],
+        [
+          "Siddharth-DWT",
+          2
+        ],
+        [
+          "mvanhorn",
+          2
+        ],
+        [
+          "VamikaSinghal",
+          2
+        ],
+        [
+          "B1dman",
+          1
+        ],
+        [
+          "jaydenC88",
+          1
+        ],
+        [
+          "octo-patch",
+          1
+        ],
+        [
+          "SajjadPSavoji",
+          1
+        ],
+        [
+          "CJstate",
+          1
+        ],
+        [
+          "zhouleran32-hash",
+          1
+        ]
+      ],
+      "capped": false
+    },
+    "CodeGraphContext/CodeGraphContext": {
+      "merged_prs": 74,
+      "authors_all": 23,
+      "authors_human": 23,
+      "bots": [],
+      "prs_by_bot": 0,
+      "authors_top": [
+        [
+          "Shashankss1205",
+          23
+        ],
+        [
+          "pcbeingused33",
+          6
+        ],
+        [
+          "harshitdeora",
+          6
+        ],
+        [
+          "Aspirant200715",
+          6
+        ],
+        [
+          "ArulSrivastva",
+          6
+        ],
+        [
+          "nabeelbaghoor",
+          4
+        ],
+        [
+          "sarankumar1325",
+          3
+        ],
+        [
+          "ansonlam23",
+          3
+        ],
+        [
+          "macunha1",
+          2
+        ],
+        [
+          "NamdidNC",
+          2
+        ],
+        [
+          "brixtonpham",
+          1
+        ],
+        [
+          "Siddharth-singla",
+          1
+        ],
+        [
+          "Ali-Karaki",
+          1
+        ],
+        [
+          "SpiliosDimakopoulos",
+          1
+        ],
+        [
+          "luckyjakhar",
+          1
+        ]
+      ],
+      "capped": false
+    },
+    "microsoft/tgrep": {
+      "merged_prs": 16,
+      "authors_all": 8,
+      "authors_human": 7,
+      "bots": [
+        "dependabot[bot]"
+      ],
+      "prs_by_bot": 1,
+      "authors_top": [
+        [
+          "shengyfu",
+          8
+        ],
+        [
+          "Chetansahney",
+          2
+        ],
+        [
+          "ZainnQureshii",
+          1
+        ],
+        [
+          "Liz2Z",
+          1
+        ],
+        [
+          "Amorth",
+          1
+        ],
+        [
+          "kubasur",
+          1
+        ],
+        [
+          "dpelksnitis",
+          1
+        ]
+      ],
+      "capped": false
+    },
+    "aoci-spec/aoci-code": {
+      "merged_prs": 0,
+      "authors_all": 0,
+      "authors_human": 0,
+      "bots": [],
+      "prs_by_bot": 0,
+      "authors_top": [],
+      "capped": false
+    },
+    "giancarloerra/SocratiCode": {
+      "merged_prs": 4,
+      "authors_all": 2,
+      "authors_human": 2,
+      "bots": [],
+      "prs_by_bot": 0,
+      "authors_top": [
+        [
+          "giancarloerra",
+          3
+        ],
+        [
+          "pcherkashin",
+          1
+        ]
+      ],
+      "capped": false
+    },
+    "redhat-et/ripwire": {
+      "merged_prs": 162,
+      "authors_all": 4,
+      "authors_human": 4,
+      "bots": [],
+      "prs_by_bot": 0,
+      "authors_top": [
+        [
+          "joyful-ii-V-I",
+          154
+        ],
+        [
+          "pt-act",
+          6
+        ],
+        [
+          "asxxb",
+          1
+        ],
+        [
+          "jflowers",
+          1
+        ]
+      ],
+      "capped": false
+    },
+    "zzet/gortex": {
+      "merged_prs": 788,
+      "authors_all": 88,
+      "authors_human": 87,
+      "bots": [
+        "dependabot[bot]"
+      ],
+      "prs_by_bot": 15,
+      "authors_top": [
+        [
+          "zzet",
+          360
+        ],
+        [
+          "aldarund",
+          104
+        ],
+        [
+          "protereus",
+          32
+        ],
+        [
+          "rcarmo",
+          28
+        ],
+        [
+          "ianrios",
+          25
+        ],
+        [
+          "kodespire",
+          16
+        ],
+        [
+          "shahdevansh",
+          12
+        ],
+        [
+          "PenskeDev",
+          12
+        ],
+        [
+          "quatrecentdouze",
+          10
+        ],
+        [
+          "britishbadger",
+          9
+        ],
+        [
+          "BSchneppe",
+          9
+        ],
+        [
+          "AJIADb9",
+          8
+        ],
+        [
+          "imssurya",
+          6
+        ],
+        [
+          "bimboooo55",
+          6
+        ],
+        [
+          "sarankumar1325",
+          6
+        ]
+      ],
+      "capped": false
+    }
+  }
+}
