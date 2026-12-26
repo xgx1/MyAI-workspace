@@ -1,3 +1,0 @@
-# MyAI project-level context groups (Q29).
-# Auto-pins code-search (XERJ + CBM) so every session in MyAI skips the turn-1 load_group handshake.
-pin_global_groups = ["code-search"]

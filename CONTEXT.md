@@ -130,7 +130,7 @@ _Avoid_: 在线混合读写 JSONL 与 Turso
 _Avoid_: 粗粒度混合组、`projects` 全局项目组、冲突外部流程技能
 
 **项目级上下文分组 (Project Context Groups)**:
-`<项目根>/.dsh/context-groups.toml`（Q29），按项目声明 `pin_global_groups`（如 MyAI 自动 pin `code-search`）、`hide_global_groups`、`inline_skills` 与项目私有组（禁与全局组重名）；项目专属技能归位 `<项目根>/.dsh/skills/`。
+`<项目根>/.dsh/context-groups.toml`（Q29），按项目声明 `pin_global_groups`、`hide_global_groups`、`inline_skills` 与项目私有组（禁与全局组重名）；项目专属技能归位 `<项目根>/.dsh/skills/`。
 _Avoid_: 把单项目规范塞进全局组
 
 **零重载持久化与增量目录 (Persisted `loadedGroups` & Catalog Delta)**:
