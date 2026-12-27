@@ -4,8 +4,8 @@
 
 ## 仓库布局
 
-- `deepseek-harness/` 是生产检出（分支 master），3080 实例就跑在它上面（~/.local/bin/dsh → 该检出 apps/cli/lib/bin.js，dsh-web.service 托管）；允许编辑与 nub install；改动要重建 + 重启才生效。旧 dev 检出（:3081/:3082）已删；隔离开发用临时 git worktree，用完删。
-- 依赖装不上先换源：`nub install --registry=https://registry.npmmirror.com --prefer-offline`。
+- `deepseek-harness/` 是生产检出（分支 master），3080 实例就跑在它上面（~/.local/bin/dsh → 该检出 apps/cli/lib/bin.js，dsh-web.service 托管）；允许编辑与 `bun install`；改动要重建 + 重启才生效。旧 dev 检出（:3081/:3082）已删；隔离开发用临时 git worktree，用完删。
+- 依赖装不上先换源：`BUN_CONFIG_REGISTRY=https://registry.npmmirror.com bun install --ignore-scripts`。
 - cua：宿主 computer-use-cua-native 保持 disabled=true；preset-all 挂 cua；task-exec / task-console-* 挂 dsh-scoped-input。不要恢复宿主层启用，也不要把 cua 拷进任务台预设。
 - `dsh-extensions/` 是单检出（main）：plugins/ 自研、skills/ 分组；vendor/ 与 skills/ 是 git submodule（vendor 5、skills 14）。vendor 是生产 link: 目标（权威是 ~/.dsh/profiles/*/package.json）。submodule 各自提交推送，再回上级更新指针。
 - 先例复盘 docs/plans/manager-task-orchestration.md「经验教训」。
@@ -24,15 +24,15 @@ DSH 10001 · auto-router 10003/10004 · dsh-view 10005 · OpenViking 10006 · CB
 
 ## DSH 改动落点
 
-- 生产检出允许：编辑任何文件、nub install、读代码/文档、git 只读、systemctl --user status、查端口日志。
-- 禁止：git 写历史（add/commit/checkout/branch/worktree）；构建写产物（nub run build / build:lib:* / build:web）需当次点名。
+- 生产检出允许：编辑任何文件、`bun install`、读代码/文档、git 只读、systemctl --user status、查端口日志。
+- 禁止：git 写历史（add/commit/checkout/branch/worktree）；构建写产物（`bun run build` / build:lib:* / build:web）需当次点名。
 - 影响运行实例的改动（~/.dsh 生产 composition 或 unit、dsh-extensions 被 link 的目录）先问用户；重启不用问。
 - 功能开发用临时 worktree 做，做完删掉。
 
 ## DSH 开发红线
 
 - 不删 packages/llm/llm/src/index.ts 的 assertNever 兼容导出（turtle-ui TUI 还在 import）。
-- 新增插件包五件套：包内 tsconfig.json（extends 根 tsconfig.base.json、rootDir src、outDir lib/types、references）→ 根 tsconfig.host.json references → `nub run gen-tsconfig-paths` → apps/cli/package.json 依赖 + nub install → 全量 `nub run build:lib:host` 通过且测试通过。preset 引用未构建的包 = 新会话起不来。
+- 新增插件包五件套：包内 tsconfig.json（extends 根 tsconfig.base.json、rootDir src、outDir lib/types、references）→ 根 tsconfig.host.json references → `bun run gen-tsconfig-paths` → apps/cli/package.json 依赖 + bun install → 全量 `bun run build:lib:host` 通过且测试通过。preset 引用未构建的包 = 新会话起不来。
 - 包装 provider 时，候选技能的 provider 必须等于外层注册名。
 - 更新 codebase-memory-mcp 后必须 `systemctl --user restart codebase-memory.service`。
 - 改完 profiles/ 先确认能加载，再重启 dsh-web.service；.agent-presets/ 已不加载，预设只在 profiles/web/cordis.patch.toml。
