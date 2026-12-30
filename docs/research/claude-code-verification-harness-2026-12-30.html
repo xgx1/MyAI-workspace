@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>别再当 AI 监工了 · Claude Code 自验收闭环 22 条铁律</title>
+<meta name="description" content="整理自 B 站视频《别再当 AI 监工了！Claude Code 自验收闭环 22 条铁律》与 Addy Osmani 两篇长文：目标驱动、让应用可被机器自测、Stop Hook 门禁、TLA+ 猎 bug、云端调度与上下文防失忆。">
+<style>
+:root{
+  --paper:#f4f1ea; --surface:#fbfaf6; --surface-2:#efebe2; --ink:#1d2126; --ink-2:#48505c; --ink-3:#7b8290;
+  --line:#ddd7c9; --line-2:#e9e4d8;
+  --accent:#0f6b58; --accent-ink:#0b5446; --accent-soft:#deeee8;
+  --amber:#9a5710; --amber-soft:#f5e9d8;
+  --blue:#225a8a; --blue-soft:#e2ecf5;
+  --red:#a23b2c; --red-soft:#f6e2dd;
+  --green:#0f6b58; --green-soft:#deeee8;
+  --code-bg:#ece8dc; --code-ink:#24303a;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;
+  --sans:"Noto Sans SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"JetBrains Mono","SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1215; --surface:#161a1e; --surface-2:#1d2228; --ink:#e9e6de; --ink-2:#b4bac2; --ink-3:#868d97;
+    --line:#2a2f36; --line-2:#22272d;
+    --accent:#6ec8ad; --accent-ink:#92dbc5; --accent-soft:#12322a;
+    --amber:#e2a65f; --amber-soft:#33271a;
+    --blue:#8ab8e4; --blue-soft:#182836;
+    --red:#e78c7d; --red-soft:#38201c;
+    --green:#6ec8ad; --green-soft:#12322a;
+    --code-bg:#1c2126; --code-ink:#dfe5ea;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1215; --surface:#161a1e; --surface-2:#1d2228; --ink:#e9e6de; --ink-2:#b4bac2; --ink-3:#868d97;
+  --line:#2a2f36; --line-2:#22272d;
+  --accent:#6ec8ad; --accent-ink:#92dbc5; --accent-soft:#12322a;
+  --amber:#e2a65f; --amber-soft:#33271a;
+  --blue:#8ab8e4; --blue-soft:#182836;
+  --red:#e78c7d; --red-soft:#38201c;
+  --green:#6ec8ad; --green-soft:#12322a;
+  --code-bg:#1c2126; --code-ink:#dfe5ea;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.85;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+a:hover{color:var(--accent-ink)}
+::selection{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:50;transition:width .1s linear}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+header.hero{padding:64px 0 38px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 70%,transparent),transparent 70%)}
+.eyebrow{font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);margin:0 0 14px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(34px,5.2vw,56px);line-height:1.16;letter-spacing:-.01em;margin:0 0 18px;max-width:900px}
+h1 .thin{display:block;font-size:.48em;color:var(--ink-2);letter-spacing:.02em;font-weight:600;margin-top:14px}
+.lede{font-size:18px;color:var(--ink-2);max-width:760px;margin:0 0 22px}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2)}
+.chip b{color:var(--ink);font-weight:600}
+.chip.link a{border:0;color:var(--accent-ink)}
+.tldr{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px;max-width:1000px}
+.tldr .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.tldr .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin-bottom:6px}
+.tldr .v{font-size:17px;font-weight:700;line-height:1.5;color:var(--ink)}
+.tldr .d{font-size:13.5px;color:var(--ink-2);margin-top:6px;line-height:1.6}
+
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-2)}
+.topbar .in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;max-width:1180px;margin:0 auto;padding-left:28px;padding-right:28px}
+.topbar .brand{font-family:var(--serif);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .acts{display:flex;gap:8px;flex-shrink:0}
+.btn{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent-ink)}
+
+.layout{display:grid;grid-template-columns:210px minmax(0,800px);gap:56px;justify-content:center;padding:40px 0 90px}
+nav.toc{position:sticky;top:64px;align-self:start;font-size:13.5px;line-height:1.5;border-left:1px solid var(--line);padding-left:16px;max-height:calc(100vh - 92px);overflow:auto}
+nav.toc .t{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin-bottom:8px}
+nav.toc a{display:block;color:var(--ink-3);padding:4px 0;border:0}
+nav.toc a.sub{padding-left:12px;font-size:12.5px}
+nav.toc a:hover{color:var(--ink)}
+nav.toc a.active{color:var(--accent);font-weight:700}
+
+main section{margin:0 0 66px}
+h2{font-family:var(--serif);font-size:clamp(26px,3.2vw,32px);line-height:1.3;margin:0 0 14px;letter-spacing:-.01em}
+h2 .n{display:block;font-family:var(--sans);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+h3{font-size:19px;line-height:1.45;margin:26px 0 8px}
+p{margin:0 0 1em;color:var(--ink-2)}
+p strong,.lede strong{color:var(--ink)}
+ul,ol{margin:0 0 1em;padding-left:1.35em;color:var(--ink-2)}
+li{margin:.3em 0}
+li strong{color:var(--ink)}
+small{font-size:13px;color:var(--ink-3)}
+.lead{font-size:17.5px;color:var(--ink-2)}
+
+.hint{font-size:13px;color:var(--ink-3);line-height:1.7}
+.quote{margin:24px 0;padding:14px 20px;background:var(--surface);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;font-family:var(--serif);font-size:19px;line-height:1.75;color:var(--ink)}
+.quote cite{display:block;font-family:var(--sans);font-style:normal;font-size:13px;color:var(--ink-3);margin-top:6px}
+
+.fig{margin:26px 0 34px;padding:22px 24px;background:var(--surface);border:1px solid var(--line-2);border-radius:18px}
+figcaption{font-size:13px;color:var(--ink-3);margin-top:16px;line-height:1.7}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.col{padding:16px 16px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.col.win{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--accent-soft)}
+.col-h{font-weight:700;font-size:14px;margin-bottom:10px}
+.dots{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:12px}
+.dots i{display:block;height:16px;border-radius:4px;background:color-mix(in srgb,var(--ink-3) 18%,transparent)}
+.dots i.on{background:var(--accent)}
+.col:not(.win) .dots i.on{background:var(--amber)}
+.col-stat{font-family:var(--serif);font-size:20px;font-weight:700;line-height:1.35}
+.col-sub{font-size:13px;color:var(--ink-2);margin-top:4px}
+
+.loop{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.loop .node{flex:1 1 124px;min-width:118px;padding:12px 12px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:13px;line-height:1.5}
+.loop .node b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:4px}
+.loop .node span{color:var(--ink-2);font-size:12px}
+.loop .node.key{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.loop .arr{align-self:center;color:var(--ink-3);font-size:16px;flex:0 0 auto}
+.loop-notes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.loop-notes div{padding:10px 13px;border:1px dashed var(--line);border-radius:10px;font-size:13px;color:var(--ink-2);line-height:1.6;background:var(--paper)}
+.loop-notes b{color:var(--ink)}
+
+.timeline{list-style:none;margin:22px 0 10px;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:56px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.timeline li{position:relative;display:grid;grid-template-columns:56px 1fr;gap:18px;padding:10px 0;margin:0}
+.timeline .ts{font-family:var(--mono);font-size:12.5px;color:var(--accent);text-align:right;padding-top:3px}
+.timeline .body{position:relative;padding-left:16px}
+.timeline .body::before{content:"";position:absolute;left:-9px;top:10px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--paper)}
+.timeline .body b{display:block;font-size:15.5px;color:var(--ink);line-height:1.5}
+.timeline .body span{font-size:13.5px;color:var(--ink-2);line-height:1.6}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 8px}
+.stat{background:var(--surface);border:1px solid var(--line-2);border-radius:14px;padding:14px 15px}
+.stat .v{font-family:var(--serif);font-size:23px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.stat .t{font-size:12.5px;color:var(--ink-3);line-height:1.5;margin-top:4px}
+.stat.hot .v{color:var(--red)}
+.stat.ok .v{color:var(--accent)}
+.counter{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin:6px 0 14px}
+.counter i{display:flex;align-items:center;justify-content:center;height:40px;border-radius:9px;font-style:normal;font-family:var(--mono);font-size:13px;font-weight:700}
+.counter .blk{background:var(--red-soft);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 30%,transparent)}
+.counter .pass{background:var(--green-soft);color:var(--accent-ink);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+
+.rule{position:relative;margin:16px 0;padding:20px 24px 18px;background:var(--surface);border:1px solid var(--line-2);border-radius:16px}
+.rule .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.rule .no{font-family:var(--serif);font-size:21px;font-weight:700;color:var(--accent);min-width:30px}
+.rule h3{margin:0;font-size:19.5px;flex:1 1 auto;min-width:60%}
+.badge{font-size:11.5px;padding:2px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-3);white-space:nowrap;letter-spacing:.02em}
+.badge.a{background:var(--accent-soft);border-color:transparent;color:var(--accent-ink)}
+.badge.b{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
+.rule p{margin:8px 0 0;font-size:15px;line-height:1.8}
+.rule ul{margin:6px 0 0;font-size:15px;line-height:1.75}
+.rule .evidence{font-size:13px;color:var(--ink-3);margin-top:10px;line-height:1.65}
+pre.prompt{position:relative;margin:12px 0 0;padding:12px 14px;background:var(--code-bg);color:var(--code-ink);border-radius:10px;font-family:var(--mono);font-size:12.8px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+pre.prompt code{font-family:inherit}
+.copy{position:absolute;top:7px;right:8px;font:inherit;font-family:var(--sans);font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink-3);cursor:pointer;opacity:0;transition:opacity .15s}
+pre.prompt:hover .copy,.copy:focus{opacity:1}
+.copy.done{color:var(--accent-ink);border-color:var(--accent)}
+
+.group-h{display:flex;align-items:baseline;gap:12px;margin:38px 0 4px;padding-top:18px;border-top:1px solid var(--line)}
+.group-h h3{margin:0;font-family:var(--serif);font-size:23px}
+.group-h span{font-size:13px;color:var(--ink-3)}
+
+.table-wrap{overflow-x:auto;margin:18px 0 6px;border:1px solid var(--line-2);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:700;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td code{font-family:var(--mono);font-size:12.5px;background:var(--code-bg);color:var(--code-ink);padding:1px 6px;border-radius:5px}
+
+.steps{counter-reset:step;list-style:none;padding:0;margin:18px 0}
+.steps li{position:relative;padding:14px 18px 14px 58px;margin:10px 0;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;color:var(--ink-2)}
+.steps li::before{counter-increment:step;content:counter(step);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;line-height:1}
+.steps li b{color:var(--ink)}
+.steps li p{margin:4px 0 0;font-size:14.5px}
+
+.sources{font-size:14px}
+.sources li{margin:8px 0;line-height:1.7;overflow-wrap:anywhere}
+.sources .tagline{color:var(--ink-3);font-size:12.5px}
+
+footer{border-top:1px solid var(--line);padding:26px 0 50px;font-size:13px;color:var(--ink-3);line-height:1.8}
+footer p{color:var(--ink-3)}
+
+.to-top{position:fixed;right:22px;bottom:22px;z-index:30;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink-3);cursor:pointer;font-size:15px;display:none;align-items:center;justify-content:center}
+.to-top.show{display:flex}
+
+@media (max-width:980px){
+  .layout{display:block;padding:26px 0 70px}
+  nav.toc{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .tldr{grid-template-columns:1fr}
+  main{max-width:820px;margin:0 auto}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .wrap{padding:0 18px}
+  .topbar .in{padding-left:18px;padding-right:18px}
+  .compare{grid-template-columns:1fr}
+  .loop{flex-direction:column}
+  .loop .arr{transform:rotate(90deg);align-self:flex-start;margin-left:22px}
+  .loop-notes{grid-template-columns:1fr}
+  .timeline li{grid-template-columns:44px 1fr;gap:12px}
+  .timeline::before{left:44px}
+  .counter{grid-template-columns:repeat(5,1fr)}
+  .stats{grid-template-columns:1fr 1fr}
+  .rule{padding:16px 16px 14px}
+  .rule .no{min-width:0}
+  header.hero{padding-top:44px}
+}
+@media print{
+  .topbar,.to-top,nav.toc,.progress,.copy{display:none !important}
+  body{background:#fff;color:#000;font-size:11pt}
+  .layout{display:block;padding:0}
+  main{max-width:none}
+  .rule,.fig,.steps li,.stat,.tldr .card{break-inside:avoid}
+  a{color:#000;border:0}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<div class="topbar">
+  <div class="in">
+    <div class="brand">别再当 AI 监工了 · 自验收闭环 22 条铁律</div>
+    <div class="acts">
+      <button class="btn" id="themeBtn" type="button" aria-label="切换深浅色">深浅色</button>
+      <button class="btn" id="printBtn" type="button">打印</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+<header class="hero">
+  <p class="eyebrow">视频精读 · Addy Osmani × Claude Code</p>
+  <h1>别再当 AI 监工了<span class="thin">Claude Code 自验收闭环 22 条铁律</span></h1>
+  <p class="lede">每隔 5 分钟盯屏敲一次回车，你最多看住两三个 AI 窗口；把介入频率压到半天一两次，一个人就能并行跑几十个开发会话。这份整理把 B 站视频的拆解与 Addy Osmani 两篇长文的 22 条实战经验拼成一张完整的工程地图。</p>
+  <div class="meta-row">
+    <span class="chip">视频：<b>为什么叫QQ · 工程视角</b> · 10:26 · 2026-12-29</span>
+    <span class="chip">文 A：<b>《How I use Claude Code to build apps》</b> · 2026-12-15 · 10 条</span>
+    <span class="chip">文 B：<b>《12 条 Claude Code 使用技巧》</b> · 2026-12-26 · 12 条</span>
+    <span class="chip link"><a href="https://www.bilibili.com/video/BV1MA2HzCEQy/" target="_blank" rel="noopener">打开原视频 ↗</a></span>
+  </div>
+  <div class="tldr">
+    <div class="card">
+      <div class="k">核心指标</div>
+      <div class="v">你多久必须打断一次 Claude</div>
+      <div class="d">每 5 分钟盯一次 → 2–3 个并行；半天看 1–2 次 → 几十个并行。</div>
+    </div>
+    <div class="card">
+      <div class="k">核心方法</div>
+      <div class="v">要结果 + 硬约束，再给一套自验收手段</div>
+      <div class="d">放开实现路径，把「怎么证明做对了」做成机器能跑的东西。</div>
+    </div>
+    <div class="card">
+      <div class="k">每次介入只问一句</div>
+      <div class="v">「Claude 刚才缺了什么？」</div>
+      <div class="d">把缺的东西补进规则、Skill 或门禁，让它下次自己走完。</div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <div class="t">目录</div>
+  <a href="#why">01 为什么</a>
+  <a href="#timeline">02 视频五幕十节</a>
+  <a href="#rules-a">03 铁律 01–10</a>
+  <a class="sub" href="#r01">目标与对齐</a>
+  <a class="sub" href="#r03">可测性与自测</a>
+  <a class="sub" href="#r05">多 Agent 与验证</a>
+  <a class="sub" href="#r07">云端与上下文</a>
+  <a href="#rules-b">04 铁律 11–22</a>
+  <a href="#cases">05 关键案例与数据</a>
+  <a href="#deep">06 延伸：验证的工程化</a>
+  <a href="#plain">07 平民落地清单</a>
+  <a href="#cheatsheet">08 命令速查</a>
+  <a href="#sources">09 来源</a>
+</nav>
+
+<main>
+
+<section id="why">
+  <h2><span class="n">01 · 为什么</span>瓶颈不在模型，而在「你多久必须看一次」</h2>
+  <p class="lead">如果每个会话每 5 分钟就要你发一条提示词，你最多同时管两三个；如果一天只需要管一两次，你就能同时跑几十个。这个差距不在提示词写得多细，而在习惯：<strong>每次不得不介入时，先问「Claude 刚才缺了什么？」，然后尽量把缺的东西补上</strong>，让下一次它能靠自己走得更远。</p>
+  <p>Anthropic Claude Code 团队里，约 <strong>90%</strong> 的代码由 Claude 撰写和审查。支撑这个比例的不是更强的模型，而是<strong>自验收闭环（Verification Harness）</strong>：让应用能被机器启动、操作、观测、判定，每次改动都由证据把关。Addy Osmani 在验证长文里说得直白：没有验证循环，你只能同时跑一两个 Claude，因为你得自己检查所有东西；有了它，你可以并行跑几十甚至上百个。</p>
+
+  <figure class="fig">
+    <div class="compare">
+      <div class="col">
+        <div class="col-h">人肉监工</div>
+        <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="col-stat">1 人 : 2–3 个会话</div>
+        <div class="col-sub">每 5 分钟盯屏敲一次回车，所有判断都压在自己眼睛里。</div>
+      </div>
+      <div class="col win">
+        <div class="col-h">自验收闭环</div>
+        <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="col-stat">1 人 : 几十个会话</div>
+        <div class="col-sub">半天介入 1–2 次，只看证据与裁决。</div>
+      </div>
+    </div>
+    <figcaption>一个方块 = 一个并行会话。决定并行上限的不是模型能力，而是「你多久必须亲自看一次」。</figcaption>
+  </figure>
+
+  <figure class="fig">
+    <div class="loop">
+      <div class="node"><b>目标 + 硬约束</b><span>要什么结果 · 什么绝不许改</span></div>
+      <div class="arr">→</div>
+      <div class="node"><b>Claude 动手</b><span>写码 · 自己跑 · 自己试玩</span></div>
+      <div class="arr">→</div>
+      <div class="node"><b>机器自测</b><span>verify 技能 · 测试后门 · 截图 / 录屏</span></div>
+      <div class="arr">→</div>
+      <div class="node"><b>证据门禁</b><span>Stop Hook · /goal 裁判 · 盲审</span></div>
+      <div class="arr">→</div>
+      <div class="node key"><b>你只看证据</b><span>半天 1–2 次 · 合并或放行</span></div>
+    </div>
+    <div class="loop-notes">
+      <div><b>不过 → 打回重做。</b>失败或审查连续 3 轮仍不过，就停下来交人处理。</div>
+      <div><b>连续拦 8 次 → 第 9 次熔断放行。</b>防止死循环，把人从无意义循环里解放出来。</div>
+    </div>
+    <figcaption>自验收闭环的五个环节。闭环里每个「判定」都尽量交给机器，人只负责定义「什么算做完」和裁决难以撤销的改动。</figcaption>
+  </figure>
+
+  <div class="quote">
+    「如果每个会话每五分钟就需要你发一条提示词，你最多同时管两三个；如果一天只需要管一两次，你就能同时跑几十个。」
+    <cite>—— Addy Osmani</cite>
+  </div>
+</section>
+
+<section id="timeline">
+  <h2><span class="n">02 · 视频</span>五幕十节时间线：从「监工」到「验收者」</h2>
+  <p>视频用本地真实靶场复现了文中的关键实验：CSV 导出提速 80 倍、Stop Hook 连续拦截 + 第 9 次熔断、TLA+ 四步反例。以下是视频按时间轴展开的十节内容。</p>
+  <ol class="timeline">
+    <li><span class="ts">00:00</span><div class="body"><b>五分钟监工 vs 并行几十个会话</b><span>引出 Addy Osmani 的 22 条实战铁律与全片主线。</span></div></li>
+    <li><span class="ts">00:58</span><div class="body"><b>原则 #01：直接要完整结果</b><span>3D 滑雪游戏《Shred The Halls》起手示例 + 2 万行 CSV 导出提速 80 倍靶场实测。</span></div></li>
+    <li><span class="ts">01:58</span><div class="body"><b>动工前先让 AI 反向面试你 + 一次性 Artifact 拍板</b><span>先问清楚会改变设计的问题；主观取舍做成可拖滑块的交互网页。</span></div></li>
+    <li><span class="ts">02:51</span><div class="body"><b>全片核心：让应用可被机器自测</b><span>/verify 技能固化、固定随机种子 / 可步进时钟 / 自动驾驶测试后门、10 秒跑完 36 趟回归。</span></div></li>
+    <li><span class="ts">03:57</span><div class="body"><b>Stop Hook 自动门禁</b><span>Exit 2 自动打回返工；连续拦截后第 9 次熔断机制的实测。</span></div></li>
+    <li><span class="ts">04:46</span><div class="body"><b>深水区猎杀：零上下文红蓝对抗 + TLA+</b><span>全新子 Agent 互相证伪（3 轮封顶）；18 行 TLA+ 模型用 4 步击穿「完赛 3 秒庆祝窗口重开清零 496,682 分」的竞态漏洞。</span></div></li>
+    <li><span class="ts">06:17</span><div class="body"><b>规模化调度：云端 + /rc 手机远控 + 多 Worktree 隔离</b><span>claude --cloud、手机 /rc 远控、本地多 worktree 隔离端口与数据库。</span></div></li>
+    <li><span class="ts">07:18</span><div class="body"><b>400k 上下文压缩防失忆</b><span>clawdmus 存档键事故、≤200 行 CLAUDE.md 与 NOTES.md、/btw 与 /rewind。</span></div></li>
+    <li><span class="ts">08:16</span><div class="body"><b>工程提效插件与例行化</b><span>Token Weather / Blast Radius、/schedule 夜间巡逻、Review 三连问。</span></div></li>
+    <li><span class="ts">09:18</span><div class="body"><b>现实反转：越缺 Token，越需要自验收闭环</b><span>回应评论区「5 小时额度一下午烧完」：30 轮无验收的人工返工才最烧 Token；给出今晚就能落地的平民三步清单。</span></div></li>
+  </ol>
+  <p class="hint">章节标题与时间点取自视频简介，数值为视频靶场演示与两篇原文中出现的口径。</p>
+</section>
+
+<section id="rules-a">
+  <h2><span class="n">03 · 铁律 01–10</span>文章 A：把任务给对，让 Claude 自己验收</h2>
+  <p>文章 A《How I use Claude Code to build apps》（2026-12-15，X 长文）以《Shred The Halls》为案例，讲的是从终端到云端的一整套应用构建方法。十条经验按主题可以分成四组：<strong>把任务给对</strong> → <strong>把应用做成可自测</strong> → <strong>多 Agent 与形式化验证</strong> → <strong>云端调度与上下文</strong>。</p>
+
+  <div class="group-h"><h3>目标与对齐</h3><span>别把任务切碎，先把「要什么」和「怎样算完」说清楚</span></div>
+
+  <article class="rule" id="r01">
+    <div class="head"><span class="no">01</span><h3>胆子放大，直接要整个成品</h3><span class="badge a">文 A · #1</span></div>
+    <p>前几代模型弱，大家养成把任务拆成碎块的习惯，并一直留到现在。但大多数人对 Claude 的要求只用到了它能力的一小部分。<strong>直接描述最终结果和手感，不要指定框架和物理引擎</strong>；你把优先级说清楚，具体的微小决策让它自己做。</p>
+    <pre class="prompt"><code>做一个 3D 圣诞单板滑雪游戏，让我扮演 Clawd。从阳光明媚的山顶出发，在极光下的雪村收尾。滑行切雪要快，大跳台要感觉足够震撼，并且能在手机上玩。你自己试玩一遍，然后剪一段预告片给我。
+
+注意，我对细节和品质的要求极高，音效和配乐都要非常出彩。</code></pre>
+    <ul>
+      <li>老代码库同样好使，而且<strong>要录屏</strong>——录屏会逼着 Claude 真的把应用跑起来操作一遍：<em>「结账页在便宜的安卓手机上感觉很卡。找出原因，在不改支付接口的前提下压到 2 秒内，把优化前后的录屏发我。」</em></li>
+      <li>第一版之后，可以再要求「好上 5 到 10 倍」或「找出漏掉的 10 倍加速空间，给我前后耗时对比」。</li>
+      <li>写不出第一段话？让 Claude 先访谈你，再把你的回答整理成文——你答不上的问题，正是开工前最该定的事。</li>
+    </ul>
+    <p class="evidence">案例：《Shred The Halls》4 名滑手、3 种模式、3 公里雪道，全部在一个浏览器标签页里跑。</p>
+  </article>
+
+  <article class="rule" id="r02">
+    <div class="head"><span class="no">02</span><h3>跟一个 Claude 对话，让它去管其他 Claude</h3><span class="badge a">文 A · #2</span></div>
+    <p>复杂项目放进 Claude Projects：本质上是一个长周期对话 + 协调器。协调器把活派给多个子线程（每个是独立云机器上的完整 Claude Code 会话），统一向你汇报；后续追问会自动路由到有上下文的线程。</p>
+    <ul>
+      <li>一条消息拆出四个子线程：雪崩卡顿、极光太暗、幽灵滑手赛跑、暂停菜单崩溃，一起塞进去；之后发现烟花掉帧，也能自动路由到已在排查卡顿的线程。</li>
+      <li>在 Project 指令里写清「何时该打断我」：可逆改动直接拍板、改存档格式或合并代码先问、<strong>碰同一批文件的任务放同一个线程</strong>、边做边提交并推送。</li>
+      <li>终端等价做法：让一个会话当总控编排者，把任务派给各自 git worktree 里的后台子 agent，再验收结果。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r04">
+    <div class="head"><span class="no">04</span><h3>在 Artifacts 里做主观决策</h3><span class="badge a">文 A · #4</span></div>
+    <p>光看文字方案，决定不了镜头该跟在身后 3.4 米还是 7 米；踩上滑雪板滑五秒立刻就知道。<strong>遇到品味和手感的选择题，直接要一个 Artifact</strong>——由 Claude 发布到私密链接的可交互实时页面。</p>
+    <pre class="prompt"><code>为极光森林路段做一个包含三种镜头的 Artifact。凡是你靠猜定下的参数都加上滑块，再放一个按钮，把我的选择一键复制成提示词。</code></pre>
+    <ul>
+      <li>一次性小工具用完即弃（同一瞬间、同一趟滑行的三个机位并排），也可以长期保留随开发更新。</li>
+      <li>同事 Felix Rieseberg 重做个人网站：约 25 版原型、挑中的各再要 5 种变体、总共约 60 个线程，大部分在手机上干完。</li>
+      <li>做全新应用时，先要一个可点击跳转的主流程 UX 原型，改顺眼后再让 Claude 照着做真正的应用。</li>
+      <li>最后一定要自己上手玩：Claude 能告诉你「按住上键能跑赢雪崩」，但「这对一个五岁小孩算不算太简单」只有你能拍板。</li>
+    </ul>
+  </article>
+
+  <div class="group-h"><h3>可测性与自测</h3><span>全片最重要的一条：让应用能被机器驱动和验收</span></div>
+
+  <article class="rule" id="r03">
+    <div class="head"><span class="no">03</span><h3>把应用做成 Claude 自己能上手用的样子</h3><span class="badge a">文 A · #3 · 全片核心</span></div>
+    <p>如果整篇只带走一条，就是这条。给 Claude 检查作业的能力 = 给它<strong>操作应用并看到结果</strong>的途径。游戏里内置了三样东西：</p>
+    <ul>
+      <li><strong>固定随机种子</strong>：每次运行完全可复现；</li>
+      <li><strong>可单步推进的时钟</strong>：做起「30 秒后」的事只要一毫秒；</li>
+      <li><strong>自动驾驶 / 无头模式</strong>：不用人点，任意滑手可从任意米数出发、任意帧暂停、关掉渲染加速逻辑。</li>
+    </ul>
+    <p>于是 Claude 能在约 10 秒内跑完 36 趟（约一小时真人滑行），覆盖全部 4 名滑手 × 3 种模式 × 3 种操作；并发现 4 名滑手里有 2 位只要一直按住上方向键就能赢。放到业务应用上，就是<strong>带种子数据的测试库、测试账号、直达冷门状态的入口链接</strong>——在下一个新功能之前先建这些基建。</p>
+    <pre class="prompt"><code># 固化成技能：.claude/skills/verify/SKILL.md
+把「怎么启动应用、怎么选滑手、怎么直接跳到圣诞老人之跃」写进 verify 技能，
+提交代码前自动调用它做一次验证。终端里也可以用 /verify。</code></pre>
+    <pre class="prompt"><code>/goal 任何滑手都不能只靠按住上方向键赢得比赛，但自动驾驶使用全部四名滑手都必须能赢。不得修改滑雪板操控手感或测试代码。每轮打印排名表。跑到 25 轮后停止。</code></pre>
+    <p>设好 <code>/goal</code> 后，每轮结束由第二个模型来验收；它只看得到对话记录，所以要让 Claude <strong>把证据打印出来</strong>，并写明哪些东西不许改（否则最省事的钻空子方式就是把比赛改成谁都赢不了）。<strong>绝不让 Claude 动测试代码</strong>：能改评判自己的检查，这套检查就失效了。</p>
+  </article>
+
+  <div class="group-h"><h3>多 Agent 与形式化验证</h3><span>用「陌生视角」和「穷举」去猎杀你没想到的 bug</span></div>
+
+  <article class="rule" id="r05">
+    <div class="head"><span class="no">05</span><h3>让子 Agent 互相「吵架」</h3><span class="badge a">文 A · #5</span></div>
+    <p>不需要先画一套公司组织架构；关键是<strong>给每个 Agent 喂多少上下文</strong>。</p>
+    <ul>
+      <li><strong>旁支任务给完整上下文</strong>：<code>/subtask</code> 拉起知晓当前对话全部来龙去脉的子 Agent；<code>/fork</code> 把当前对话克隆进新会话另辟蹊径。</li>
+      <li><strong>审查与挑刺几乎什么都别给</strong>：全新子 Agent 不知道代码「按理说应该怎么工作」，直接把应用扔给它、让它想办法玩坏。没看过开发对话的 Claude 就揪出：按 V 切宽视角后，暂停菜单仍显示追尾视角。<code>/code-review</code> 可对 diff 自动做这种盲审。</li>
+      <li><strong>别让审查循环无限</strong>：内部有个 PR 一夜连跑五十多轮审查和修复，最后还是作者手动叫停。三轮过后还在不停冒新问题，就该退一步重新审视整体方案。</li>
+      <li><strong>大规模拉网，每人一块切片</strong>：说一句 Use a workflow，Claude 写脚本并行调度一批 Agent；每条发现再派一个全新 Agent 尝试证伪；<strong>只输出能稳定复现的问题</strong>。</li>
+    </ul>
+    <pre class="prompt"><code>用 workflow 对整座山的 9 个区域做压力测试：倒着落地、侧面撞栏杆、半空中按暂停。
+把每条发现的问题都派给一个全新的 Agent 去尝试证伪。
+只输出能够稳定复现的问题。</code></pre>
+    <p class="evidence">最后两句话千万别删，否则你整个下午都要用来人工核实一堆听着像那么回事的假 bug。</p>
+  </article>
+
+  <article class="rule" id="r06">
+    <div class="head"><span class="no">06</span><h3>把 TLA+ 对准你的状态机</h3><span class="badge a">文 A · #6</span></div>
+    <p>有些 bug 只在没人试过的事件先后顺序下才会触发。<strong>TLA+ 定义状态，模型检验器穷举所有执行顺序</strong>；以前没空学，现在让 Claude 写。Claude Code 作者 Boris Cherny 也曾用 Lean 对 Agent SDK 做过类似的事：几条提示词攒出 16 个修 bug 的 PR。</p>
+    <pre class="prompt"><code>用 TLA+ 给同步逻辑建模，用英文/白话列出所有不变量。
+在真实代码里逐个复现反例，确认复现后再动手修复。</code></pre>
+    <ul>
+      <li><strong>滑雪游戏的真实案例</strong>：Claude 写了一个 18 行模型，只有一条规则「只要完赛，成绩就必须算数」；检验器走 4 步就击穿了它——冲线后有 3 秒庆祝动画，动画播完才保存分数；这 3 秒里点暂停再点重开，496,682 分的成绩直接清零，个人最高仍为 0。修法一行：完赛立即落盘。</li>
+      <li>36 趟自动试玩一次也没撞上，因为自动驾驶从不会急着重开。</li>
+      <li><strong>时序错乱用 TLA+</strong>；对所有输入都恒成立的性质（连击倍率永远不超 10、退款绝不大于实付）用 <strong>Lean</strong>。两者验证的都是抽象模型，模型本身也可能写错——务必亲眼读规则，并要求在真实代码里复现。</li>
+      <li>不想碰 TLA+，就用属性测试（fast-check / Hypothesis）生成成千上万组随机输入猛砸它，包括中途暂停和重开。</li>
+    </ul>
+  </article>
+
+  <div class="group-h"><h3>云端调度与上下文</h3><span>合上电脑继续干，把「为什么」留在磁盘上</span></div>
+
+  <article class="rule" id="r07">
+    <div class="head"><span class="no">07</span><h3>合上笔记本电脑</h3><span class="badge a">文 A · #7</span></div>
+    <p>预告片 17 个镜头、1,400 帧逐帧渲染，没必要盯着干等；文中所有试玩测试也都在云端跑完。<strong>云端会话合上笔记本照样跑</strong>，走到哪都能拿手机回复。需要边看边提反馈时继续互动；一旦明确「做完是什么样」，直接交出去。</p>
+    <ul>
+      <li>需要公司 VPN 或本地模拟器测触控输入的任务，指定跑在自己机器上即可；云端与本地可以混用。</li>
+      <li><strong>离开电脑前</strong>：给 main 分支加保护，配好 auto mode。<strong>云端 Project 线程不执行你本地仓库的 hooks 或权限规则</strong>，所以必须卡住的检查写进 CI，并尽量少暴露密钥。</li>
+      <li>本地再加一层保险：把所有不可逆操作写进 deny rules（如丢弃未提交改动），它们在 auto mode 介入之前由 Claude Code 优先拦截。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r08">
+    <div class="head"><span class="no">08</span><h3>把本地会话当成收件箱来用</h3><span class="badge a">文 A · #8</span></div>
+    <p>有些活还得本地跑：没有 GPU 的云端会话渲染一帧要 1–3 秒，截张静态图够用，但看不出雪崩特效到底流不流畅。</p>
+    <ul>
+      <li>终端里 <code>claude agents</code> 一览所有后台会话；直接敲一条新任务，会自动切进干净的新 worktree 再改代码。</li>
+      <li>桌面端会话之间可以互发消息：问其中一个「我手里哪些会话需要我处理？幽灵滑手和对手节奏这两边的改动快冲突了吗？」；按住 Option（Win/Linux 为 Alt）点击会话可并排分屏。</li>
+      <li>小配置三件套：把开发用 <code>.env</code> 写进 <code>.worktreeinclude</code>；给每个 worktree 独立端口和独立数据库；<code>worktree.baseRef</code> 设为 <code>head</code>，基于本地未推送提交开新 worktree。</li>
+      <li>可信仓库里，前台会话干完活跑 <code>/ship</code>：自己提 PR、做代码审查、一路死磕 CI 报错和评论意见，直到完全可合并。</li>
+      <li>按风险分级：菜单文字拼写绿色即可合；滑雪手感要人跑一遍；改存档格式、会被后续代码效仿的核心架构，必须人读代码或复核证据。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r09">
+    <div class="head"><span class="no">09</span><h3>放心让它压缩上下文，把「为什么」写进磁盘</h3><span class="badge a">文 A · #9</span></div>
+    <p>1M 上下文模型默认大约在 <strong>400k Token</strong> 触发压缩，建议别去调这个阈值。判断标准只有一个：<strong>如果新开一个会话，只靠磁盘上现有的文件能不能接手干下去？</strong>负责试玩的那个会话拿到了全部源码、却完全没看过开发对话，结果几分钟内就顺利开滑。</p>
+    <p>代码能留下来「长什么样」，唯独留不下来「为什么」。游戏的存档键名叫 <code>clawdmus</code>，谁也没写原因；要是后来有人觉得不工整顺手改成游戏名，所有老玩家解锁的滑雪板就会瞬间清空。根目录的 <code>CLAUDE.md</code> 每次压缩后都会重新加载，把这类备忘放在里面：</p>
+    <pre class="prompt"><code># 根目录 CLAUDE.md
+长任务过程中维护一份 NOTES.md，写清目标、做过的决定及原因、没走通的路、下一步做什么。
+每次上下文压缩后先读它。
+不要重命名 clawdmus 存档键名，老存档都依赖它。</code></pre>
+    <ul>
+      <li>插嘴问旁支问题用 <code>/btw</code>；走歪了想退回用 <code>/rewind</code>；压缩时顺便告诉它下一步：<code>/compact 保留切雪手感和镜头决策，下一步做预告片</code>。</li>
+      <li>路走得太歪撤不回来时，直接丢弃这版产物，让它把踩坑学到的写下来，带一段更好的开场提示词新开会话。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r10">
+    <div class="head"><span class="no">10</span><h3>让 Claude 替你打造趁手工具</h3><span class="badge a">文 A · #10</span></div>
+    <p>心里冒出「要是 Claude Code 能多干点什么就好了」的念头，直接描述出来，让它给你写一个 Mod（终端和桌面端都能跑）。比如两个小工具：</p>
+    <ul>
+      <li><strong>Blast Radius</strong>：遇到危险命令自动暂停，亮出即将改动的内容。</li>
+      <li><strong>Token Weather</strong>：给上下文窗口做「天气预报」，输入框上方随时显示余量。</li>
+    </ul>
+    <p><strong>同一件事做多了，就把它自动化</strong>：同一个毛病纠正过两遍 → 立刻写成一条 lint 规则；有 bug 从眼皮底下溜过去 → 问一句「当初哪项检查本该拦住它」，让 Claude 把修 bug 和补检查一并做了；发现自己老在重复发同一段提示词 → 直接设成定时任务，连第一句都省了。</p>
+    <pre class="prompt"><code>/schedule 每天夜里用全部滑手跑遍 Shred The Halls 的所有模式。
+只要发现任何角色卡死或者高分没存上，就开一个带复现步骤和修复方案的 PR；一切正常就结束。</code></pre>
+    <ul>
+      <li>早起看到不想合并的 PR，把 Claude 漏掉的判断补进上面这段定时提示词，第二天夜里它就懂了。</li>
+      <li>每逢新模型发布，跑一遍 <code>/doctor prompt-audit</code>，把配置里为老模型写的过时指令清一清。</li>
+    </ul>
+    <div class="quote">今晚就试试：挑那个你一直拖着没敢动的大任务。写一段话讲清你要什么，顺便要一段演示视频，然后安心睡觉去。第二天早上，想想你最想补发的「第二条消息」是什么，再问它：当初要给你什么，你才能靠自己一步走到这里？<cite>—— 文 A 结尾</cite></div>
+  </article>
+
+</section>
+
+<section id="rules-b">
+  <h2><span class="n">04 · 铁律 11–22</span>文章 B：12 条把 Claude 用成大工的实操技巧</h2>
+  <p>文章 B（2026-12-26，X 长文）面向 Claude 桌面应用与云端环境，每条都带可直接复制的提示词或配置。按顺序读下来，正好是一条<strong>「让 Claude 能自验 → 给大任务 → 防返工 → 管权限 → 跑云端 → 审改动」</strong>的流水线。</p>
+
+  <article class="rule" id="r11">
+    <div class="head"><span class="no">11</span><h3>先教会 Claude 启动和测试应用</h3><span class="badge b">文 B · #1</span></div>
+    <p>测试通过 ≠ 应用能跑起来。复杂项目启动要访问令牌、数据库初始化、特殊命令，Claude 需要几轮尝试才能摸清；新会话又继承不了这些经验。<strong>专门安排一次「学习会话」，把它整理成一个可复用的 Skill</strong>，再用 <code>/verify</code> 让它检查改动是否真的在运行的应用里生效。</p>
+    <ul>
+      <li>在一个小型演示服务器项目里，Claude 约半分钟写完一个 Skill，记录启动命令、所需令牌和基本测试流程；过程中还发现「向未知端口发请求会让整个服务器崩溃」——以前没人查过。</li>
+      <li>把 Skill 提交进仓库前一定要<strong>人工审查</strong>：团队成员和其他会话（包括云端）都会调用它。</li>
+      <li>桌面端可用 Browser 窗格打开应用实时操作；验证本身值得长期投入：端到端测试、功能地图、属性测试、TLA+、Lean、多智能体对抗性审查。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r12">
+    <div class="head"><span class="no">12</span><h3>把完整的问题交给 Claude，别只让修一个局部</h3><span class="badge b">文 B · #2</span></div>
+    <p>只让它修某一次崩溃，模型就只会围着这个具体问题转；但真正要解决的是「让整个应用不再出现同类崩溃」。把<strong>完整目标</strong>交给它，同时给它必要的信息：崩溃报告、版本与提交的对应关系、复现步骤。</p>
+    <pre class="prompt"><code>查看 crash-reports/ 中的崩溃报告，找出其中大多数崩溃背后的原因。
+复现每一个崩溃，修复它，并向我展示它不再发生。
+然后告诉我你缺少哪些访问权限，以便你可以在我不用介入的情况下每周都做这件事。</code></pre>
+    <p>在一个有 12 份崩溃报告的演示项目里，Claude 把 11 份追到两个根因，并复现、修复、补测试；剩下 1 份明说看不懂，并列出了若要每周独立执行还缺哪些权限。</p>
+    <ul>
+      <li>不知道如何放大任务？从最近交给它的小任务往上提一级：修这个测试 → 修所有不稳定的测试并保证不再复发；修这个 bug → 遍历用户反馈队列，逐一修复并验证。</li>
+      <li>挑一个具体领域，仔细读它最初完成的几项修复；留意它在末尾要的访问权限——那往往就是下一步该接入的数据和工具（桌面端可用提示框旁的 + 连接连接器）。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r13">
+    <div class="head"><span class="no">13</span><h3>明确最终结果，把执行步骤留给 Claude</h3><span class="badge b">文 B · #3</span></div>
+    <p>把流程规定死（先做 A、结果存到某文件、再启动另一个 Agent）会限制它找到更高效的路径。<strong>说清结果、硬约束、完成标准，具体过程交给它</strong>。CSV 导出从 3.2 秒压到 40 毫秒就是这么来的：原始提示词并没告诉它该优化哪个瓶颈。</p>
+    <pre class="prompt"><code>src/export.js 中的 CSV 导出太慢了。让导出 20000 条读数耗时低于 100 毫秒，输出与现在相同，并且所有测试仍然通过。
+如何实现由你决定。向我展示优化前后的耗时。</code></pre>
+    <ul>
+      <li>关键在<strong>可量化目标</strong>：Claude 可以测量、反复调整直到达标。挑一个有挑战但仍可能实现的目标。</li>
+      <li>长任务用 <code>/goal</code>，让另一个模型判断是否达标；拿不到数字时，用失败的测试、截图或旧版本作对照。</li>
+      <li>约束仍要写清：哪些文件不能改。至于步骤，除了发布等关键环节需要严格遵循流程之外，不必事无巨细。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r14">
+    <div class="head"><span class="no">14</span><h3>大任务启动前，让 Claude 先「采访」你</h3><span class="badge b">文 B · #4</span></div>
+    <p>复杂任务前有大量细节要定，人很容易漏。Claude 缺信息就开工，可能基于错误假设干几小时，最后才发现方向错了。<strong>先让它读代码，再接受它的采访</strong>。</p>
+    <pre class="prompt"><code>我想让客户从这个项目中以 CSV 格式下载他们的潮汐历史记录。
+在你规划或编写任何内容之前，先看看代码，然后针对仍然不清楚的地方采访我。
+一次问一个问题，从那些我的回答会改变设计的问题开始，每个问题都给出你的最佳猜测。
+当剩下的问题不再重要时就停止，并总结我们决定了什么。</code></pre>
+    <ul>
+      <li>例：Claude 读完代码的第一个问题是「这个项目究竟只负责生成文件，还是也要处理客户身份识别与文件下载流程？」——同时给出初步判断，让你快速回应。</li>
+      <li>趁自己还在电脑前完成这轮沟通，再把讨论结果交给云端会话继续执行。</li>
+      <li>不熟代码库？先来一轮 <strong>Blindspot Check</strong>（前 Claude Code 工程师 Thariq Shihipar 提出）：让 Claude 帮你发现「你还没意识到自己不知道什么」。</li>
+      <li>执行过程中的新情况：要求它维护 <code>implementation-notes.md</code>——不得不偏离共识、选择更安全的方案时，写下做了什么、为什么；你回来时先读这个文件。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r15">
+    <div class="head"><span class="no">15</span><h3>用第二个 Claude 反证第一个 Claude 的结论</h3><span class="badge b">文 B · #5</span></div>
+    <p>让 Claude 检查自己的分析，本质上还是在让它验证自己已有的假设。<strong>引入一个全新、相互隔离的子 Agent，去尝试推翻前一个的结论</strong>——它不知道代码「本该怎样」，会直接跑起来把问题试出来。</p>
+    <pre class="prompt"><code>让一个子 Agent 列出 server.js 中所有有问题的地方。
+然后让第二个全新的子 Agent 通过运行代码来尝试证明每一条发现都是错的。
+只向我展示那些经得起检验的发现，以及你运行了什么。</code></pre>
+    <ul>
+      <li>效果：在演示服务器项目里，第二个 Agent 启动应用、发送错误请求，整理出问题清单（大部分附带真实运行过的命令），纠正了第一个 Agent 的部分判断，还找到两种导致服务器崩溃的方式。</li>
+      <li>不只用于代码：写作时也可以让第二个子 Agent 专门检查是否存在缺乏证据支持的论断。</li>
+      <li>多开一个子 Agent 更耗资源，优先用在关键代码上；桌面端可在 Background tasks 窗格看进度。</li>
+      <li>如果问题涉及竞态条件（比如两个工作进程争抢同一项任务），进一步让 Claude 用 TLA+ 建模，找出事件序列，并在改代码前先在真实环境复现。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r16">
+    <div class="head"><span class="no">16</span><h3>用 Stop 钩子，在完成任务前自动跑测试</h3><span class="badge b">文 B · #6</span></div>
+    <p>防止 Claude 在测试还没过时就收工：配置 Stop 钩子，在它即将结束任务时自动跑测试；失败就给 <strong>Exit code 2</strong>，Claude 会被打回继续修改。</p>
+    <pre class="prompt"><code>{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "npm test &gt;&amp;2 || { echo 'Tests failed'; exit 2; }" }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+    <ul>
+      <li><strong>写进 .claude/settings.json 并提交仓库</strong>：桌面端和云端会话使用同一仓库时都会执行同样的规则。</li>
+      <li><strong>Project 里的线程不会运行这个钩子</strong>，那部分要靠 CI 兜底。</li>
+      <li><strong>连续阻止 8 次后放行第 9 次</strong>（Claude Code 的防死循环上限）；每次调用工具时计数器重置。</li>
+      <li><strong>别和原始提示词打架</strong>：比如你要求「只改一个文件」，但真正修复需要改第二个文件，Claude 不敢改、钩子又不断拦截，就形成死循环。启用前先确保测试是绿的；测试太慢就只把一部分测试放进 Stop。</li>
+      <li>测试只覆盖人能想到的场景，不能替代「把应用真的跑起来」的验证。</li>
+    </ul>
+    <div class="counter" aria-hidden="true"><i class="blk">1拦</i><i class="blk">2拦</i><i class="blk">3拦</i><i class="blk">4拦</i><i class="blk">5拦</i><i class="blk">6拦</i><i class="blk">7拦</i><i class="blk">8拦</i><i class="pass">9放</i></div>
+    <p class="evidence">连续拦截上限：前 8 次 Exit 2 打回，第 9 次强制放行，避免无限循环。</p>
+  </article>
+
+  <article class="rule" id="r17">
+    <div class="head"><span class="no">17</span><h3>同一个错纠正两次，就把它写成规则</h3><span class="badge b">文 B · #7</span></div>
+    <p>一次对话里的纠正带不到下一个会话。同一个错误出现第二次，就写进项目的 <code>CLAUDE.md</code>。</p>
+    <pre class="prompt"><code>你又用了旧的日期辅助函数。往 CLAUDE.md 中添加一条简短的规则，这样下次就不会再发生，
+说明新的辅助函数在哪里，并在保存前把那行给我看。</code></pre>
+    <ul>
+      <li>不是所有问题都能靠规则解决：继续追问「<strong>你本来需要看到什么才能第一次就做对？</strong>」——答案是日志、工单还是设计文档？如果它能通过工具集成拿到，后续任务都会受益。</li>
+      <li><strong>CLAUDE.md 控制在 200 行左右</strong>；更长、更复杂的操作流程单独做成 Skill，而不是不断往规则文件里堆。</li>
+      <li>这些文件都在仓库里，云端会话也能读到；定期清理，尤其在换模型之后，用 <code>/doctor prompt-audit CLAUDE.md</code> 查看哪些规则该删该改（批准前不会直接动文件）。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r18">
+    <div class="head"><span class="no">18</span><h3>用自然语言写清 Auto Mode 的权限边界</h3><span class="badge b">文 B · #8</span></div>
+    <p>自动模式能自主判断执行什么操作，但不意味着可以放任。像对新同事交代工作一样说清楚：哪些能做、哪些不能（比如某个文件夹不能被替换）。</p>
+    <ul>
+      <li><strong>soft_deny</strong>：限制不希望它做的操作，你明确要求时可以覆盖；<strong>hard_deny</strong>：不可覆盖的硬限制；<strong>allow</strong>：放行经常触发确认的常见操作；规则列表里始终保留 <code>$defaults</code>。</li>
+      <li>权限规则写进 <code>~/.claude/settings.json</code>（桌面和终端都读），不写项目自己的 settings；<strong>云端运行在另一台机器上读不到本地设置</strong>，所以同样的要求还要以普通文字写进仓库根目录的 CLAUDE.md。</li>
+      <li>对绝对不能改的文件夹，只靠 soft_deny 不够——自动模式可能没检查就批准项目内编辑。还要在仓库的 <code>.claude/settings.json</code> 里加硬性拒绝：<code>Edit(data/tide-archive/**)</code>（保留 soft_deny 用来限制 <code>rm</code> 之类的 shell 命令）。</li>
+      <li>终端用户可在 <code>/permissions</code> 的 Auto mode 标签配置，或用 <code>/auto-mode-setup</code> 生成初始配置。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r19">
+    <div class="head"><span class="no">19</span><h3>长任务交给云端，不必一直开着笔记本</h3><span class="badge b">文 B · #9</span></div>
+    <p>桌面应用启动会话时选 Cloud 环境；本地跑到一半的任务可点会话标题旁的「⋯」→ <strong>Continue in cloud</strong>。每个云端会话跑在独立仓库副本上，可同时开多个并行。</p>
+    <ul>
+      <li>不想管多个会话，就用 Project 指定最终目标，让 Claude 自行启停、统一汇报（文中提到当时仍是测试阶段）。团队里很多人 90% 以上的工作就是这样完成的。</li>
+      <li>GitHub 连一次后，推送到 GitHub 云端就能拉到当前分支；本地切云端时会带一份对话摘要，并提示是否传文件。</li>
+      <li>必须在本地跑、又不想盯着：<code>/rc</code> 开 Remote Control，手机上看进展。前提是笔记本开机、会话活跃、用 Claude 账号（非 API key）登录，Team/Enterprise 需组织者开启。</li>
+      <li>终端：<code>claude --cloud "Fix the flaky test in auth.spec.ts"</code> 直接起云端任务；<code>/desktop</code> 把会话转进桌面应用；<code>claude --teleport</code> 把云端会话迁回终端（迁之前确保本地改动已提交或暂存、同一仓库、Claude 已推分支）。</li>
+      <li>作者近期的另一种用法：散步时用语音（Claude Duet 和 Claude Code 语音）把想法讲给 Claude，回来时改动、PR 和视频预览已经准备好了。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r20">
+    <div class="head"><span class="no">20</span><h3>重复性工作设成云端定期任务</h3><span class="badge b">文 B · #10</span></div>
+    <p>同一工作已经让 Claude 做过两次，就考虑设成定期任务：桌面端侧边栏 Scheduled → New task → 选 Cloud 和仓库 → 设时间（如每周一 9:00）。</p>
+    <pre class="prompt"><code>查看我们最近的 CI 运行记录，挑出最不稳定、且还没有打开的拉取请求的测试。修复它的根因。
+然后打开一个草稿拉取请求，展示它之前失败，而现在连续通过 20 次。
+如果你找不到这样的测试，或者无法复现它，就跳过拉取请求，并告诉我你检查了什么。</code></pre>
+    <ul>
+      <li>首次自动化：优先选<strong>重复性高、容易审查、长期存在</strong>的工作，从一个仓库里的一个任务开始。</li>
+      <li>PR 质量不好：手动修完，同时要求 Claude 更新任务指令，避免下次再犯。</li>
+      <li>数据：Boris Cherny 的每日自动化任务在几周内、多个应用中创建了 <strong>388 个 PR</strong>，其中 <strong>180 个</strong>经人工审查后合并。</li>
+      <li>注意：需要订阅 + GitHub 仓库，计入额度；GitHub 上的操作以你本人身份进行，注意权限与连接器（默认继承全部已连连接器，无关的移除）。当时为研究预览；终端用 <code>/schedule</code>。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r21">
+    <div class="head"><span class="no">21</span><h3>让 Claude 把 PR 准备到可以合并</h3><span class="badge b">文 B · #11</span></div>
+    <p>代码写完后的收尾最耗时：建 PR、等 CI、修拼写、重跑、回应评论。<code>/ship</code> 帮你推进到「等待合并」，最终是否合并仍由人决定。</p>
+    <ul>
+      <li>用前先 <code>git status</code>：<code>/ship</code> 会提交所有未提交改动（包括忘掉的临时文件），而且只按<strong>文件名</strong>查密钥，不查文件内容。</li>
+      <li>桌面端在 Terminal 窗格跑 <code>git status</code>，聊天窗里 <code>/ship</code>；可能会弹 Allow 确认卡，期间会话保持打开、电脑保持唤醒、分支处于检出状态。</li>
+      <li><code>/ship low</code> 轻量审查，<code>/ship stop</code> 停止；提前关闭自动合并；合并权限重要就用分支保护。</li>
+      <li>云端尚不支持 <code>/ship</code>：云端会话直接建 PR，在 Changes 卡片旁的「⋯」开 Auto-fix，自动响应测试失败与审查意见（需安装 Claude GitHub App）。</li>
+      <li>版本要求：GitHub 用户 Claude Code ≥ 2.1.333，Windows ≥ 2.1.339，已登录 GitHub CLI；公开仓库不在应用里直接提交，需先在分支提交并通过终端 <code>/ship</code>；GitLab / Bitbucket / Azure DevOps 需 ≥ 2.1.348；用 API key 或云服务商时暂时只有代码审查和有限监控。</li>
+    </ul>
+  </article>
+
+  <article class="rule" id="r22">
+    <div class="head"><span class="no">22</span><h3>审代码之前，先问清哪些改动最值得看</h3><span class="badge b">文 B · #12</span></div>
+    <p>长任务一次产出大量改动，人能投入的审查时间有限。读代码前先让它做一次摘要，把注意力放到「一旦出错最难撤销」的地方。</p>
+    <pre class="prompt"><code>在我阅读代码之前：这些改动中，哪些如果出错了会最难撤销？
+对每项改动，展示你运行了什么来检查它。
+然后列出你没有检查的内容，以及你做出的、我应该知道的任何决定。</code></pre>
+    <ul>
+      <li>CSV 优化案例里，Claude 说明它用同一组数据对比了新旧输出，并指出原始代码有一条值得注意的逻辑（同名站点的同一分钟数据会合并成一行）被原样保留。</li>
+      <li>这些结论来自 Claude 的自我报告，最好<strong>亲自重复其中至少一项检查</strong>。</li>
+      <li>桌面端：点 Changes 卡片里的 <code>+12 −1</code> 打开差异视图，悬停某行点 + 加审查意见；云端差异视图可能看不到未推送的改动，先提交推送；终端用 <code>/diff</code>（需 Git 仓库、<code>/tui fullscreen</code>、终端宽 ≥ 110 列）。</li>
+      <li>优先看身份验证、计费、数据删除、数据库迁移这些「错了很难退回去」的改动；其余交给应用验证、双 Agent 审查与 Stop 钩子。</li>
+      <li>Claude 还在跑时想临时提问：<code>Cmd+;</code>（Windows 为 <code>Ctrl+;</code>）或 <code>/btw</code> 打开侧边聊天——它能读当前会话，但回答不会进主对话。</li>
+    </ul>
+  </article>
+
+</section>
+
+<section id="cases">
+  <h2><span class="n">05 · 案例</span>关键数字：这些经验是被什么量出来的</h2>
+  <p>以下数字来自视频靶场实测与两篇原文（含验证长文）中引用的案例。它们不是承诺收益，而是说明：该把精力投在哪、投入之后能观测到什么。</p>
+  <div class="stats">
+    <div class="stat"><div class="v">36 趟 / 10 秒</div><div class="t">自动试玩回归，覆盖 4 滑手 × 3 模式 × 3 操作，≈ 1 小时真人滑行</div></div>
+    <div class="stat"><div class="v">3.2s → 40ms</div><div class="t">CSV 导出 2 万行，提速约 80 倍，输出保持一致</div></div>
+    <div class="stat hot"><div class="v">496,682 → 0</div><div class="t">3 秒庆祝窗口里「暂停→重开」把成绩清零的竞态，36 趟自动试玩全没撞上</div></div>
+    <div class="stat ok"><div class="v">8 + 1</div><div class="t">Stop Hook 连续拦截 8 次后，第 9 次强制放行防死循环</div></div>
+    <div class="stat"><div class="v">39 → 3–10</div><div class="t">可靠性清单 39 条，每个 diff 只触发其中 3–10 条</div></div>
+    <div class="stat"><div class="v">388 → 180</div><div class="t">夜间定时任务数周产出的 PR / 其中经人工审查被合并</div></div>
+    <div class="stat"><div class="v">90%</div><div class="t">Claude Code 团队由 Claude 撰写和审查的代码占比</div></div>
+    <div class="stat"><div class="v">3 轮</div><div class="t">失败或审查连续 3 轮不过，就停下来交人处理</div></div>
+  </div>
+
+  <h3>TLA+ 四步反例：3 秒窗口如何吞掉 496,682 分</h3>
+  <p>TLA+ 模型只有 18 行、一条规则：「只要完赛，成绩就必须算数」。模型检验器第 4 步就找到反例——问题不在滑雪，也不在存档，而在「冲线到写盘之间那 3 秒」。</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>步骤</th><th>发生什么</th><th>状态</th></tr></thead>
+    <tbody>
+    <tr><td><code>1</code></td><td>冲过终点线</td><td>本局 496,682 分，成绩已产生</td></tr>
+    <tr><td><code>2</code></td><td>播放 3 秒冲线庆祝动画</td><td>尚未写入存档</td></tr>
+    <tr><td><code>3</code></td><td>动画期间点「暂停 → 重开」</td><td>状态被重置，写盘被跳过</td></tr>
+    <tr><td><code>4</code></td><td>回到主界面</td><td>个人最高纪录仍为 0；<strong>修复只有一行：完赛立即落盘</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">自动驾驶从不急着重开，所以 36 趟自动试玩一次也没撞上。凡是自动保存、重试队列、状态同步类逻辑，都值得让 Claude 用 TLA+ 建模、用白话列出不变量、逐个反例在真实代码里复现后再修。</p>
+
+  <h3>三种值得投资的测试</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>测试类型</th><th>它抓什么</th><th>要点</th></tr></thead>
+    <tbody>
+    <tr><td><strong>E2E 端到端</strong></td><td>真实用户流程（加购物车→结算→确认页）</td><td>最难造假：要么整个功能可用要么不可用；有明确的完成标准；能给截图和描述。首选，如果只投一类就选它。</td></tr>
+    <tr><td><strong>属性测试</strong></td><td>人容易忽略的边界</td><td>写下你认为绝不会被打破的断言，用 fast-check / Hypothesis / proptest 生成几千组输入去砸：往返编码、不变量、幂等、等价性。</td></tr>
+    <tr><td><strong>差分测试</strong></td><td>大规模迁移里应有的行为差异</td><td>新旧系统同输入对比结果；用随机输入或生产流量样本；归一化无关因素；保留「已批准差异」清单。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">要避开的失败模式：测试 flaky 会让 agent 学会「重跑」而不是修代码；测试太慢会让它少跑几批、更难定位；重测试放到提交前再跑。</p>
+</section>
+
+<section id="deep">
+  <h2><span class="n">06 · 延伸</span>验证的工程化：Claude Code 团队怎么做</h2>
+  <p>上述两篇文章背后，是 Addy Osmani 另一篇长文《How the Claude Code team thinks about verification》（2026-11-17）。它把「自验收闭环」当成一套需要维护的系统来对待，而不是给 agent 的两句叮嘱。核心几条：</p>
+  <ul>
+    <li><strong>运行应用比测试更重要。</strong>让 Claude 用 Claude Chrome 扩展、iOS/Android MCP、computer use 或本地服务，像 QA 一样测整个应用；把「怎么启动、怎么操作、怎么判定」写成 <code>.claude/skills/</code> 下的 verify 技能，尽量靠近相关代码，反复打磨到又快又稳。</li>
+    <li><strong>用失败决定什么时候找人。</strong>Claude 先自己跑检查并尝试修；<strong>连续 3 轮仍失败就停下来交人</strong>，并说明为什么需要人来处理。</li>
+    <li><strong>谁拥有代码谁写检查</strong>，持续打磨到「它能标出我会标出的问题」；检查把人拉进来时要说明原因。</li>
+    <li><strong>可靠性清单挂到 diff 上。</strong>39 条清单每条带触发条件、检查和背后的事故或 PR；Claude 读 diff 只检查触发命中的 3–10 条。</li>
+    <li><strong>一个 reviewer，多轮深入。</strong>不靠叠更多 reviewer；有 REVIEW.md 写明这次该重点看什么；每轮带上之前的上下文与失败记录，而不是从零重查。</li>
+    <li><strong>改动不能修改判它的检查。</strong>规则与 REVIEW.md 从 base 分支读取，绝不从 PR 的改动里读；审查针对具体 commit，推到一半的审查没有意义；便宜检查先跑（测试、构建、lint 通过才开 PR）。</li>
+    <li><strong>新门禁先上 observe 模式。</strong>提交打上验证方式戳记（包含 none，方便查询未验证的 commit）；commit gate 在会话没有 <code>/code-review</code> 或 <code>/verify</code> 时拦截，先观察误报，再切 enforce；连续被拦两次后放行一次，避免卡死。</li>
+    <li><strong>定期评估评审者。</strong>看被合并后又被 revert 的数量、被维护者拒掉的数量，以及稳定未出事的对照样本；把召回率调到「再调就是对着评测集过拟合」为止；发现的问题按 Important / Nit / Pre-existing 分级。</li>
+    <li><strong>把漏网变成规则。</strong>同一类问题至少在 2 个 PR 出现且能从 diff 识别才考虑成规则；先派 3 个 agent 尝试证伪，再由人审批。也可用「3 个 bug finder 复现已知事故 PR，至少 2 个找到才算可检测」。</li>
+    <li><strong>flaky 测试同等待遇。</strong>不许跳过、加 sleep 或重试到通过；找不到根因就删掉并写下原因。规则、测试和说明文件只增不减，所以要定期清理。</li>
+  </ul>
+  <p class="hint">一句话总结：像对待任何系统一样对待验证层——把它放在被评判改动的够不着的地方，用你真正在意的事故去评分，漏了就把教训写成规则，并定期剪枝。</p>
+</section>
+
+<section id="plain">
+  <h2><span class="n">07 · 落地</span>现实反转：越缺 Token，越需要自验收闭环</h2>
+  <p>评论区有观众吐槽「5 小时额度一下午就烧完了」。视频的回应很直接：<strong>30 轮没有验收的人工返工才是最烧 Token 的</strong>。没有闭环，每一轮都要你亲自看、亲手改、再重发——模型多跑几轮看似费 Token，但真正贵的是来回拉扯和方向错了重来。反过来，闭环越完整，单轮可能更贵，总轮数和人工介入次数却大幅下降。</p>
+  <p>换句话说：<strong>自验收闭环不是付费用户的特权，而是省额度的手段</strong>。下面这张清单不需要云端、不需要多 Agent，今晚就能做。</p>
+  <ol class="steps">
+    <li><b>写一个最小的 verify 技能（30 分钟）</b><p>在 <code>.claude/skills/verify/SKILL.md</code> 里只写三件事：怎么启动应用、怎么走到要验证的那个页面/状态、怎么判定成功（命令、截图或关键输出）。然后对你的下一个改动跑 <code>/verify</code>。先要求「真实跑通一次」，再谈自动化。</p></li>
+    <li><b>挂一个 Stop 钩子，并留好熔断（15 分钟）</b><p>把测试或冒烟命令写进 <code>.claude/settings.json</code> 的 Stop 钩子：失败 <code>exit 2</code> 打回；确认连续拦截有上限（默认前 8 次打回、第 9 次放行）。启用前先确认测试是绿的，钩子不要和提示词里的约束打架。</p></li>
+    <li><b>开一份 NOTES.md，把 CLAUDE.md 压到 200 行内（20 分钟）</b><p>NOTES.md 写目标、已定决策及原因、走不通的路、下一步；根目录 CLAUDE.md 写「每次压缩后先读 NOTES.md」和不可违反的硬约束（如不许改的文件、不许改名的键）。被纠正两次的错误当场写成规则，换模型时用 <code>/doctor prompt-audit</code> 清一清。</p></li>
+    <li><b>进阶：做「测试后门」，让闭环能自己跑起来（下一步）</b><p>像《Shred The Halls》那样给应用加上固定随机种子、可步进时钟、无头/自动驾驶模式和直达冷门状态的入口；再挂一条夜间 <code>/schedule</code> 巡逻，让它半夜自己跑一遍，有发现问题就开带复现步骤的 PR。</p></li>
+  </ol>
+  <p class="hint">以上三步是结合视频「平民三步清单」与两篇文章整理出的最小可行路径；工具名与参数以你所在版本的 Claude Code 文档为准。</p>
+</section>
+
+<section id="cheatsheet">
+  <h2><span class="n">08 · 速查</span>命令、配置与概念</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>命令 / 配置</th><th>作用</th></tr></thead>
+    <tbody>
+    <tr><td><code>/verify</code></td><td>让 Claude 检查改动是否真的在运行的应用里生效（先有 verify 技能）</td></tr>
+    <tr><td><code>/goal …</code></td><td>设定量化目标；每轮由第二个模型验收，不达标打回，并写清不许改什么</td></tr>
+    <tr><td><code>.claude/skills/verify/</code></td><td>把「启动 → 驱动 → 判定」的管理流程固化成技能</td></tr>
+    <tr><td>Stop Hook（settings.json）</td><td>收工前自动跑测试；Exit 2 打回，连续 8 次后第 9 次放行</td></tr>
+    <tr><td><code>Edit(...)</code> 拒绝规则</td><td>硬拦自动模式对关键目录的编辑（写在仓库 .claude/settings.json）</td></tr>
+    <tr><td><code>soft_deny</code> / <code>hard_deny</code> / <code>allow</code> / <code>$defaults</code></td><td>Auto Mode 权限边界；本地放 ~/.claude/settings.json，云端要靠 CLAUDE.md 文字约束 + 仓库级拒绝规则</td></tr>
+    <tr><td><code>/btw</code></td><td>旁支提问，不污染主对话上下文</td></tr>
+    <tr><td><code>/rewind</code></td><td>回退到之前的对话状态</td></tr>
+    <tr><td><code>/compact [提示]</code></td><td>压缩上下文并说明下一步要保留什么</td></tr>
+    <tr><td><code>/subtask</code> · <code>/fork</code></td><td>带完整上下文的子任务 / 克隆当前对话另开分支</td></tr>
+    <tr><td><code>/code-review</code></td><td>对 diff 做「盲审」式审查</td></tr>
+    <tr><td>Use a workflow</td><td>让 Claude 写脚本并行调度一批 Agent 做大规模排查与证伪</td></tr>
+    <tr><td><code>/schedule</code></td><td>云端定期任务（如每晚跑测试、开带复现的 PR）</td></tr>
+    <tr><td><code>/ship</code></td><td>提交 → 建 PR → 审查 → 处理 CI 与评论直到可合并</td></tr>
+    <tr><td><code>/rc</code></td><td>Remote Control：手机远控本地会话（电脑需保持开机）</td></tr>
+    <tr><td><code>claude --cloud "…"</code></td><td>终端直接启动云端会话；<code>/desktop</code> 进桌面应用，<code>claude --teleport</code> 迁回终端</td></tr>
+    <tr><td><code>claude agents</code></td><td>查看本地后台会话（工作、待输入、待审、完成）</td></tr>
+    <tr><td><code>.worktreeinclude</code></td><td>新 worktree 自动带入被 gitignore 的 .env 等文件（只复制同时命中规则且被忽略的文件）</td></tr>
+    <tr><td><code>worktree.baseRef = "head"</code></td><td>让新 worktree 基于本地未推送提交创建</td></tr>
+    <tr><td><code>/doctor prompt-audit</code></td><td>审查 CLAUDE.md 等提示配置里过时的指令（给出建议，不直接改）</td></tr>
+    <tr><td><code>/diff</code> · <code>/tui fullscreen</code></td><td>终端里的差异视图（需 Git 仓库、全屏、终端宽 ≥ 110 列）</td></tr>
+    <tr><td><code>/permissions</code> · <code>/auto-mode-setup</code></td><td>在 Auto mode 标签配置权限，或生成初始配置</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">命令行为与版本有关：文中提到的 /ship 版本门槛为 GitHub 用户 2.1.333+、Windows 2.1.339+、GitLab/Bitbucket/Azure DevOps 2.1.348+；具体以官方文档为准。</p>
+</section>
+
+<section id="sources">
+  <h2><span class="n">09 · 来源</span>原文、视频与延伸阅读</h2>
+  <ul class="sources">
+    <li><strong>视频</strong>：《别再当 AI 监工了！Claude Code 自验收闭环 22 条铁律：从 5 分钟盯 1 次到并行几十个会话》<br><span class="tagline">UP 主「为什么叫QQ」· 10:26 · 2026-12-29 · <a href="https://www.bilibili.com/video/BV1MA2HzCEQy/" target="_blank" rel="noopener">bilibili.com/video/BV1MA2HzCEQy</a>（时间轴与靶场说明取自视频简介）</span></li>
+    <li><strong>文 A</strong>：Addy Osmani《How I use Claude Code to build apps / Ask Claude Code for the Whole App》（2026-12-15，10 条）<br><span class="tagline">原文：<a href="https://x.com/addyosmani/status/2132737146096353512" target="_blank" rel="noopener">x.com/addyosmani/status/2132737146096353512</a> · 中文全文翻译：<a href="https://www.52nlp.cn/ainlp-7d7ed31a8dfd5942be96" target="_blank" rel="noopener">52nlp.cn</a> · 英文解读：<a href="https://www.the-ai-corner.com/p/claude-code-build-apps-addy-osmani-10-rules" target="_blank" rel="noopener">the-ai-corner.com</a> · 中文摘要：<a href="https://antheia.win/en/posts/addy-osmani-claude-code-10-workflows-shred-halls-36-runs/" target="_blank" rel="noopener">antheia.win</a></span></li>
+    <li><strong>文 B</strong>：Addy Osmani《12 条 Claude Code 使用技巧》（2026-12-26，X 长文）<br><span class="tagline">中文报道：智东西《12条技巧让Claude干大活，Anthropic工程师亲授独门诀窍》<a href="https://www.zhidx.com/p/624225.html" target="_blank" rel="noopener">zhidx.com/p/624225.html</a>（含每条提示词与配置示例）</span></li>
+    <li><strong>延伸</strong>：Addy Osmani《How the Claude Code team thinks about verification》（2026-11-17）<br><span class="tagline">原文：<a href="https://x.com/addyosmani/status/2122590683055993308" target="_blank" rel="noopener">x.com/addyosmani/status/2122590683055993308</a> · 可读镜像：<a href="https://xtracticle.com/addyosmani/status/2122590683055993308" target="_blank" rel="noopener">xtracticle.com</a></span></li>
+    <li><strong>相关</strong>：<span class="tagline">《Shred The Halls》试玩：<a href="https://claude.ai/artifact/ACwVjAUcdEe4EzqNKdE4YD" target="_blank" rel="noopener">claude.ai/artifact/ACwVjAUcdEe4EzqNKdE4YD</a> · Claude Code 最佳实践：<a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">code.claude.com/docs/en/best-practices</a> · worktrees 文档：<a href="https://code.claude.com/docs/en/worktrees" target="_blank" rel="noopener">code.claude.com/docs/en/worktrees</a> · Addy Osmani 博客：<a href="https://addyosmani.com/blog/" target="_blank" rel="noopener">addyosmani.com/blog</a></span></li>
+  </ul>
+  <p class="hint">说明：本页整理自以上公开资料；22 条编号按「文 A 的 10 条 + 文 B 的 12 条」排列，主题分组与视频五幕十节对应。视频内的本地靶场演示数据（CSV 80×、Stop Hook 熔断、TLA+ 反例、Token Weather 面板）取自视频简介；具体 Token 节省比例取决于项目上下文规模与测试覆盖度。</p>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>整理于 2026-12-30 · 基于 B 站视频 BV1MA2HzCEQy 与 Addy Osmani 公开文章 · 单文件离线可读，无外部依赖</p>
+    <p>一句话记住它：不要当监工。把「什么算做完」定义清楚，把验证做成机器能跑的东西，然后只看证据。</p>
+  </div>
+</footer>
+</div>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var saved=null; try{saved=localStorage.getItem('vx-theme');}catch(e){}
+  if(saved==='dark'||saved==='light') root.setAttribute('data-theme',saved);
+  var themeBtn=document.getElementById('themeBtn');
+  if(themeBtn) themeBtn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){ cur=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'; }
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('vx-theme',next);}catch(e){}
+  });
+  var printBtn=document.getElementById('printBtn');
+  if(printBtn) printBtn.addEventListener('click',function(){window.print();});
+  var progress=document.getElementById('progress');
+  var toTop=document.getElementById('toTop');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    var p=max>0?(h.scrollTop||document.body.scrollTop)/max:0;
+    if(progress) progress.style.width=(p*100).toFixed(2)+'%';
+    if(toTop) toTop.classList.toggle('show',(h.scrollTop||document.body.scrollTop)>600);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  if(toTop) toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+  var links={};
+  document.querySelectorAll('nav.toc a').forEach(function(a){
+    var id=a.getAttribute('href').slice(1); var el=document.getElementById(id); if(el) links[id]=a;
+  });
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[en.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'-15% 0px -70% 0px'});
+    Object.keys(links).forEach(function(k){io.observe(document.getElementById(k));});
+  }
+  document.querySelectorAll('pre.prompt').forEach(function(pre){
+    var btn=document.createElement('button'); btn.type='button'; btn.className='copy'; btn.textContent='复制';
+    pre.appendChild(btn);
+    btn.addEventListener('click',function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      var txt=pre.querySelector('code')?pre.querySelector('code').innerText:pre.innerText;
+      var done=function(){btn.textContent='已复制'; btn.classList.add('done'); setTimeout(function(){btn.textContent='复制'; btn.classList.remove('done');},1400);};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback(txt,done);});}
+      else fallback(txt,done);
+    });
+  });
+  function fallback(txt,cb){
+    var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); cb();
+  }
+})();
+</script>
+</body>
+</html>
